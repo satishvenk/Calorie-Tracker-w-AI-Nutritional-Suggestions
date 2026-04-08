@@ -19,6 +19,19 @@ async def search_food(
     return await service.search(q, page_size)
 
 
+@router.get("/barcode/{barcode}", response_model=FoodItemResponse)
+async def lookup_barcode(
+    barcode: str,
+    db: AsyncSession = Depends(get_db),
+):
+    """Look up a food item by barcode. Fetches from Open Food Facts if not cached."""
+    service = FoodService(db)
+    food = await service.get_or_fetch_by_barcode(barcode)
+    if not food:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return food
+
+
 @router.get("/{food_id}", response_model=FoodItemResponse)
 async def get_food(
     food_id: int,

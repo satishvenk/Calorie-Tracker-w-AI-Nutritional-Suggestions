@@ -1,3 +1,29 @@
 .env
 .env.*
 !.env.example
+
+# RAG corpus - large files not committed (see architecture doc for sources)
+app/providers/rag/corpus/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/

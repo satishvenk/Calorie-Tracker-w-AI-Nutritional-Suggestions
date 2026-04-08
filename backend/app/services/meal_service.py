@@ -26,8 +26,7 @@ class MealService:
         )
         self.db.add(meal)
         await self.db.flush()
-        await self.db.refresh(meal)
-        return meal
+        return await self.get_meal(meal.id)
 
     async def get_meal(self, meal_id: int) -> Meal | None:
         """Get a meal by ID with its ingredients."""
@@ -137,6 +136,7 @@ class MealService:
             "fat_g": calc(food_item.fat_per_100g),
             "fiber_g": calc(food_item.fiber_per_100g),
             "sodium_mg": calc(food_item.sodium_mg),
+            "potassium_mg": calc(food_item.potassium_mg),
             "vitamin_c_mg": calc(food_item.vitamin_c_mg),
             "vitamin_d_ug": calc(food_item.vitamin_d_ug),
             "iron_mg": calc(food_item.iron_mg),

@@ -28,6 +28,7 @@ class MealIngredient(Base):
     fat_g: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
     fiber_g: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
     sodium_mg: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
+    potassium_mg: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
     vitamin_c_mg: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
     vitamin_d_ug: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
     iron_mg: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))

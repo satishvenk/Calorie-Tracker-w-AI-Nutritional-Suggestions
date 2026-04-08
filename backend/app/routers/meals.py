@@ -111,6 +111,7 @@ async def add_ingredient(
         fat_g=ingredient.fat_g,
         fiber_g=ingredient.fiber_g,
         sodium_mg=ingredient.sodium_mg,
+        potassium_mg=ingredient.potassium_mg,
         vitamin_c_mg=ingredient.vitamin_c_mg,
         vitamin_d_ug=ingredient.vitamin_d_ug,
         iron_mg=ingredient.iron_mg,

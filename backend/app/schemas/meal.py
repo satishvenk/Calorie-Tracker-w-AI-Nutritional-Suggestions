@@ -6,19 +6,20 @@ from pydantic import BaseModel, ConfigDict
 
 class IngredientNutrition(BaseModel):
     """Calculated nutrition values for a meal ingredient."""
-    calories: Decimal | None = None
-    protein_g: Decimal | None = None
-    carbs_g: Decimal | None = None
-    fat_g: Decimal | None = None
-    fiber_g: Decimal | None = None
-    sodium_mg: Decimal | None = None
-    vitamin_c_mg: Decimal | None = None
-    vitamin_d_ug: Decimal | None = None
-    iron_mg: Decimal | None = None
-    calcium_mg: Decimal | None = None
-    magnesium_mg: Decimal | None = None
-    vitamin_b12_ug: Decimal | None = None
-    folate_ug: Decimal | None = None
+    calories: float | None = None
+    protein_g: float | None = None
+    carbs_g: float | None = None
+    fat_g: float | None = None
+    fiber_g: float | None = None
+    sodium_mg: float | None = None
+    potassium_mg: float | None = None
+    vitamin_c_mg: float | None = None
+    vitamin_d_ug: float | None = None
+    iron_mg: float | None = None
+    calcium_mg: float | None = None
+    magnesium_mg: float | None = None
+    vitamin_b12_ug: float | None = None
+    folate_ug: float | None = None
 
 
 class MealIngredientCreate(BaseModel):
@@ -32,7 +33,7 @@ class MealIngredientResponse(IngredientNutrition):
     id: int
     meal_id: int
     food_item_id: int
-    amount_g: Decimal
+    amount_g: float
     food_name: str | None = None
 
 
@@ -65,7 +66,7 @@ class MealSummary(BaseModel):
     id: int
     name: str | None
     logged_at: datetime
-    total_calories: Decimal | None = None
-    total_protein_g: Decimal | None = None
-    total_carbs_g: Decimal | None = None
-    total_fat_g: Decimal | None = None
+    total_calories: float | None = None
+    total_protein_g: float | None = None
+    total_carbs_g: float | None = None
+    total_fat_g: float | None = None
