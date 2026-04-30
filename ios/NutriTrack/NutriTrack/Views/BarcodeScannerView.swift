@@ -1,72 +1,86 @@
+import AVFoundation
 import SwiftUI
 
-struct BarcodeScannerScreen: View {
-    @StateObject private var viewModel = FoodSearchViewModel()
-    @State private var showConfirmation = false
-    @State private var isScanning = true
+struct BarcodeScannerView: UIViewRepresentable {
+    var onScan: (String) -> Void
 
-    // In a real flow this would come from a selected meal
-    let mealId: Int
+    func makeUIView(context: Context) -> PreviewView {
+        let view = PreviewView()
+        context.coordinator.configure(view: view)
+        return view
+    }
 
-    var body: some View {
-        ZStack {
-            if isScanning {
-                BarcodeScannerView { barcode in
-                    isScanning = false
-                    Task {
-                        await viewModel.handleScan(barcode)
-                        if viewModel.scannedFood != nil {
-                            showConfirmation = true
-                        } else {
-                            // Error — allow retry
-                            isScanning = true
-                        }
-                    }
-                }
-                .ignoresSafeArea()
+    func updateUIView(_ uiView: PreviewView, context: Context) {}
 
-                VStack {
-                    Spacer()
-                    Text("Point camera at a barcode")
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .padding()
-                        .background(Color.black.opacity(0.6))
-                        .cornerRadius(8)
-                        .padding(.bottom, 60)
-                }
-            }
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onScan: onScan)
+    }
 
-            if viewModel.isLoading {
-                Color.black.opacity(0.4).ignoresSafeArea()
-                ProgressView()
-                    .tint(.white)
-                    .scaleEffect(1.5)
-            }
+    // MARK: - PreviewView
 
-            if let error = viewModel.errorMessage {
-                VStack {
-                    Spacer()
-                    Text(error)
-                        .foregroundColor(.white)
-                        .padding()
-                        .background(Color.red.opacity(0.85))
-                        .cornerRadius(8)
-                        .padding()
-                }
+    class PreviewView: UIView {
+        override class var layerClass: AnyClass {
+            AVCaptureVideoPreviewLayer.self
+        }
+
+        var previewLayer: AVCaptureVideoPreviewLayer {
+            layer as! AVCaptureVideoPreviewLayer
+        }
+    }
+
+    // MARK: - Coordinator
+
+    class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
+        private let onScan: (String) -> Void
+        private let session = AVCaptureSession()
+        private var hasScanned = false
+
+        init(onScan: @escaping (String) -> Void) {
+            self.onScan = onScan
+        }
+
+        func configure(view: PreviewView) {
+            guard AVCaptureDevice.authorizationStatus(for: .video) != .denied else { return }
+
+            guard let device = AVCaptureDevice.default(for: .video),
+                  let input = try? AVCaptureDeviceInput(device: device),
+                  session.canAddInput(input) else { return }
+
+            session.addInput(input)
+
+            let output = AVCaptureMetadataOutput()
+            guard session.canAddOutput(output) else { return }
+            session.addOutput(output)
+
+            output.setMetadataObjectsDelegate(self, queue: DispatchQueue.main)
+            output.metadataObjectTypes = [.ean13, .ean8, .upce]
+
+            view.previewLayer.session = session
+            view.previewLayer.videoGravity = .resizeAspectFill
+
+            DispatchQueue.global(qos: .userInitiated).async {
+                self.session.startRunning()
             }
         }
-        .navigationTitle("Scan Barcode")
-        .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showConfirmation, onDismiss: {
-            if viewModel.addedIngredient == nil {
-                isScanning = true
-                viewModel.reset()
+
+        func stop() {
+            DispatchQueue.global(qos: .userInitiated).async {
+                self.session.stopRunning()
             }
-        }) {
-            if let food = viewModel.scannedFood {
-                FoodConfirmationView(food: food, mealId: mealId, viewModel: viewModel)
-            }
+        }
+
+        func metadataOutput(
+            _ output: AVCaptureMetadataOutput,
+            didOutput metadataObjects: [AVMetadataObject],
+            from connection: AVCaptureConnection
+        ) {
+            guard !hasScanned,
+                  let object = metadataObjects.first as? AVMetadataMachineReadableCodeObject,
+                  let barcode = object.stringValue else { return }
+
+            hasScanned = true
+            stop()
+            onScan(barcode)
         }
     }
 }

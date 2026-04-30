@@ -24,7 +24,7 @@ class APIClient {
     static let shared = APIClient()
 
     #if DEBUG
-    private let baseURL = "http://172.20.10.6:8000/api/v1"
+    private let baseURL = "http://192.168.1.150:8000/api/v1"
     #else
     private let baseURL = "https://your-production-server.com/api/v1"
     #endif
@@ -41,28 +41,68 @@ class APIClient {
         return e
     }()
 
-    // MARK: - Food
+    // MARK: - Food Search
 
-    func lookupBarcode(_ barcode: String) async throws -> FoodItemResponse {
-        try await get("/food/barcode/\(barcode)")
+    func searchFood(query: String, pageSize: Int = 25) async throws -> FoodSearchResponse {
+        let q = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
+        return try await get("/food/search?q=\(q)&page_size=\(pageSize)")
     }
 
     func getFood(id: Int) async throws -> FoodItemResponse {
         try await get("/food/\(id)")
     }
 
-    // MARK: - Meals
-
-    func createMeal(_ meal: MealCreate) async throws -> MealResponse {
-        try await post("/meals", body: meal)
+    func getFoodByExternalId(_ externalId: String) async throws -> FoodItemResponse {
+        try await get("/food/external/\(externalId)")
     }
 
-    func getMeal(id: Int) async throws -> MealResponse {
-        try await get("/meals/\(id)")
+    func lookupBarcode(_ barcode: String) async throws -> FoodItemResponse {
+        try await get("/food/barcode/\(barcode)")
     }
 
-    func addIngredient(mealId: Int, ingredient: MealIngredientCreate) async throws -> MealIngredientResponse {
-        try await post("/meals/\(mealId)/ingredients", body: ingredient)
+    // MARK: - Daily Log
+
+    func getDay(date: String) async throws -> DailyLogResponse {
+        try await get("/log/\(date)")
+    }
+
+    func addIngredients(date: String, mealType: MealType, ingredients: [DailyLogIngredientCreate]) async throws -> DailyLogResponse {
+        let body = AddIngredientsRequest(ingredients: ingredients)
+        return try await post("/log/\(date)/\(mealType.rawValue)", body: body)
+    }
+
+    func addFromSavedMeal(date: String, mealType: MealType, savedMealId: Int) async throws -> DailyLogResponse {
+        try await postEmpty("/log/\(date)/\(mealType.rawValue)/from-saved-meal/\(savedMealId)")
+    }
+
+    func deleteLogEntry(entryId: Int) async throws {
+        try await delete("/log/entries/\(entryId)")
+    }
+
+    func deleteLogIngredient(ingredientId: Int) async throws {
+        try await delete("/log/ingredients/\(ingredientId)")
+    }
+
+    // MARK: - Saved Meals
+
+    func listSavedMeals() async throws -> [SavedMealResponse] {
+        try await get("/saved-meals")
+    }
+
+    func getSavedMeal(id: Int) async throws -> SavedMealResponse {
+        try await get("/saved-meals/\(id)")
+    }
+
+    func createSavedMeal(_ meal: SavedMealCreate) async throws -> SavedMealResponse {
+        try await post("/saved-meals", body: meal)
+    }
+
+    func updateSavedMeal(id: Int, update: SavedMealUpdate) async throws -> SavedMealResponse {
+        try await put("/saved-meals/\(id)", body: update)
+    }
+
+    func deleteSavedMeal(id: Int) async throws {
+        try await delete("/saved-meals/\(id)")
     }
 
     // MARK: - Private helpers
@@ -90,6 +130,47 @@ class APIClient {
         let (data, response) = try await URLSession.shared.data(for: request)
         try validate(response: response)
         return try decode(data)
+    }
+
+    private func postEmpty<T: Decodable>(_ path: String) async throws -> T {
+        guard let url = URL(string: baseURL + path) else {
+            throw APIError.networkError(URLError(.badURL))
+        }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        try validate(response: response)
+        return try decode(data)
+    }
+
+    private func put<Body: Encodable, T: Decodable>(_ path: String, body: Body) async throws -> T {
+        guard let url = URL(string: baseURL + path) else {
+            throw APIError.networkError(URLError(.badURL))
+        }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "PUT"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try encoder.encode(body)
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        try validate(response: response)
+        return try decode(data)
+    }
+
+    private func delete(_ path: String) async throws {
+        guard let url = URL(string: baseURL + path) else {
+            throw APIError.networkError(URLError(.badURL))
+        }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "DELETE"
+
+        let (_, response) = try await URLSession.shared.data(for: request)
+        try validate(response: response)
     }
 
     private func validate(response: URLResponse) throws {
