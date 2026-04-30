@@ -1,7 +1,20 @@
 from app.models.user import User
 from app.models.user_profile import UserProfile
 from app.models.food_item import FoodItem
-from app.models.meal import Meal
-from app.models.meal_ingredient import MealIngredient
+from app.models.food_portion import FoodPortion
+from app.models.meal_type import MealType, meal_type_enum
+from app.models.saved_meal import SavedMeal, SavedMealIngredient
+from app.models.daily_log import DailyLogEntry, DailyLogIngredient
 
-__all__ = ["User", "UserProfile", "FoodItem", "Meal", "MealIngredient"]
+__all__ = [
+    "User",
+    "UserProfile",
+    "FoodItem",
+    "FoodPortion",
+    "MealType",
+    "meal_type_enum",
+    "SavedMeal",
+    "SavedMealIngredient",
+    "DailyLogEntry",
+    "DailyLogIngredient",
+]

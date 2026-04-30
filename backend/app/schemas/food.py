@@ -3,6 +3,18 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict
 
 
+class FoodPortionBase(BaseModel):
+    """A user-selectable portion option for a food (e.g. '1 medium banana')."""
+    label: str
+    gram_weight: float
+    sort_order: int = 0
+
+
+class FoodPortionResponse(FoodPortionBase):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+
+
 class FoodItemBase(BaseModel):
     name: str
     brand: str | None = None
@@ -29,6 +41,8 @@ class FoodItemBase(BaseModel):
 class FoodItemCreate(FoodItemBase):
     external_id: str | None = None
     source: str | None = None
+    # Portions returned by the provider, persisted alongside the food item.
+    portions: list[FoodPortionBase] = []
 
 
 class FoodItemResponse(FoodItemBase):
@@ -37,6 +51,7 @@ class FoodItemResponse(FoodItemBase):
     id: int
     external_id: str | None = None
     source: str | None = None
+    portions: list[FoodPortionResponse] = []
 
 
 class FoodSearchResult(BaseModel):

@@ -9,7 +9,16 @@ from alembic import context
 
 from app.config import settings
 from app.database import Base
-from app.models import User, UserProfile, FoodItem, Meal, MealIngredient  # noqa: F401
+from app.models import (  # noqa: F401
+    User,
+    UserProfile,
+    FoodItem,
+    FoodPortion,
+    SavedMeal,
+    SavedMealIngredient,
+    DailyLogEntry,
+    DailyLogIngredient,
+)
 
 config = context.config
 

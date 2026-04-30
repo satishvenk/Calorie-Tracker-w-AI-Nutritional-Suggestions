@@ -1,5 +1,11 @@
+from app.services.daily_log_service import DailyLogService
 from app.services.food_service import FoodService
-from app.services.meal_service import MealService
 from app.services.nutrition_service import NutritionService
+from app.services.saved_meal_service import SavedMealService
 
-__all__ = ["FoodService", "MealService", "NutritionService"]
+__all__ = [
+    "DailyLogService",
+    "FoodService",
+    "NutritionService",
+    "SavedMealService",
+]

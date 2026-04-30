@@ -4,7 +4,7 @@ import httpx
 
 from app.config import settings
 from app.providers.food_search.base import FoodSearchProvider
-from app.schemas.food import FoodItemCreate, FoodSearchResult
+from app.schemas.food import FoodItemCreate, FoodPortionBase, FoodSearchResult
 
 
 # USDA nutrient IDs for the nutrients we track
@@ -91,7 +91,10 @@ class USDAProvider(FoodSearchProvider):
             if nutrient_id:
                 nutrients[nutrient_id] = nutrient.get("amount")
 
+        portions = self._parse_portions(data.get("foodPortions", []))
+
         return FoodItemCreate(
+            portions=portions,
             external_id=str(data["fdcId"]),
             source="usda",
             name=data.get("description", "Unknown"),
@@ -121,3 +124,41 @@ class USDAProvider(FoodSearchProvider):
         if value is None:
             return None
         return Decimal(str(value))
+
+    @staticmethod
+    def _parse_portions(raw_portions: list[dict]) -> list[FoodPortionBase]:
+        """Convert USDA foodPortions array into our FoodPortionBase list.
+
+        USDA shape varies between Foundation and SR Legacy entries. We try
+        portionDescription first (preformatted), then synthesize from
+        amount + measureUnit.name + modifier. Portions without a usable
+        gramWeight are skipped — without grams the row is meaningless to us.
+        """
+        out: list[FoodPortionBase] = []
+        for idx, p in enumerate(raw_portions):
+            gram_weight = p.get("gramWeight")
+            if gram_weight is None:
+                continue
+
+            label = p.get("portionDescription")
+            if not label:
+                amount = p.get("amount")
+                unit = (p.get("measureUnit") or {}).get("name") or ""
+                modifier = p.get("modifier") or ""
+                # Skip useless "undetermined" measure units USDA emits.
+                if unit.lower() == "undetermined":
+                    unit = ""
+                parts = [str(amount) if amount is not None else "", unit, modifier]
+                label = " ".join(part for part in parts if part).strip()
+
+            if not label:
+                continue
+
+            out.append(
+                FoodPortionBase(
+                    label=label,
+                    gram_weight=float(gram_weight),
+                    sort_order=idx,
+                )
+            )
+        return out

@@ -17,9 +17,7 @@ class User(Base):
 
     # Relationships
     profile: Mapped["UserProfile"] = relationship(back_populates="user", uselist=False)
-    meals: Mapped[list["Meal"]] = relationship(back_populates="user")
 
 
 # Avoid circular imports
 from app.models.user_profile import UserProfile  # noqa: E402, F401
-from app.models.meal import Meal  # noqa: E402, F401

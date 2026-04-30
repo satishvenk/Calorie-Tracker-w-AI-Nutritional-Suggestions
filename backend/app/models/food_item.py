@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import DateTime, Integer, Numeric, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
 from app.database import Base
@@ -49,3 +49,13 @@ class FoodItem(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+    # Relationships
+    portions: Mapped[list["FoodPortion"]] = relationship(
+        back_populates="food_item",
+        cascade="all, delete-orphan",
+        order_by="FoodPortion.sort_order",
+    )
+
+
+from app.models.food_portion import FoodPortion  # noqa: E402, F401

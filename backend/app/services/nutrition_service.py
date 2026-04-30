@@ -1,13 +1,38 @@
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from decimal import Decimal
-from zoneinfo import ZoneInfo
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.models import Meal, MealIngredient
+from app.models import DailyLogEntry, DailyLogIngredient
 from app.schemas.nutrition import DailyNutritionSummary, NutritionRangeSummary
+
+
+# Columns we sum across both daily and range queries. Keeping this in one
+# place avoids drift between the two query bodies.
+_NUTRIENT_COLUMNS = [
+    ("calories", DailyLogIngredient.calories),
+    ("protein", DailyLogIngredient.protein_g),
+    ("carbs", DailyLogIngredient.carbs_g),
+    ("fat", DailyLogIngredient.fat_g),
+    ("fiber", DailyLogIngredient.fiber_g),
+    ("sodium", DailyLogIngredient.sodium_mg),
+    ("potassium", DailyLogIngredient.potassium_mg),
+    ("vitamin_c", DailyLogIngredient.vitamin_c_mg),
+    ("vitamin_d", DailyLogIngredient.vitamin_d_ug),
+    ("iron", DailyLogIngredient.iron_mg),
+    ("calcium", DailyLogIngredient.calcium_mg),
+    ("magnesium", DailyLogIngredient.magnesium_mg),
+    ("vitamin_b12", DailyLogIngredient.vitamin_b12_ug),
+    ("folate", DailyLogIngredient.folate_ug),
+]
+
+
+def _sum_columns():
+    return [
+        func.coalesce(func.sum(col), 0).label(name) for name, col in _NUTRIENT_COLUMNS
+    ]
 
 
 class NutritionService:
@@ -16,38 +41,19 @@ class NutritionService:
         self.user_id = settings.default_user_id
 
     async def get_daily_summary(self, target_date: date) -> DailyNutritionSummary:
-        """Get aggregated nutrition for a single day."""
-        start_of_day = datetime.combine(target_date, datetime.min.time(), tzinfo=ZoneInfo("UTC"))
-        end_of_day = start_of_day + timedelta(days=1)
-
-        # Query to aggregate all nutrients for the day
+        """Aggregate all logged nutrition for a single day."""
         result = await self.db.execute(
             select(
-                func.coalesce(func.sum(MealIngredient.calories), 0).label("calories"),
-                func.coalesce(func.sum(MealIngredient.protein_g), 0).label("protein"),
-                func.coalesce(func.sum(MealIngredient.carbs_g), 0).label("carbs"),
-                func.coalesce(func.sum(MealIngredient.fat_g), 0).label("fat"),
-                func.coalesce(func.sum(MealIngredient.fiber_g), 0).label("fiber"),
-                func.coalesce(func.sum(MealIngredient.sodium_mg), 0).label("sodium"),
-                func.coalesce(func.sum(MealIngredient.potassium_mg), 0).label("potassium"),
-                func.coalesce(func.sum(MealIngredient.vitamin_c_mg), 0).label("vitamin_c"),
-                func.coalesce(func.sum(MealIngredient.vitamin_d_ug), 0).label("vitamin_d"),
-                func.coalesce(func.sum(MealIngredient.iron_mg), 0).label("iron"),
-                func.coalesce(func.sum(MealIngredient.calcium_mg), 0).label("calcium"),
-                func.coalesce(func.sum(MealIngredient.magnesium_mg), 0).label("magnesium"),
-                func.coalesce(func.sum(MealIngredient.vitamin_b12_ug), 0).label("vitamin_b12"),
-                func.coalesce(func.sum(MealIngredient.folate_ug), 0).label("folate"),
-                func.count(func.distinct(Meal.id)).label("meal_count"),
+                *_sum_columns(),
+                func.count(func.distinct(DailyLogEntry.id)).label("meal_count"),
             )
-            .select_from(MealIngredient)
-            .join(Meal, MealIngredient.meal_id == Meal.id)
+            .select_from(DailyLogIngredient)
+            .join(DailyLogEntry, DailyLogIngredient.log_entry_id == DailyLogEntry.id)
             .where(
-                Meal.user_id == self.user_id,
-                Meal.logged_at >= start_of_day,
-                Meal.logged_at < end_of_day,
+                DailyLogEntry.user_id == self.user_id,
+                DailyLogEntry.date == target_date,
             )
         )
-
         row = result.one()
 
         return DailyNutritionSummary(
@@ -72,59 +78,40 @@ class NutritionService:
     async def get_range_summary(
         self, start_date: date, end_date: date
     ) -> NutritionRangeSummary:
-        """Get averaged nutrition over a date range."""
-        start_dt = datetime.combine(start_date, datetime.min.time(), tzinfo=ZoneInfo("UTC"))
-        end_dt = datetime.combine(end_date, datetime.min.time(), tzinfo=ZoneInfo("UTC")) + timedelta(days=1)
-
-        # Count distinct days with meals
+        """Average nutrition across days in [start_date, end_date]."""
+        # Days that actually had any logged ingredient — divisor for the average.
         days_query = await self.db.execute(
-            select(func.count(func.distinct(func.date(Meal.logged_at))))
-            .where(
-                Meal.user_id == self.user_id,
-                Meal.logged_at >= start_dt,
-                Meal.logged_at < end_dt,
+            select(func.count(func.distinct(DailyLogEntry.date))).where(
+                DailyLogEntry.user_id == self.user_id,
+                DailyLogEntry.date >= start_date,
+                DailyLogEntry.date <= end_date,
             )
         )
-        days_with_meals = days_query.scalar() or 1  # Avoid division by zero
+        days_with_logs = days_query.scalar() or 1  # avoid division by zero
 
-        # Query totals
         result = await self.db.execute(
             select(
-                func.coalesce(func.sum(MealIngredient.calories), 0).label("calories"),
-                func.coalesce(func.sum(MealIngredient.protein_g), 0).label("protein"),
-                func.coalesce(func.sum(MealIngredient.carbs_g), 0).label("carbs"),
-                func.coalesce(func.sum(MealIngredient.fat_g), 0).label("fat"),
-                func.coalesce(func.sum(MealIngredient.fiber_g), 0).label("fiber"),
-                func.coalesce(func.sum(MealIngredient.sodium_mg), 0).label("sodium"),
-                func.coalesce(func.sum(MealIngredient.potassium_mg), 0).label("potassium"),
-                func.coalesce(func.sum(MealIngredient.vitamin_c_mg), 0).label("vitamin_c"),
-                func.coalesce(func.sum(MealIngredient.vitamin_d_ug), 0).label("vitamin_d"),
-                func.coalesce(func.sum(MealIngredient.iron_mg), 0).label("iron"),
-                func.coalesce(func.sum(MealIngredient.calcium_mg), 0).label("calcium"),
-                func.coalesce(func.sum(MealIngredient.magnesium_mg), 0).label("magnesium"),
-                func.coalesce(func.sum(MealIngredient.vitamin_b12_ug), 0).label("vitamin_b12"),
-                func.coalesce(func.sum(MealIngredient.folate_ug), 0).label("folate"),
-                func.count(func.distinct(Meal.id)).label("meal_count"),
+                *_sum_columns(),
+                func.count(func.distinct(DailyLogEntry.id)).label("meal_count"),
             )
-            .select_from(MealIngredient)
-            .join(Meal, MealIngredient.meal_id == Meal.id)
+            .select_from(DailyLogIngredient)
+            .join(DailyLogEntry, DailyLogIngredient.log_entry_id == DailyLogEntry.id)
             .where(
-                Meal.user_id == self.user_id,
-                Meal.logged_at >= start_dt,
-                Meal.logged_at < end_dt,
+                DailyLogEntry.user_id == self.user_id,
+                DailyLogEntry.date >= start_date,
+                DailyLogEntry.date <= end_date,
             )
         )
-
         row = result.one()
-        divisor = Decimal(str(days_with_meals))
+        divisor = Decimal(str(days_with_logs))
 
-        def avg(total: float) -> Decimal:
+        def avg(total) -> Decimal:
             return (Decimal(str(total)) / divisor).quantize(Decimal("0.01"))
 
         return NutritionRangeSummary(
             start_date=start_date,
             end_date=end_date,
-            days=days_with_meals,
+            days=days_with_logs,
             avg_calories=avg(row.calories),
             avg_protein_g=avg(row.protein),
             avg_carbs_g=avg(row.carbs),
