@@ -6,3 +6,6 @@
 
 # Xcode user-specific files
 ios/**/xcuserdata/
+
+# Personal notes — kept local only
+docs/

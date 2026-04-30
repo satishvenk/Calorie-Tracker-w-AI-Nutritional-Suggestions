@@ -30,6 +30,7 @@ A personal iOS nutrition tracker with AI-powered meal suggestions and micronutri
 3. **Design for multi-user, build for single-user.** Every table has a `user_id` column. Auth middleware is stubbed but not enforced. Adding real auth later requires no schema changes.
 4. **Thin iOS client.** Business logic, AI calls, and data transformation live on the backend. The iOS app is responsible for UI, camera access, and presenting data.
 5. **API keys never touch the client.** All external API calls are proxied through the backend.
+6. **Saved meal ingredients are copied on log, never referenced.** When a user logs from a saved meal, ingredients are copied into the log entry at that point in time. Editing a saved meal later does not affect historical log entries.
 
 ---
 
@@ -45,26 +46,31 @@ nutritrack/
 │   │   │
 │   │   ├── models/                  # SQLAlchemy ORM models
 │   │   │   ├── user.py
-│   │   │   ├── meal.py
-│   │   │   ├── meal_ingredient.py
+│   │   │   ├── daily_log_entry.py
+│   │   │   ├── daily_log_ingredient.py
+│   │   │   ├── saved_meal.py
+│   │   │   ├── saved_meal_ingredient.py
 │   │   │   ├── food_item.py
 │   │   │   └── user_profile.py
 │   │   │
 │   │   ├── schemas/                 # Pydantic request/response schemas
-│   │   │   ├── meal.py
+│   │   │   ├── log.py
+│   │   │   ├── saved_meal.py
 │   │   │   ├── food.py
 │   │   │   ├── nutrition.py
 │   │   │   └── ai.py
 │   │   │
 │   │   ├── routers/                 # FastAPI route handlers
-│   │   │   ├── meals.py
+│   │   │   ├── log.py
+│   │   │   ├── saved_meals.py
 │   │   │   ├── food_search.py
 │   │   │   ├── barcode.py
 │   │   │   ├── nutrition.py
 │   │   │   └── ai.py
 │   │   │
 │   │   ├── services/                # Business logic layer
-│   │   │   ├── meal_service.py
+│   │   │   ├── log_service.py
+│   │   │   ├── saved_meal_service.py
 │   │   │   ├── nutrition_service.py
 │   │   │   └── ai_service.py
 │   │   │
@@ -91,10 +97,20 @@ nutritrack/
     └── NutriTrack/
         ├── Models/
         ├── Views/
+        │   ├── DiaryView.swift           # Day view with four meal type blocks
+        │   ├── FoodSearchView.swift      # Search + barcode scan
+        │   ├── SavedMealsView.swift      # Browse + create saved meals
+        │   ├── NutrientGapsView.swift    # AI gap analysis results
+        │   └── MealSuggestionsView.swift # AI suggestions
         ├── ViewModels/
+        │   ├── DiaryViewModel.swift
+        │   ├── FoodSearchViewModel.swift
+        │   ├── SavedMealsViewModel.swift
+        │   ├── NutrientGapsViewModel.swift
+        │   └── MealSuggestionsViewModel.swift
         └── Services/
-            ├── APIClient.swift      # All backend calls
-            └── BarcodeScanner.swift # AVFoundation wrapper
+            ├── APIClient.swift           # All backend calls
+            └── BarcodeScanner.swift      # AVFoundation wrapper
 ```
 
 ---
@@ -124,13 +140,12 @@ CREATE TABLE user_profiles (
 );
 
 -- Canonical food items (cached from USDA / Open Food Facts lookups)
--- Cache results so you're not hitting external APIs repeatedly
 CREATE TABLE food_items (
     id                SERIAL PRIMARY KEY,
     external_id       VARCHAR(100),        -- USDA fdcId or OFF barcode
     source            VARCHAR(50),         -- 'usda' | 'open_food_facts' | 'nutritionix'
     name              VARCHAR(255) NOT NULL,
-    brand             VARCHAR(255),        -- null for whole foods
+    brand             VARCHAR(255),
     barcode           VARCHAR(50),
     serving_size_g    DECIMAL(8,2),
     calories_per_100g DECIMAL(8,2),
@@ -139,7 +154,6 @@ CREATE TABLE food_items (
     fat_per_100g      DECIMAL(8,2),
     fiber_per_100g    DECIMAL(8,2),
     sugar_per_100g    DECIMAL(8,2),
-    -- Micronutrients (all per 100g)
     sodium_mg         DECIMAL(8,2),
     potassium_mg      DECIMAL(8,2),
     calcium_mg        DECIMAL(8,2),
@@ -153,23 +167,26 @@ CREATE TABLE food_items (
     created_at        TIMESTAMPTZ DEFAULT NOW()
 );
 
--- A meal is a named collection of ingredients at a point in time
-CREATE TABLE meals (
+-- Meal type enum — four fixed types, matches the diary UI blocks
+CREATE TYPE meal_type AS ENUM ('breakfast', 'lunch', 'dinner', 'snacks');
+
+-- A diary log entry: one meal block for a given day
+-- e.g. user_id=1, date=2026-04-07, meal_type='lunch'
+CREATE TABLE daily_log_entries (
     id          SERIAL PRIMARY KEY,
     user_id     INTEGER REFERENCES users(id),
-    name        VARCHAR(255),               -- e.g. "Breakfast", "Post-workout"
-    logged_at   TIMESTAMPTZ DEFAULT NOW(),
-    notes       TEXT
+    date        DATE NOT NULL,
+    meal_type   meal_type NOT NULL,
+    created_at  TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Each ingredient in a meal with exact amount
-CREATE TABLE meal_ingredients (
+-- Ingredients within a daily log entry, with nutrition snapshot at log time
+CREATE TABLE daily_log_ingredients (
     id              SERIAL PRIMARY KEY,
-    meal_id         INTEGER REFERENCES meals(id) ON DELETE CASCADE,
+    log_entry_id    INTEGER REFERENCES daily_log_entries(id) ON DELETE CASCADE,
     food_item_id    INTEGER REFERENCES food_items(id),
-    amount_g        DECIMAL(8,2) NOT NULL,  -- always stored in grams
-    -- Calculated nutrition for this ingredient at this amount
-    -- Stored at log time so schema changes don't corrupt history
+    amount_g        DECIMAL(8,2) NOT NULL,
+    -- Nutrition snapshot — stored at log time, never recalculated on read
     calories        DECIMAL(8,2),
     protein_g       DECIMAL(8,2),
     carbs_g         DECIMAL(8,2),
@@ -184,9 +201,31 @@ CREATE TABLE meal_ingredients (
     vitamin_b12_ug  DECIMAL(8,2),
     folate_ug       DECIMAL(8,2)
 );
+
+-- User-defined reusable meal templates (e.g. "Yogurt Bowl", "Post-workout shake")
+-- No date or meal_type — these are templates, not log entries
+CREATE TABLE saved_meals (
+    id          SERIAL PRIMARY KEY,
+    user_id     INTEGER REFERENCES users(id),
+    name        VARCHAR(255) NOT NULL,
+    created_at  TIMESTAMPTZ DEFAULT NOW(),
+    updated_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Ingredients belonging to a saved meal template
+CREATE TABLE saved_meal_ingredients (
+    id              SERIAL PRIMARY KEY,
+    saved_meal_id   INTEGER REFERENCES saved_meals(id) ON DELETE CASCADE,
+    food_item_id    INTEGER REFERENCES food_items(id),
+    amount_g        DECIMAL(8,2) NOT NULL
+    -- No nutrition snapshot here — calculated at log time when copied to daily_log_ingredients
+);
 ```
 
-**Key schema decision:** Nutrition values are calculated and stored on `meal_ingredients` at log time, not derived on read. This means historical logs are accurate even if food item data is later corrected, and aggregation queries are fast.
+**Key schema decisions:**
+- `meal_type` is a Postgres enum, not a lookup table. The four types are fixed and will not change. A lookup table would add unnecessary complexity for a static set.
+- Nutrition values are calculated and stored on `daily_log_ingredients` at log time, not derived on read. Historical logs are accurate even if food item data is later corrected.
+- `saved_meals` are templates only — no date, no meal_type. When a user logs from a saved meal, ingredients are **copied** into a new `daily_log_entry` at that moment. Editing the saved meal later does not affect historical entries.
 
 ---
 
@@ -201,15 +240,20 @@ GET  /food/barcode/{barcode}         # Lookup by barcode (via configured provide
 GET  /food/{id}                      # Get cached food item by internal ID
 ```
 
-### Meals
+### Daily Log (Diary)
 ```
-POST   /meals                        # Create a new meal
-GET    /meals?date={YYYY-MM-DD}      # Get all meals for a date
-GET    /meals/{id}                   # Get meal with ingredients
-PUT    /meals/{id}                   # Update meal name/notes
-DELETE /meals/{id}                   # Delete meal
-POST   /meals/{id}/ingredients       # Add ingredient to meal
-DELETE /meals/{id}/ingredients/{id}  # Remove ingredient
+GET    /log/{date}                                      # Full day view, grouped by meal_type
+POST   /log/{date}/{meal_type}/ingredients              # Add ingredient to a meal block
+DELETE /log/entries/{entry_id}                          # Remove a log entry
+POST   /log/{date}/{meal_type}/from-saved-meal/{id}    # Copy saved meal into a log entry
+```
+
+### Saved Meals
+```
+GET    /saved-meals                  # List user's saved meals
+POST   /saved-meals                  # Create a saved meal
+PUT    /saved-meals/{id}             # Update a saved meal
+DELETE /saved-meals/{id}             # Delete a saved meal
 ```
 
 ### Nutrition
@@ -247,18 +291,6 @@ class BarcodeProvider(ABC):
     async def lookup(self, barcode: str) -> FoodItem | None:
         """Look up a food item by barcode. Returns None if not found."""
         ...
-
-# providers/barcode/open_food_facts.py
-class OpenFoodFactsProvider(BarcodeProvider):
-    async def lookup(self, barcode: str) -> FoodItem | None:
-        # Implementation here
-        ...
-
-# providers/barcode/nutritionix.py
-class NutritionixProvider(BarcodeProvider):
-    async def lookup(self, barcode: str) -> FoodItem | None:
-        # Swap in when ready — same interface, different implementation
-        ...
 ```
 
 Configured via `.env`:
@@ -276,12 +308,6 @@ class LLMProvider(ABC):
     @abstractmethod
     async def complete(self, system: str, messages: list[dict]) -> str:
         ...
-
-# providers/llm/claude.py
-class ClaudeProvider(LLMProvider):
-    async def complete(self, system: str, messages: list[dict]) -> str:
-        # Anthropic SDK call here
-        ...
 ```
 
 ---
@@ -292,26 +318,12 @@ Claude is called in exactly two places. Both follow the same pattern: build a st
 
 ### 1. Nutrient Gap Analysis
 
-**When called:** User requests a weekly nutrition review.
-
 **Context passed to Claude:**
 - User's daily goals (calories, macros, micronutrient targets)
 - Aggregated average intake over the past 7 days per nutrient
 - User's dietary preferences and restrictions
 
-**Prompt structure:**
-```
-System: You are a nutrition analyst. The user has provided their goals and
-        their actual average intake over the past 7 days. Identify the 3-5
-        most significant nutrient gaps. For each gap, state the nutrient,
-        the shortfall, and 2-3 specific whole foods that would help address
-        it. Be concise and practical. Do not suggest supplements unless the
-        gap is very difficult to address through food.
-
-User:   [Serialized JSON of goals vs. actuals]
-```
-
-**Response format:** Ask Claude to respond in JSON for reliable parsing:
+**Response format:**
 ```json
 {
   "gaps": [
@@ -328,25 +340,11 @@ User:   [Serialized JSON of goals vs. actuals]
 
 ### 2. Personalized Meal Suggestions
 
-**When called:** User requests meal ideas.
-
 **Context passed to Claude:**
 - User profile: goals, dietary preferences, disliked foods, health goals
-- Top 20 most frequently logged foods (frequency signal = preference signal)
-- Current day's logged meals (avoid suggesting what they've already eaten)
-- Any active nutrient gaps from recent analysis
-
-**Prompt structure:**
-```
-System: You are a personal nutrition coach. Based on the user's profile,
-        eating history, and current nutrient gaps, suggest 3 meal ideas
-        for [meal type]. Prioritize foods the user already eats and enjoys.
-        Avoid anything in their disliked foods list. Each suggestion should
-        meaningfully address at least one active nutrient gap if possible.
-        Return JSON only.
-
-User:   [Serialized context object]
-```
+- Top 20 most frequently logged foods
+- Current day's logged meals
+- Active nutrient gaps from recent analysis
 
 **Response format:**
 ```json
@@ -363,33 +361,47 @@ User:   [Serialized context object]
 }
 ```
 
-**Important implementation note:** Claude does not calculate exact calories for suggestions. Suggestions are inspirational, not prescriptive. The user logs the actual meal with exact amounts, which triggers the real USDA lookup. This keeps the AI in its lane.
+Claude does not calculate exact calories for suggestions. Suggestions are inspirational — the user logs the actual meal with exact amounts via USDA lookup.
 
 ---
 
 ## Build Phases
 
-### Phase 1 — Foundation (build this first, nothing else works without it)
-- [ ] FastAPI project setup, PostgreSQL connection, Alembic migrations
-- [ ] Run migrations, confirm schema in DB
-- [ ] USDA food search endpoint (`GET /food/search`)
-- [ ] Food item caching (don't re-fetch what's already in the DB)
-- [ ] Meal CRUD endpoints
-- [ ] Ingredient logging with calculated nutrition stored at log time
-- [ ] Daily nutrition summary endpoint
+### Phase 1 — Foundation ✅
+FastAPI setup, DB + migrations, USDA food search, meal CRUD, ingredient logging with nutrition snapshot, daily summary endpoint.
 
-**Milestone: You can log a meal with ingredients and see your daily macros.**
+### Phase 2 — Barcode Scanning ✅
+Open Food Facts provider, barcode endpoint, iOS AVFoundation scanner.
 
-### Phase 2 — Barcode Scanning
-- [ ] Open Food Facts provider implementation
-- [ ] Nutritionix provider stub (same interface, not yet implemented)
-- [ ] `GET /food/barcode/{barcode}` endpoint
-- [ ] iOS: AVFoundation barcode scanner view
-- [ ] iOS: connect scan result → backend lookup → add to meal
+### Phase 3 — UI/UX
+**Do schema changes first. Do not build iOS UI until migrations are run and endpoints are updated.**
 
-**Milestone: You can scan a product barcode and add it to a meal.**
+**Schema migration:**
+- Add `meal_type` Postgres enum
+- Create `daily_log_entries`, `daily_log_ingredients`, `saved_meals`, `saved_meal_ingredients`
+- Drop `meals` table — review the generated migration manually before running to confirm no unintended cascades
 
-### Phase 3 — AI Integration
+**Backend:**
+- [ ] `GET /log/{date}` — full day view grouped by meal_type
+- [ ] `POST /log/{date}/{meal_type}/ingredients` — add ingredient to meal block
+- [ ] `DELETE /log/entries/{entry_id}`
+- [ ] `POST /log/{date}/{meal_type}/from-saved-meal/{id}` — copy ingredients at log time
+- [ ] `GET/POST/PUT/DELETE /saved-meals`
+
+**iOS:**
+- [ ] Diary day view with Breakfast / Lunch / Dinner / Snacks blocks
+- [ ] Date navigator (arrows or swipe)
+- [ ] Per-block nutrition totals + daily summary
+- [ ] Empty state per block: "Nothing logged yet — tap to add"
+- [ ] First-use empty state: "Log your first meal to get started — the more you track, the better your suggestions get"
+- [ ] Saved meals library: browse, create, log from
+- [ ] Food search UX: debounced input, recent/frequent items surfaced
+- [ ] Error handling: USDA unavailable → banner with retry. Do not fall back to Open Food Facts for name search.
+- [ ] Visual design pass: typography, spacing, color consistency
+
+**Milestone: The app works as a usable food diary before any AI features are added.**
+
+### Phase 4 — AI Integration
 - [ ] Claude provider implementation
 - [ ] Micronutrient aggregation query (avg over N days vs. goals)
 - [ ] `POST /ai/nutrient-gaps` endpoint
@@ -399,63 +411,29 @@ User:   [Serialized context object]
 
 **Milestone: Claude analyzes your week and suggests meals based on your history.**
 
-### Phase 4 — Polish + Future
-- [ ] Nutritionix provider implementation (drop-in swap for barcode)
+### Phase 4.5 — RAG Layer
+Do not start until Phase 4 AI endpoints are working and the eval framework (30 test cases) is in place.
+
+- Corpus: USDA Dietary Guidelines, NIH micronutrient fact sheets, peer-reviewed research
+- Ingestion pipeline: LangChain loaders, RecursiveCharacterTextSplitter (chunk_size=800, overlap=100), OpenAI embeddings, Chroma/Pinecone
+- Retrieval pipeline: similarity search + MMR reranking, top-K=5, async
+- Integration: inject retrieved chunks into Claude system prompt as `NUTRITIONAL CONTEXT` block
+- Fallback: if retrieval fails, fall back to non-RAG Claude call — never error the endpoint
+- Evaluation: before/after comparison on 30 test cases, document retrieval precision + quality + latency
+
+### Phase 5 — Polish
+- [ ] Nutritionix provider (drop-in swap via adapter pattern)
 - [ ] User onboarding flow (goals + preferences → `user_profiles`)
 - [ ] Meal history and trends views
 - [ ] Add real auth (Supabase Auth or Clerk — no schema changes needed)
-- [ ] Food data versioning + stale data notifications (see below)
-- [ ] Phase 2 ML: on-device food classification model (future)
-
-#### Phase 4 Detail: Food Data Versioning
-
-Historical logs use snapshots (nutrition stored at log time), but USDA corrections represent genuinely more accurate data. Rather than silently mutating history or ignoring updates entirely, surface changes to the user.
-
-**Schema additions:**
-```sql
--- Add to food_items
-last_verified_at    TIMESTAMPTZ    -- when data was last fetched from source
-
--- Add to meal_ingredients
-food_data_version   TIMESTAMPTZ    -- snapshot of food_items.last_verified_at at log time
-```
-
-**Detection query:**
-```sql
-SELECT
-    mi.*,
-    mi.food_data_version < fi.last_verified_at AS data_has_updated
-FROM meal_ingredients mi
-JOIN food_items fi ON fi.id = mi.food_item_id
-WHERE mi.meal_id = ?
-```
-
-**UX behaviour:** If `data_has_updated` is true, show a subtle indicator on the historical meal entry. Optionally show the user a delta (e.g. "protein for rolled oats has been updated from 13g to 15g per 100g since this was logged"). User can choose to recalculate the entry with current data or leave the snapshot intact.
+- [ ] Food data versioning + stale data notifications
+- [ ] Multi-source food search + data completeness scoring
 
 ---
 
 ## iOS Architecture Notes
 
 Use MVVM. Each screen has a ViewModel that owns the network calls and state. Views are pure SwiftUI with no business logic.
-
-```
-Views/
-  MealLogView.swift          # Log a meal, add ingredients
-  FoodSearchView.swift       # Search + barcode scan
-  DailySummaryView.swift     # Macros for today
-  NutrientGapsView.swift     # AI gap analysis results
-  MealSuggestionsView.swift  # AI suggestions
-
-ViewModels/
-  MealLogViewModel.swift
-  FoodSearchViewModel.swift
-  NutrientGapsViewModel.swift
-  MealSuggestionsViewModel.swift
-
-Services/
-  APIClient.swift            # Single URLSession wrapper, all backend calls
-  BarcodeScanner.swift       # AVFoundation camera session
-```
 
 `APIClient.swift` should point to `localhost:8000` in debug and a real server URL in release, controlled by a build configuration flag.
 
@@ -465,13 +443,13 @@ Services/
 
 ```bash
 # backend/.env
-DATABASE_URL=postgresql+asyncpg://user:password@localhost/nutritrack
+DATABASE_URL=postgresql+asyncpg://user:password@localhost/calorie_tracker
 ANTHROPIC_API_KEY=sk-ant-...
-USDA_API_KEY=...                     # Free at https://fdc.nal.usda.gov/api-guide
-BARCODE_PROVIDER=open_food_facts     # Switch to 'nutritionix' when ready
-LLM_PROVIDER=claude                  # Future-proofed
-NUTRITIONIX_APP_ID=...               # Leave blank until needed
-NUTRITIONIX_API_KEY=...              # Leave blank until needed
+USDA_API_KEY=...
+BARCODE_PROVIDER=open_food_facts
+LLM_PROVIDER=claude
+NUTRITIONIX_APP_ID=...
+NUTRITIONIX_API_KEY=...
 ```
 
 ---
@@ -480,9 +458,14 @@ NUTRITIONIX_API_KEY=...              # Leave blank until needed
 
 | Decision | Rationale |
 |---|---|
-| Nutrition stored at log time on meal_ingredients | Keeps history consistent and trends reliable. Tradeoff: USDA corrections don't retroactively update logs. Mitigated in Phase 4 via data versioning — user is notified if source data has changed and can choose to recalculate. |
+| Nutrition stored at log time on daily_log_ingredients | Keeps history consistent and trends reliable. USDA corrections don't retroactively update logs — mitigated in Phase 5 via data versioning. |
 | Claude excluded from food logging | Deterministic lookup is more accurate and cheaper than LLM estimation |
 | Adapter pattern for barcode + LLM providers | Provider swap is a config change, not a code change |
 | user_id on all tables despite single-user | Auth can be added later with no schema migration |
-| USDA for ingredients, Open Food Facts for barcodes | USDA has better whole food data; OFF has better branded/packaged product coverage |
+| USDA for ingredients, Open Food Facts for barcodes | Different data strengths — not interchangeable fallbacks. USDA down → banner + retry, not OFF fallback. |
 | Suggestions are inspirational, not prescriptive | Claude doesn't calculate exact nutrition; user logs actual amounts via USDA |
+| saved_meals ingredients copied on log, not referenced | Editing a saved meal never corrupts historical log entries. Simpler than a Cronometer-style update propagation system. |
+| meal_type is a Postgres enum, not a lookup table | Four fixed types that will not change. Enum is appropriate; a lookup table would add unnecessary complexity. |
+| RAG implemented inside LLMProvider | Endpoint contracts unchanged. Router and service layers are unaware of RAG. |
+| Corpus not committed to git | Large files tracked in this doc instead. |
+| OpenAI for embeddings only | Claude remains the sole LLM for generation. |
