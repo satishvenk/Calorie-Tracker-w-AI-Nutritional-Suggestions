@@ -23,11 +23,16 @@ enum APIError: Error, LocalizedError {
 class APIClient {
     static let shared = APIClient()
 
-    #if DEBUG
-    private let baseURL = "http://192.168.1.150:8000/api/v1"
-    #else
-    private let baseURL = "https://your-production-server.com/api/v1"
-    #endif
+    private let baseURL: String = {
+        if let url = ProcessInfo.processInfo.environment["BASE_URL"] {
+            return url
+        }
+        #if DEBUG
+        return "http://localhost:8000/api/v1"
+        #else
+        return "https://calorie-tracker-w-ai-nutritional-suggestions-production.up.railway.app/api/v1"
+        #endif
+    }()
 
     private let decoder: JSONDecoder = {
         let d = JSONDecoder()
