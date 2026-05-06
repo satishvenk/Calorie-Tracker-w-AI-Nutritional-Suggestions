@@ -254,7 +254,11 @@ Revisit these after Phase 4.5 is complete, before starting Phase 5.
 
 1. **Local food_items cache search** — Add a `GET /food/search/local?q=` endpoint that searches the Postgres `food_items` table using `ILIKE` or `pg_trgm`. Provides instant results for previously scanned/searched foods without hitting external APIs. Becomes the first-pass search before falling back to the external provider (USDA or Nutritionix).
 
-2. ~~**Improve OFF portion data for liquids/bottles**~~ — **DONE.** Fixed in Phase 3. Uses `serving_quantity` for gram weight, `product_quantity` for whole-package option, and detects/corrects bad per-100g data (when contributors enter per-serving values into per-100g fields).
+2. ~~**Improve OFF portion data for liquids/bottles**~~ — **DONE.** Fixed in Phase 3. Uses `serving_quantity` for gram weight, `product_quantity` for whole-package option. Per-100g correction logic was removed — it produced false positives (e.g. 1g gum serving inflated to 20,000 kcal/100g). OFF data is used as-is; will be replaced by Nutritionix in Phase 5.
+
+## Git Conventions
+
+- Do not include `Co-Authored-By` lines or any Claude/AI attribution in commit messages.
 
 ## When in Doubt
 

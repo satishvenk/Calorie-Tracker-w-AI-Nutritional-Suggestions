@@ -65,34 +65,23 @@ class OpenFoodFactsProvider(BarcodeProvider):
         portions = self._build_portions(product)
 
         # --- Nutrition (per 100g) ---
-        # OFF _100g values can be wrong: contributors sometimes enter
-        # per-serving values into the per-100g fields. Detect and correct.
-        serving_qty = self._to_decimal(product.get("serving_quantity"))
-        correction = self._nutrition_correction_factor(nutriments, serving_qty)
-
         nutrition = {}
         for off_key, field in self._NUTRIENT_MAP.items():
-            raw = self._to_decimal(nutriments.get(f"{off_key}_100g"))
-            nutrition[field] = self._apply_correction(raw, correction)
+            nutrition[field] = self._to_decimal(nutriments.get(f"{off_key}_100g"))
 
         for off_key, field in self._MG_NUTRIENT_MAP.items():
             raw = self._to_decimal(nutriments.get(f"{off_key}_100g"))
-            corrected = self._apply_correction(raw, correction)
             nutrition[field] = (
-                (corrected * 1000).quantize(Decimal("0.01"))
-                if corrected is not None
+                (raw * 1000).quantize(Decimal("0.01"))
+                if raw is not None
                 else None
             )
 
         for off_key, field in self._UG_NUTRIENT_MAP.items():
-            raw = self._to_decimal(nutriments.get(f"{off_key}_100g"))
-            nutrition[field] = self._apply_correction(raw, correction)
+            nutrition[field] = self._to_decimal(nutriments.get(f"{off_key}_100g"))
 
         serving_g = (
-            float(self._apply_correction(
-                self._parse_serving_size(product.get("serving_size")),
-                correction,
-            ) or 0)
+            float(self._parse_serving_size(product.get("serving_size")) or 0)
             or None
         )
 
@@ -162,57 +151,6 @@ class OpenFoodFactsProvider(BarcodeProvider):
             )
 
         return portions
-
-    # --- Nutrition correction ---
-
-    @classmethod
-    def _nutrition_correction_factor(
-        cls,
-        nutriments: dict,
-        serving_qty: Decimal | None,
-    ) -> Decimal | None:
-        """Detect when OFF _100g values are actually per-serving.
-
-        Some OFF contributors enter per-serving nutrition into the per-100g
-        fields. When this happens, the _serving values equal _100g * (serving_qty / 100)
-        — i.e. OFF blindly scaled already-per-serving values by the serving size,
-        producing absurd _serving numbers.
-
-        We detect this by checking if _100g values look like per-serving values:
-        if _100g * (serving_qty / 100) ≈ _serving, the _100g data is actually
-        per-serving and needs to be divided by (serving_qty / 100).
-        """
-        if not serving_qty or serving_qty <= 0 or serving_qty == 100:
-            return None
-
-        cal_100g = cls._to_decimal(nutriments.get("energy-kcal_100g"))
-        cal_serving = cls._to_decimal(nutriments.get("energy-kcal_serving"))
-
-        if not cal_100g or not cal_serving or cal_100g == 0:
-            return None
-
-        ratio = serving_qty / Decimal("100")
-        expected_serving = cal_100g * ratio
-
-        # If the _serving value matches _100g * ratio (within 5%), the _100g
-        # values are actually per-serving — correct by dividing by ratio.
-        if expected_serving > 0:
-            deviation = abs(cal_serving - expected_serving) / expected_serving
-            if deviation < Decimal("0.05"):
-                return Decimal("1") / ratio
-
-        return None
-
-    @staticmethod
-    def _apply_correction(
-        value: Decimal | None,
-        factor: Decimal | None,
-    ) -> Decimal | None:
-        if value is None:
-            return None
-        if factor is None:
-            return value
-        return (value * factor).quantize(Decimal("0.01"))
 
     # --- Helpers ---
 
