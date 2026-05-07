@@ -287,6 +287,18 @@ struct CreateSavedMealSheet: View {
         ingredients.compactMap(\.calories).reduce(0, +)
     }
 
+    private var totalProtein: Double {
+        ingredients.compactMap(\.proteinG).reduce(0, +)
+    }
+
+    private var totalCarbs: Double {
+        ingredients.compactMap(\.carbsG).reduce(0, +)
+    }
+
+    private var totalFat: Double {
+        ingredients.compactMap(\.fatG).reduce(0, +)
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -295,7 +307,16 @@ struct CreateSavedMealSheet: View {
                     TextField("Notes (optional)", text: $description)
                 }
 
-                Section {
+                if !ingredients.isEmpty {
+                    Section("Nutrition") {
+                        LabeledContent("Calories", value: "\(Int(totalCalories)) kcal")
+                        LabeledContent("Protein", value: String(format: "%.1fg", totalProtein))
+                        LabeledContent("Carbs", value: String(format: "%.1fg", totalCarbs))
+                        LabeledContent("Fat", value: String(format: "%.1fg", totalFat))
+                    }
+                }
+
+                Section("Ingredients") {
                     ForEach(ingredients) { ingredient in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(ingredient.foodName)
@@ -328,12 +349,6 @@ struct CreateSavedMealSheet: View {
                         showAddIngredient = true
                     } label: {
                         Label("Add Ingredient", systemImage: "plus")
-                    }
-                } header: {
-                    Text("Ingredients")
-                } footer: {
-                    if !ingredients.isEmpty {
-                        Text("Total: \(Int(totalCalories)) kcal")
                     }
                 }
             }
