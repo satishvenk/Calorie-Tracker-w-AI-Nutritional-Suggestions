@@ -9,3 +9,6 @@ ios/**/xcuserdata/
 
 # Personal notes — kept local only
 docs/
+
+# Claude Code local settings (user-specific)
+.claude/settings.local.json
