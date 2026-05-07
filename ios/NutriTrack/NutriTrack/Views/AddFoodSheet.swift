@@ -7,6 +7,7 @@ struct AddFoodSheet: View {
 
     @StateObject private var searchVM = FoodSearchViewModel()
     @State private var showScanner = false
+    @State private var showSavedMealPicker = false
 
     var body: some View {
         NavigationStack {
@@ -74,10 +75,17 @@ struct AddFoodSheet: View {
                     Button("Cancel") { onDismiss() }
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        showScanner = true
-                    } label: {
-                        Image(systemName: "barcode.viewfinder")
+                    HStack {
+                        Button {
+                            showSavedMealPicker = true
+                        } label: {
+                            Image(systemName: "bookmark")
+                        }
+                        Button {
+                            showScanner = true
+                        } label: {
+                            Image(systemName: "barcode.viewfinder")
+                        }
                     }
                 }
             }
@@ -99,6 +107,75 @@ struct AddFoodSheet: View {
             }
             .sheet(isPresented: $showScanner) {
                 BarcodeScannerSheet(searchVM: searchVM)
+            }
+            .sheet(isPresented: $showSavedMealPicker) {
+                SavedMealPickerSheet(mealType: mealType, diaryViewModel: diaryViewModel) {
+                    showSavedMealPicker = false
+                    onDismiss()
+                } onCancel: {
+                    showSavedMealPicker = false
+                }
+            }
+        }
+    }
+}
+
+struct SavedMealPickerSheet: View {
+    let mealType: MealType
+    @ObservedObject var diaryViewModel: DiaryViewModel
+    let onPicked: () -> Void
+    let onCancel: () -> Void
+
+    @StateObject private var viewModel = SavedMealsViewModel()
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if viewModel.isLoading && viewModel.meals.isEmpty {
+                    ProgressView("Loading...")
+                } else if viewModel.meals.isEmpty {
+                    VStack(spacing: 12) {
+                        Image(systemName: "bookmark")
+                            .font(.system(size: 48))
+                            .foregroundColor(.secondary)
+                        Text("No saved meals yet")
+                            .font(.headline)
+                        Text("Create one from the Saved Meals tab to log it quickly here.")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal)
+                    }
+                } else {
+                    List(viewModel.meals) { meal in
+                        Button {
+                            Task {
+                                await diaryViewModel.addFromSavedMeal(mealType: mealType, savedMealId: meal.id)
+                                onPicked()
+                            }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(meal.name).font(.headline)
+                                HStack(spacing: 12) {
+                                    Text("\(Int(meal.totalCalories)) kcal")
+                                    Text("\(meal.ingredients.count) ingredient\(meal.ingredients.count == 1 ? "" : "s")")
+                                }
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Add Saved Meal")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { onCancel() }
+                }
+            }
+            .task {
+                await viewModel.loadMeals()
             }
         }
     }
