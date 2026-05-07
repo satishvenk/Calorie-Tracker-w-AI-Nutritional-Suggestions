@@ -1,5 +1,12 @@
 import Foundation
 
+struct AnyCodingKey: CodingKey {
+    var stringValue: String
+    var intValue: Int?
+    init(stringValue: String) { self.stringValue = stringValue }
+    init?(intValue: Int) { self.intValue = intValue; self.stringValue = "\(intValue)" }
+}
+
 enum APIError: Error, LocalizedError {
     case notFound
     case serverError(Int)
@@ -36,7 +43,21 @@ class APIClient {
 
     private let decoder: JSONDecoder = {
         let d = JSONDecoder()
-        d.keyDecodingStrategy = .convertFromSnakeCase
+        d.keyDecodingStrategy = .custom { codingPath in
+            let key = codingPath.last!.stringValue
+            let parts = key.split(separator: "_")
+            var result = ""
+            for (i, p) in parts.enumerated() {
+                if i == 0 {
+                    result += p
+                } else if let first = p.first, first.isLetter {
+                    result += first.uppercased() + p.dropFirst()
+                } else {
+                    result += p
+                }
+            }
+            return AnyCodingKey(stringValue: result)
+        }
         return d
     }()
 
