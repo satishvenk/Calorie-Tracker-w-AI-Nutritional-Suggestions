@@ -3,6 +3,7 @@ from sqlalchemy import select
 
 from app.database import async_session_factory
 from app.models.user import User
+from app.models.user_profile import UserProfile
 from app.routers import daily_log, food_search, nutrition, saved_meals
 
 app = FastAPI(
@@ -19,6 +20,30 @@ async def seed_default_user():
         if not result.scalar_one_or_none():
             session.add(User(id=1))
             await session.commit()
+
+        profile_result = await session.execute(
+            select(UserProfile).where(UserProfile.user_id == 1)
+        )
+        profile = profile_result.scalar_one_or_none()
+        if profile is None:
+            session.add(
+                UserProfile(
+                    user_id=1,
+                    age=27,
+                    biological_sex_for_recommendations="male",
+                )
+            )
+            await session.commit()
+        else:
+            updated = False
+            if profile.age is None:
+                profile.age = 27
+                updated = True
+            if profile.biological_sex_for_recommendations is None:
+                profile.biological_sex_for_recommendations = "male"
+                updated = True
+            if updated:
+                await session.commit()
 
 # Include routers with /api/v1 prefix
 app.include_router(food_search.router, prefix="/api/v1")
