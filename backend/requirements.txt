@@ -14,5 +14,8 @@ python-dotenv>=1.0.0
 # HTTP client for external APIs
 httpx>=0.26.0
 
+# LLM provider
+anthropic>=0.39.0
+
 # Utilities
 python-dateutil>=2.8.2

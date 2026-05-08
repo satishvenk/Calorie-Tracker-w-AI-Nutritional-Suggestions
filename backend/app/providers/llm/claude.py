@@ -1,0 +1,102 @@
+"""Claude implementation of LLMProvider via the official anthropic SDK.
+
+The system prompt is marked cacheable so repeat calls only pay for the
+variable user message. Output is parsed strictly as JSON; malformed
+responses fall back to an empty result rather than propagating up.
+"""
+import json
+import logging
+
+from anthropic import APIError, AsyncAnthropic
+
+from app.config import settings
+from app.providers.llm.base import LLMProvider
+from app.providers.llm.prompts import (
+    NUTRIENT_GAPS_SYSTEM_PROMPT,
+    NUTRIENT_GAPS_USER_TEMPLATE,
+)
+from app.schemas.nutrient_gaps import (
+    NutrientFlags,
+    NutrientGapsResult,
+    ProfileSummary,
+)
+
+logger = logging.getLogger(__name__)
+
+# Conservative budget; nutrient-gap responses are short structured JSON.
+_MAX_TOKENS = 1024
+
+
+class ClaudeLLMProvider(LLMProvider):
+    def __init__(self) -> None:
+        self._client = AsyncAnthropic(api_key=settings.anthropic_api_key)
+        self._model = settings.claude_model
+
+    async def analyze_nutrient_gaps(
+        self,
+        flags: NutrientFlags,
+        profile: ProfileSummary,
+    ) -> NutrientGapsResult:
+        user_message = NUTRIENT_GAPS_USER_TEMPLATE.format(
+            profile_json=profile.model_dump_json(indent=2, exclude_none=True),
+            flags_json=flags.model_dump_json(indent=2),
+        )
+
+        try:
+            response = await self._client.messages.create(
+                model=self._model,
+                max_tokens=_MAX_TOKENS,
+                system=[
+                    {
+                        "type": "text",
+                        "text": NUTRIENT_GAPS_SYSTEM_PROMPT,
+                        "cache_control": {"type": "ephemeral"},
+                    }
+                ],
+                messages=[{"role": "user", "content": user_message}],
+            )
+        except APIError as e:
+            logger.exception("Claude API error during nutrient-gap analysis: %s", e)
+            return _empty_result(
+                "We could not generate suggestions right now. Please try again."
+            )
+
+        text = _extract_text(response)
+        return _parse_result(text)
+
+
+def _extract_text(response) -> str:
+    """Concatenate text blocks from the response. Claude can return
+    multiple content blocks even for a JSON-only request, though in
+    practice it is one text block."""
+    parts = []
+    for block in response.content:
+        if getattr(block, "type", None) == "text":
+            parts.append(block.text)
+    return "".join(parts).strip()
+
+
+def _parse_result(text: str) -> NutrientGapsResult:
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        logger.warning("Claude returned non-JSON response: %r", text[:500])
+        return _empty_result(
+            "We had trouble reading the suggestions. Please try again."
+        )
+
+    try:
+        return NutrientGapsResult.model_validate(data)
+    except Exception as e:
+        logger.warning(
+            "Claude response failed schema validation: %s; payload=%r",
+            e,
+            data,
+        )
+        return _empty_result(
+            "We had trouble reading the suggestions. Please try again."
+        )
+
+
+def _empty_result(summary: str) -> NutrientGapsResult:
+    return NutrientGapsResult(summary=summary, suggestions=[])

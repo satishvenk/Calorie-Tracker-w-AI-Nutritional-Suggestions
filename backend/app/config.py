@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     barcode_provider: str = "open_food_facts"
     llm_provider: str = "claude"
 
+    # Claude model for AI endpoints
+    claude_model: str = "claude-sonnet-4-5-20250929"
+
     # Hardcoded user_id for single-user mode (auth stubbed)
     default_user_id: int = 1
 
