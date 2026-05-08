@@ -12,6 +12,11 @@ struct ContentView: View {
                 .tabItem {
                     Label("Saved Meals", systemImage: "bookmark")
                 }
+
+            NutrientGapsView()
+                .tabItem {
+                    Label("Insights", systemImage: "sparkles")
+                }
         }
     }
 }

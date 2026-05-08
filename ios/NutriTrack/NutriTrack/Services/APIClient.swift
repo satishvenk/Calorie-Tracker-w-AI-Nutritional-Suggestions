@@ -139,6 +139,12 @@ class APIClient {
         try await delete("/saved-meals/\(id)")
     }
 
+    // MARK: - AI
+
+    func fetchNutrientGaps() async throws -> NutrientGapsResponse {
+        try await postEmpty("/ai/nutrient-gaps")
+    }
+
     // MARK: - Private helpers
 
     private func get<T: Decodable>(_ path: String) async throws -> T {
