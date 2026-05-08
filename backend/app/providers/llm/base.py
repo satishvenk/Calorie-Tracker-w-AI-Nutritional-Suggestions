@@ -1,9 +1,11 @@
 from abc import ABC, abstractmethod
 
 from app.schemas.nutrient_gaps import (
+    MealHistory,
     NutrientFlags,
     NutrientGapsResult,
     ProfileSummary,
+    SuggestMealsResult,
 )
 
 
@@ -23,12 +25,25 @@ class LLMProvider(ABC):
         flags: NutrientFlags,
         profile: ProfileSummary,
     ) -> NutrientGapsResult:
-        """Generate meal suggestions targeting the user's classified gaps.
+        """Deprecated — use suggest_meals. Retained for the legacy
+        /ai/nutrient-gaps endpoint until iOS migrates."""
+        ...
+
+    @abstractmethod
+    async def suggest_meals(
+        self,
+        flags: NutrientFlags,
+        profile: ProfileSummary,
+        meal_history: MealHistory,
+        lookback_days: int,
+    ) -> SuggestMealsResult:
+        """Generate two flavours of meal recommendation:
+        - Full new meals targeting the user's deficiencies
+        - Tweaks to recurring meals already in their history
 
         Implementations must:
-        - Treat `flags` as ground truth (do not let the model re-classify).
-        - Return JSON conforming to NutrientGapsResult.
-        - Handle malformed model output gracefully — never raise on parse
-          errors; return a safe empty result and log instead.
+        - Treat `flags` as ground truth.
+        - Return JSON conforming to SuggestMealsResult.
+        - Handle malformed model output gracefully.
         """
         ...

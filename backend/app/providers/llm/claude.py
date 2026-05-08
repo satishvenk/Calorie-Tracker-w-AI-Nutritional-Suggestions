@@ -14,17 +14,24 @@ from app.providers.llm.base import LLMProvider
 from app.providers.llm.prompts import (
     NUTRIENT_GAPS_SYSTEM_PROMPT,
     NUTRIENT_GAPS_USER_TEMPLATE,
+    SUGGEST_MEALS_SYSTEM_PROMPT,
+    SUGGEST_MEALS_USER_TEMPLATE,
 )
 from app.schemas.nutrient_gaps import (
+    MealHistory,
     NutrientFlags,
     NutrientGapsResult,
     ProfileSummary,
+    SuggestMealsResult,
 )
 
 logger = logging.getLogger(__name__)
 
-# Conservative budget; nutrient-gap responses are short structured JSON.
-_MAX_TOKENS = 1024
+# Conservative budget for nutrient-gap responses (short structured JSON).
+_MAX_TOKENS_GAPS = 1024
+# Suggest-meals carries ingredient lists + macro estimates and tweaks
+# referencing meal history, so it needs more headroom.
+_MAX_TOKENS_SUGGEST = 2048
 
 
 class ClaudeLLMProvider(LLMProvider):
@@ -45,7 +52,7 @@ class ClaudeLLMProvider(LLMProvider):
         try:
             response = await self._client.messages.create(
                 model=self._model,
-                max_tokens=_MAX_TOKENS,
+                max_tokens=_MAX_TOKENS_GAPS,
                 system=[
                     {
                         "type": "text",
@@ -57,12 +64,48 @@ class ClaudeLLMProvider(LLMProvider):
             )
         except APIError as e:
             logger.exception("Claude API error during nutrient-gap analysis: %s", e)
-            return _empty_result(
+            return _empty_gaps_result(
                 "We could not generate suggestions right now. Please try again."
             )
 
         text = _extract_text(response)
-        return _parse_result(text)
+        return _parse_gaps_result(text)
+
+    async def suggest_meals(
+        self,
+        flags: NutrientFlags,
+        profile: ProfileSummary,
+        meal_history: MealHistory,
+        lookback_days: int,
+    ) -> SuggestMealsResult:
+        user_message = SUGGEST_MEALS_USER_TEMPLATE.format(
+            profile_json=profile.model_dump_json(indent=2, exclude_none=True),
+            flags_json=flags.model_dump_json(indent=2),
+            meal_history_json=meal_history.model_dump_json(indent=2),
+            lookback_days=lookback_days,
+        )
+
+        try:
+            response = await self._client.messages.create(
+                model=self._model,
+                max_tokens=_MAX_TOKENS_SUGGEST,
+                system=[
+                    {
+                        "type": "text",
+                        "text": SUGGEST_MEALS_SYSTEM_PROMPT,
+                        "cache_control": {"type": "ephemeral"},
+                    }
+                ],
+                messages=[{"role": "user", "content": user_message}],
+            )
+        except APIError as e:
+            logger.exception("Claude API error during meal suggestions: %s", e)
+            return _empty_suggest_result(
+                "We could not generate suggestions right now. Please try again."
+            )
+
+        text = _extract_text(response)
+        return _parse_suggest_result(text)
 
 
 def _extract_text(response) -> str:
@@ -76,11 +119,11 @@ def _extract_text(response) -> str:
     return "".join(parts).strip()
 
 
-def _parse_result(text: str) -> NutrientGapsResult:
+def _parse_gaps_result(text: str) -> NutrientGapsResult:
     payload = _extract_json(text)
     if payload is None:
         logger.warning("Claude returned non-JSON response: %r", text[:500])
-        return _empty_result(
+        return _empty_gaps_result(
             "We had trouble reading the suggestions. Please try again."
         )
 
@@ -92,7 +135,28 @@ def _parse_result(text: str) -> NutrientGapsResult:
             e,
             payload,
         )
-        return _empty_result(
+        return _empty_gaps_result(
+            "We had trouble reading the suggestions. Please try again."
+        )
+
+
+def _parse_suggest_result(text: str) -> SuggestMealsResult:
+    payload = _extract_json(text)
+    if payload is None:
+        logger.warning("Claude returned non-JSON suggest-meals response: %r", text[:500])
+        return _empty_suggest_result(
+            "We had trouble reading the suggestions. Please try again."
+        )
+
+    try:
+        return SuggestMealsResult.model_validate(payload)
+    except Exception as e:
+        logger.warning(
+            "Claude suggest-meals response failed schema validation: %s; payload=%r",
+            e,
+            payload,
+        )
+        return _empty_suggest_result(
             "We had trouble reading the suggestions. Please try again."
         )
 
@@ -137,5 +201,13 @@ def _extract_json(text: str) -> dict | None:
     return None
 
 
-def _empty_result(summary: str) -> NutrientGapsResult:
+def _empty_gaps_result(summary: str) -> NutrientGapsResult:
     return NutrientGapsResult(summary=summary, suggestions=[])
+
+
+def _empty_suggest_result(summary: str) -> SuggestMealsResult:
+    return SuggestMealsResult(
+        summary=summary,
+        new_meal_suggestions=[],
+        meal_tweaks=[],
+    )
