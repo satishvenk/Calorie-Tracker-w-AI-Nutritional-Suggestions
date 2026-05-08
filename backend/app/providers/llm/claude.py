@@ -77,25 +77,64 @@ def _extract_text(response) -> str:
 
 
 def _parse_result(text: str) -> NutrientGapsResult:
-    try:
-        data = json.loads(text)
-    except json.JSONDecodeError:
+    payload = _extract_json(text)
+    if payload is None:
         logger.warning("Claude returned non-JSON response: %r", text[:500])
         return _empty_result(
             "We had trouble reading the suggestions. Please try again."
         )
 
     try:
-        return NutrientGapsResult.model_validate(data)
+        return NutrientGapsResult.model_validate(payload)
     except Exception as e:
         logger.warning(
             "Claude response failed schema validation: %s; payload=%r",
             e,
-            data,
+            payload,
         )
         return _empty_result(
             "We had trouble reading the suggestions. Please try again."
         )
+
+
+def _extract_json(text: str) -> dict | None:
+    """Tolerant JSON extractor.
+
+    Claude sometimes wraps JSON in ``` fences or adds a sentence of
+    preamble despite the system prompt. Try in order: full text,
+    fenced block, first { ... last } substring.
+    """
+    if not text:
+        return None
+
+    # Try the whole thing first.
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+
+    # Strip ```json or ``` fences if present.
+    fenced = text.strip()
+    for prefix in ("```json", "```"):
+        if fenced.startswith(prefix):
+            fenced = fenced[len(prefix):].lstrip("\n")
+            if fenced.endswith("```"):
+                fenced = fenced[:-3].rstrip()
+            try:
+                return json.loads(fenced)
+            except json.JSONDecodeError:
+                break
+
+    # Last resort: pull out the substring between the first { and last }.
+    first = text.find("{")
+    last = text.rfind("}")
+    if first != -1 and last > first:
+        try:
+            return json.loads(text[first:last + 1])
+        except json.JSONDecodeError:
+            pass
+
+    return None
 
 
 def _empty_result(summary: str) -> NutrientGapsResult:
