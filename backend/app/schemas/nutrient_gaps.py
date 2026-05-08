@@ -78,3 +78,20 @@ class NutrientAnalysis(BaseModel):
     flags: NutrientFlags
     completed_days_used: int
     recommendations_ready: bool
+
+
+class NutrientGapsAPIResponse(BaseModel):
+    """Response for POST /ai/nutrient-gaps.
+
+    Combines the deterministic classification (`flags`,
+    `completed_days_used`) with the AI-generated content (`summary`,
+    `suggestions`). `disclaimer` is non-null while
+    `recommendations_ready` is false; the iOS UI surfaces it
+    prominently and hides it once the user has 7 completed days.
+    """
+    flags: NutrientFlags
+    summary: str
+    suggestions: list[MealSuggestion]
+    completed_days_used: int
+    recommendations_ready: bool
+    disclaimer: str | None = None

@@ -4,7 +4,7 @@ from sqlalchemy import select
 from app.database import async_session_factory
 from app.models.user import User
 from app.models.user_profile import UserProfile
-from app.routers import daily_log, food_search, nutrition, saved_meals
+from app.routers import ai, daily_log, food_search, nutrition, saved_meals
 from app.services import rdi_cache
 
 app = FastAPI(
@@ -57,6 +57,7 @@ app.include_router(food_search.router, prefix="/api/v1")
 app.include_router(daily_log.router, prefix="/api/v1")
 app.include_router(saved_meals.router, prefix="/api/v1")
 app.include_router(nutrition.router, prefix="/api/v1")
+app.include_router(ai.router, prefix="/api/v1")
 
 
 @app.get("/health")
