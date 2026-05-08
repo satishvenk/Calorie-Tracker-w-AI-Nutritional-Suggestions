@@ -18,6 +18,22 @@ async def get_day(log_date: date_type, db: AsyncSession = Depends(get_db)):
     return await service.get_day(log_date)
 
 
+# Static paths must come before /{log_date}/{meal_type} so FastAPI does
+# not interpret "complete" / "uncomplete" as a MealType enum value.
+@router.post("/{log_date}/complete", response_model=DailyLogResponse)
+async def complete_day(log_date: date_type, db: AsyncSession = Depends(get_db)):
+    """Mark the day's logging as done — required for nutrient analysis."""
+    service = DailyLogService(db)
+    return await service.complete_day(log_date)
+
+
+@router.post("/{log_date}/uncomplete", response_model=DailyLogResponse)
+async def uncomplete_day(log_date: date_type, db: AsyncSession = Depends(get_db)):
+    """Reverse a prior complete_day call."""
+    service = DailyLogService(db)
+    return await service.uncomplete_day(log_date)
+
+
 @router.post("/{log_date}/{meal_type}", response_model=DailyLogResponse)
 async def add_ingredients(
     log_date: date_type,
@@ -43,20 +59,6 @@ async def add_from_saved_meal(
     """Copy a saved meal's ingredients into the day's block."""
     service = DailyLogService(db)
     return await service.add_from_saved_meal(log_date, meal_type, saved_meal_id)
-
-
-@router.post("/{log_date}/complete", response_model=DailyLogResponse)
-async def complete_day(log_date: date_type, db: AsyncSession = Depends(get_db)):
-    """Mark the day's logging as done — required for nutrient analysis."""
-    service = DailyLogService(db)
-    return await service.complete_day(log_date)
-
-
-@router.post("/{log_date}/uncomplete", response_model=DailyLogResponse)
-async def uncomplete_day(log_date: date_type, db: AsyncSession = Depends(get_db)):
-    """Reverse a prior complete_day call."""
-    service = DailyLogService(db)
-    return await service.uncomplete_day(log_date)
 
 
 @router.delete("/entries/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
