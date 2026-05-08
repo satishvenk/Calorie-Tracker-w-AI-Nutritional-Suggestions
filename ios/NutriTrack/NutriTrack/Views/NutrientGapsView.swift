@@ -1,17 +1,23 @@
 import SwiftUI
 
 struct NutrientGapsView: View {
-    @StateObject private var viewModel = NutrientGapsViewModel()
+    @ObservedObject var viewModel: NutrientGapsViewModel
+    @EnvironmentObject private var refreshSignal: InsightsRefreshSignal
 
     var body: some View {
         NavigationStack {
             Group {
-                if viewModel.isLoading && viewModel.response == nil {
+                if viewModel.response == nil && viewModel.isLoading {
                     ProgressView("Analyzing your last 7 days...")
-                } else if let error = viewModel.errorMessage {
-                    errorView(error)
                 } else if let response = viewModel.response {
                     content(response)
+                        .overlay(alignment: .top) {
+                            if viewModel.isLoading {
+                                updatingBanner
+                            }
+                        }
+                } else if let error = viewModel.errorMessage {
+                    errorView(error)
                 } else {
                     ProgressView()
                 }
@@ -28,9 +34,25 @@ struct NutrientGapsView: View {
                 }
             }
             .task {
-                await viewModel.load()
+                if refreshSignal.consumeIfStale() || viewModel.response == nil {
+                    await viewModel.load()
+                }
             }
         }
+    }
+
+    private var updatingBanner: some View {
+        HStack(spacing: 8) {
+            ProgressView()
+                .controlSize(.small)
+            Text("Updating...")
+                .font(.caption)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(.regularMaterial)
+        .cornerRadius(20)
+        .padding(.top, 8)
     }
 
     @ViewBuilder
@@ -233,5 +255,6 @@ private struct FlagRow: Identifiable {
 }
 
 #Preview {
-    NutrientGapsView()
+    NutrientGapsView(viewModel: NutrientGapsViewModel())
+        .environmentObject(InsightsRefreshSignal())
 }

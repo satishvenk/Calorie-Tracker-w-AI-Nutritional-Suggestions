@@ -3,6 +3,7 @@ import SwiftUI
 struct DiaryView: View {
     @StateObject private var viewModel = DiaryViewModel()
     @State private var addingToMealType: MealType?
+    @EnvironmentObject private var insightsSignal: InsightsRefreshSignal
 
     var body: some View {
         NavigationStack {
@@ -98,14 +99,20 @@ struct DiaryView: View {
                     .foregroundColor(.green)
                     .font(.subheadline.bold())
                 Button("Mark incomplete") {
-                    Task { await viewModel.uncompleteDay() }
+                    Task {
+                        await viewModel.uncompleteDay()
+                        insightsSignal.markStale()
+                    }
                 }
                 .font(.caption)
             }
             .padding(.top, 8)
         } else {
             Button {
-                Task { await viewModel.completeDay() }
+                Task {
+                    await viewModel.completeDay()
+                    insightsSignal.markStale()
+                }
             } label: {
                 Label("Complete Day", systemImage: "checkmark.circle")
                     .frame(maxWidth: .infinity)

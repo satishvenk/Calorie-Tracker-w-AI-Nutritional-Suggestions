@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject private var gapsViewModel = NutrientGapsViewModel()
+
     var body: some View {
         TabView {
             DiaryView()
@@ -13,7 +15,7 @@ struct ContentView: View {
                     Label("Saved Meals", systemImage: "bookmark")
                 }
 
-            NutrientGapsView()
+            NutrientGapsView(viewModel: gapsViewModel)
                 .tabItem {
                     Label("Insights", systemImage: "sparkles")
                 }

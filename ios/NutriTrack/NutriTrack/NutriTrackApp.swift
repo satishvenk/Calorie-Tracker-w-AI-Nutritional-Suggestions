@@ -9,9 +9,12 @@ import SwiftUI
 
 @main
 struct NutriTrackApp: App {
+    @StateObject private var insightsSignal = InsightsRefreshSignal()
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(insightsSignal)
         }
     }
 }
