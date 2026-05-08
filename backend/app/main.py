@@ -5,12 +5,19 @@ from app.database import async_session_factory
 from app.models.user import User
 from app.models.user_profile import UserProfile
 from app.routers import daily_log, food_search, nutrition, saved_meals
+from app.services import rdi_cache
 
 app = FastAPI(
     title="Calorie Tracker API",
     description="Personal nutrition tracker with AI-powered meal suggestions",
     version="0.1.0",
 )
+
+
+@app.on_event("startup")
+async def warm_rdi_cache():
+    async with async_session_factory() as session:
+        await rdi_cache.warm_cache(session)
 
 
 @app.on_event("startup")

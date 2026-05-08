@@ -68,3 +68,13 @@ class NutrientGapsResult(BaseModel):
     """
     summary: str
     suggestions: list[MealSuggestion]
+
+
+class NutrientAnalysis(BaseModel):
+    """Deterministic output of NutrientAnalysisService — classification
+    only, no AI. Consumed both by the AI endpoint (as flags fed to the
+    prompt) and by future read-only nutrition endpoints (e.g. a UI
+    breakdown of recent intake)."""
+    flags: NutrientFlags
+    completed_days_used: int
+    recommendations_ready: bool
