@@ -80,11 +80,38 @@ struct DiaryView: View {
                         }
                     )
                 }
+
+                completionButton(dayLog)
             }
             .padding()
         }
         .refreshable {
             await viewModel.loadDay()
+        }
+    }
+
+    @ViewBuilder
+    private func completionButton(_ dayLog: DailyLogResponse) -> some View {
+        if dayLog.completed {
+            VStack(spacing: 8) {
+                Label("Day marked complete", systemImage: "checkmark.circle.fill")
+                    .foregroundColor(.green)
+                    .font(.subheadline.bold())
+                Button("Mark incomplete") {
+                    Task { await viewModel.uncompleteDay() }
+                }
+                .font(.caption)
+            }
+            .padding(.top, 8)
+        } else {
+            Button {
+                Task { await viewModel.completeDay() }
+            } label: {
+                Label("Complete Day", systemImage: "checkmark.circle")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .padding(.top, 8)
         }
     }
 

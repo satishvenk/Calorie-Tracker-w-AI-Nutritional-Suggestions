@@ -101,6 +101,14 @@ class APIClient {
         try await postEmpty("/log/\(date)/\(mealType.rawValue)/from-saved-meal/\(savedMealId)")
     }
 
+    func completeDay(date: String) async throws -> DailyLogResponse {
+        try await postEmpty("/log/\(date)/complete")
+    }
+
+    func uncompleteDay(date: String) async throws -> DailyLogResponse {
+        try await postEmpty("/log/\(date)/uncomplete")
+    }
+
     func deleteLogEntry(entryId: Int) async throws {
         try await delete("/log/entries/\(entryId)")
     }

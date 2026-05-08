@@ -51,6 +51,8 @@ struct DailyLogResponse: Codable {
     let date: String
     let blocks: [MealBlock]
     let totals: MealBlockTotals
+    let completed: Bool
+    let completedAt: String?
 }
 
 struct AddIngredientsRequest: Codable {

@@ -78,6 +78,22 @@ class DiaryViewModel: ObservableObject {
         }
     }
 
+    func completeDay() async {
+        do {
+            dayLog = try await api.completeDay(date: dateString)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func uncompleteDay() async {
+        do {
+            dayLog = try await api.uncompleteDay(date: dateString)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
     func deleteEntry(entryId: Int) async {
         do {
             try await api.deleteLogEntry(entryId: entryId)
