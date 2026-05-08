@@ -25,7 +25,14 @@ from app.schemas.nutrient_gaps import (
 )
 from app.services import rdi_cache
 
-_LOOKBACK_DAYS = 7
+# Threshold of completed days for "recommendations are now meaningful".
+# Independent of the lookback window — even if the user looks back 30
+# days, accuracy still requires at least 7 days of logged data.
+_RECOMMENDATIONS_READY_THRESHOLD = 7
+
+DEFAULT_LOOKBACK_DAYS = 7
+MIN_LOOKBACK_DAYS = 1
+MAX_LOOKBACK_DAYS = 30
 
 # (nutrient_key, DailyLogIngredient column).
 # nutrient_key matches the value seeded in the rdi.nutrient column.
@@ -45,7 +52,7 @@ def _empty_analysis(completed_days: int) -> NutrientAnalysis:
     return NutrientAnalysis(
         flags=NutrientFlags(),
         completed_days_used=completed_days,
-        recommendations_ready=completed_days >= _LOOKBACK_DAYS,
+        recommendations_ready=completed_days >= _RECOMMENDATIONS_READY_THRESHOLD,
     )
 
 
@@ -54,7 +61,9 @@ class NutrientAnalysisService:
         self.db = db
         self.user_id = settings.default_user_id
 
-    async def analyze(self) -> NutrientAnalysis:
+    async def analyze(
+        self, lookback_days: int = DEFAULT_LOOKBACK_DAYS
+    ) -> NutrientAnalysis:
         profile = await self._get_profile()
         if profile is None or profile.age is None:
             # No demographics → cannot look up RDIs. Surface as
@@ -68,7 +77,7 @@ class NutrientAnalysisService:
 
         sex = profile.biological_sex_for_recommendations or "prefer_not_to_say"
 
-        completed_dates = await self._get_completed_dates()
+        completed_dates = await self._get_completed_dates(lookback_days)
         if not completed_dates:
             return _empty_analysis(0)
 
@@ -78,7 +87,7 @@ class NutrientAnalysisService:
         return NutrientAnalysis(
             flags=flags,
             completed_days_used=len(completed_dates),
-            recommendations_ready=len(completed_dates) >= _LOOKBACK_DAYS,
+            recommendations_ready=len(completed_dates) >= _RECOMMENDATIONS_READY_THRESHOLD,
         )
 
     async def _get_profile(self) -> UserProfile | None:
@@ -87,7 +96,7 @@ class NutrientAnalysisService:
         )
         return result.scalar_one_or_none()
 
-    async def _get_completed_dates(self) -> list:
+    async def _get_completed_dates(self, lookback_days: int) -> list:
         """Distinct dates with at least one completed entry, most recent
         first, capped at the lookback window."""
         result = await self.db.execute(
@@ -97,7 +106,7 @@ class NutrientAnalysisService:
                 DailyLogEntry.completed.is_(True),
             )
             .order_by(DailyLogEntry.date.desc())
-            .limit(_LOOKBACK_DAYS)
+            .limit(lookback_days)
         )
         return [row[0] for row in result.all()]
 

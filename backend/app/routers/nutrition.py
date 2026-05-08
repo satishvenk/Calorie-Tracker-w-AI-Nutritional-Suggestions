@@ -4,10 +4,32 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
+from app.schemas.nutrient_gaps import NutrientAnalysis
 from app.schemas.nutrition import DailyNutritionSummary, NutritionRangeSummary
+from app.services.nutrient_analysis_service import (
+    DEFAULT_LOOKBACK_DAYS,
+    MAX_LOOKBACK_DAYS,
+    MIN_LOOKBACK_DAYS,
+    NutrientAnalysisService,
+)
 from app.services.nutrition_service import NutritionService
 
 router = APIRouter(prefix="/nutrition", tags=["nutrition"])
+
+
+@router.get("/analysis", response_model=NutrientAnalysis)
+async def get_nutrient_analysis(
+    days: int = Query(
+        DEFAULT_LOOKBACK_DAYS,
+        ge=MIN_LOOKBACK_DAYS,
+        le=MAX_LOOKBACK_DAYS,
+        description="Lookback window in days for the rolling-average analysis.",
+    ),
+    db: AsyncSession = Depends(get_db),
+):
+    """Deterministic micronutrient classification over the last N
+    user-marked-complete days. No AI — fast, suitable for auto-load."""
+    return await NutrientAnalysisService(db).analyze(lookback_days=days)
 
 
 @router.get("/summary", response_model=DailyNutritionSummary | NutritionRangeSummary)
