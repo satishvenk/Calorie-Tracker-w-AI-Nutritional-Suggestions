@@ -139,10 +139,14 @@ class APIClient {
         try await delete("/saved-meals/\(id)")
     }
 
-    // MARK: - AI
+    // MARK: - AI / Insights
 
-    func fetchNutrientGaps() async throws -> NutrientGapsResponse {
-        try await postEmpty("/ai/nutrient-gaps")
+    func fetchAnalysis(days: Int) async throws -> NutrientAnalysis {
+        try await get("/nutrition/analysis?days=\(days)")
+    }
+
+    func fetchSuggestMeals(days: Int) async throws -> SuggestMealsResponse {
+        try await postEmpty("/ai/suggest-meals?days=\(days)")
     }
 
     // MARK: - Private helpers
