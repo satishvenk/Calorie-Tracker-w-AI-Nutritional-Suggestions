@@ -5,6 +5,8 @@ from app.models.food_portion import FoodPortion
 from app.models.meal_type import MealType, meal_type_enum
 from app.models.saved_meal import SavedMeal, SavedMealIngredient
 from app.models.daily_log import DailyLogEntry, DailyLogIngredient
+from app.models.age_bracket import AgeBracket
+from app.models.rdi import RDI
 
 __all__ = [
     "User",
@@ -17,4 +19,6 @@ __all__ = [
     "SavedMealIngredient",
     "DailyLogEntry",
     "DailyLogIngredient",
+    "AgeBracket",
+    "RDI",
 ]

@@ -18,6 +18,8 @@ from app.models import (  # noqa: F401
     SavedMealIngredient,
     DailyLogEntry,
     DailyLogIngredient,
+    AgeBracket,
+    RDI,
 )
 
 config = context.config

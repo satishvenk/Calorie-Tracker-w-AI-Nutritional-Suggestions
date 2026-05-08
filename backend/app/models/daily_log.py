@@ -2,7 +2,7 @@ from datetime import date as date_type
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import Date, DateTime, ForeignKey, Integer, Numeric, String, UniqueConstraint
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, Numeric, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
@@ -30,6 +30,13 @@ class DailyLogEntry(Base):
     )
     date: Mapped[date_type] = mapped_column(Date, nullable=False, index=True)
     meal_type: Mapped[MealType] = mapped_column(meal_type_enum, nullable=False)
+
+    # Day-level completion (set on the entry; rolling-average analysis only
+    # considers days where the user explicitly marked logging as done).
+    completed: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default="false"
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
