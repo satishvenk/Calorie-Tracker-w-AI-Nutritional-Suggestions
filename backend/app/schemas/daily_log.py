@@ -47,10 +47,18 @@ class MealBlock(BaseModel):
 
 
 class DailyLogResponse(BaseModel):
-    """Full day view: four meal blocks plus a daily totals roll-up."""
+    """Full day view: four meal blocks plus a daily totals roll-up.
+
+    `completed` is true when the user has explicitly marked the day done
+    (used by the rolling-average nutrient analysis to filter days).
+    `completed_at` is the latest completion timestamp across the day's
+    blocks; null when the day is not marked complete.
+    """
     date: date_type
     blocks: list[MealBlock]
     totals: MealBlockTotals
+    completed: bool = False
+    completed_at: datetime | None = None
 
 
 class AddIngredientsRequest(BaseModel):

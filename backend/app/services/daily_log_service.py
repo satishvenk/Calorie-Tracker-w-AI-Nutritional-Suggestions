@@ -1,4 +1,5 @@
 from datetime import date as date_type
+from datetime import datetime, timezone
 from decimal import Decimal
 
 from fastapi import HTTPException
@@ -83,10 +84,17 @@ class DailyLogService:
                 )
             )
 
+        completed_entries = [e for e in entries.values() if e.completed]
+        completion_times = [
+            e.completed_at for e in completed_entries if e.completed_at is not None
+        ]
+
         return DailyLogResponse(
             date=target_date,
             blocks=blocks,
             totals=MealBlockTotals(**day_total),
+            completed=bool(completed_entries),
+            completed_at=max(completion_times) if completion_times else None,
         )
 
     async def add_ingredients(
@@ -141,6 +149,46 @@ class DailyLogService:
             for ing in saved_meal.ingredients
         ]
         return await self.add_ingredients(target_date, meal_type, items)
+
+    async def complete_day(self, target_date: date_type) -> DailyLogResponse:
+        """Mark every entry on the date as completed.
+
+        Returns 400 if the user has logged nothing for the date — there is
+        nothing to complete and the rolling-average analysis would have
+        nothing to count anyway.
+        """
+        result = await self.db.execute(
+            select(DailyLogEntry).where(
+                DailyLogEntry.user_id == self.user_id,
+                DailyLogEntry.date == target_date,
+            )
+        )
+        entries = list(result.scalars().all())
+        if not entries:
+            raise HTTPException(
+                status_code=400,
+                detail="Cannot complete a day with no logged ingredients",
+            )
+        now = datetime.now(timezone.utc)
+        for e in entries:
+            e.completed = True
+            e.completed_at = now
+        await self.db.commit()
+        return await self.get_day(target_date)
+
+    async def uncomplete_day(self, target_date: date_type) -> DailyLogResponse:
+        """Reverse a prior complete_day on the date."""
+        result = await self.db.execute(
+            select(DailyLogEntry).where(
+                DailyLogEntry.user_id == self.user_id,
+                DailyLogEntry.date == target_date,
+            )
+        )
+        for e in result.scalars().all():
+            e.completed = False
+            e.completed_at = None
+        await self.db.commit()
+        return await self.get_day(target_date)
 
     async def delete_entry(self, entry_id: int) -> None:
         """Delete a whole meal block (and its ingredients via cascade).

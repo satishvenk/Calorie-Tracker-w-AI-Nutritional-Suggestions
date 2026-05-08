@@ -45,6 +45,20 @@ async def add_from_saved_meal(
     return await service.add_from_saved_meal(log_date, meal_type, saved_meal_id)
 
 
+@router.post("/{log_date}/complete", response_model=DailyLogResponse)
+async def complete_day(log_date: date_type, db: AsyncSession = Depends(get_db)):
+    """Mark the day's logging as done — required for nutrient analysis."""
+    service = DailyLogService(db)
+    return await service.complete_day(log_date)
+
+
+@router.post("/{log_date}/uncomplete", response_model=DailyLogResponse)
+async def uncomplete_day(log_date: date_type, db: AsyncSession = Depends(get_db)):
+    """Reverse a prior complete_day call."""
+    service = DailyLogService(db)
+    return await service.uncomplete_day(log_date)
+
+
 @router.delete("/entries/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_entry(entry_id: int, db: AsyncSession = Depends(get_db)):
     """Clear a whole meal block."""
