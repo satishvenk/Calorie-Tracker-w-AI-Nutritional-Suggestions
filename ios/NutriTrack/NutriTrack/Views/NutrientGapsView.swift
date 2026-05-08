@@ -34,7 +34,9 @@ struct NutrientGapsView: View {
                 }
             }
             .task {
-                if refreshSignal.consumeIfStale() || viewModel.response == nil {
+                if refreshSignal.consumeIfStale() {
+                    await viewModel.reanalyze()
+                } else if viewModel.response == nil {
                     await viewModel.load()
                 }
             }

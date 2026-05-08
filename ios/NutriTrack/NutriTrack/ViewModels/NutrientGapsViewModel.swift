@@ -24,4 +24,13 @@ class NutrientGapsViewModel: ObservableObject {
             errorMessage = error.localizedDescription
         }
     }
+
+    /// Drop the cached response and refetch. Use when the data is known
+    /// to be stale (e.g. a day was just completed) so the user gets the
+    /// full "Analyzing..." spinner rather than a small overlay on data
+    /// we already know is outdated.
+    func reanalyze() async {
+        response = nil
+        await load()
+    }
 }
