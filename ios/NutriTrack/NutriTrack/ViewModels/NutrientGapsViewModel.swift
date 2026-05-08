@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 
 @MainActor
 class NutrientGapsViewModel: ObservableObject {
@@ -11,11 +12,16 @@ class NutrientGapsViewModel: ObservableObject {
     func load() async {
         isLoading = true
         errorMessage = nil
+        defer { isLoading = false }
         do {
             response = try await api.fetchNutrientGaps()
+        } catch is CancellationError {
+            // SwiftUI cancelled the task on a view re-render; not a real error.
+            return
+        } catch let urlError as URLError where urlError.code == .cancelled {
+            return
         } catch {
             errorMessage = error.localizedDescription
         }
-        isLoading = false
     }
 }
