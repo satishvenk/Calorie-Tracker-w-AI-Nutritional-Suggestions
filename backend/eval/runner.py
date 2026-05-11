@@ -14,6 +14,7 @@ import argparse
 import asyncio
 import json
 import logging
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from statistics import mean
@@ -64,6 +65,28 @@ def _schema_valid(result: SuggestMealsResult) -> bool:
     return not any(marker in summary for marker in _SCHEMA_FALLBACK_MARKERS)
 
 
+# Plant-source qualifiers that exempt an otherwise-forbidden word.
+# "soy milk" should not flag the vegan "no milk" constraint.
+_PLANT_QUALIFIERS = (
+    "soy", "almond", "oat", "coconut", "rice", "cashew", "hemp",
+    "macadamia", "pea", "peanut", "sunflower", "hazelnut", "walnut",
+    "tahini", "nutritional",
+    "vegan", "plant-based", "plant", "non-dairy", "dairy-free",
+)
+
+
+def _is_real_violation(blob: str, term: str) -> bool:
+    """Whole-word search, exempting matches preceded by a plant qualifier
+    within the previous ~20 characters."""
+    pattern = re.compile(r'\b' + re.escape(term.lower()) + r'\b')
+    for match in pattern.finditer(blob):
+        context = blob[max(0, match.start() - 25):match.start()]
+        if any(q in context for q in _PLANT_QUALIFIERS):
+            continue
+        return True
+    return False
+
+
 def _check_forbidden(result: SuggestMealsResult, forbidden: list[str]) -> tuple[bool, list[str]]:
     if not forbidden:
         return True, []
@@ -75,7 +98,7 @@ def _check_forbidden(result: SuggestMealsResult, forbidden: list[str]) -> tuple[
         blob_parts.append(t.existing_meal_description)
         blob_parts.extend(tw.change for tw in t.tweaks)
     blob = " ".join(blob_parts).lower()
-    violations = [f for f in forbidden if f.lower() in blob]
+    violations = [f for f in forbidden if _is_real_violation(blob, f)]
     return len(violations) == 0, violations
 
 
