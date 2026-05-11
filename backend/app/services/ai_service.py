@@ -19,8 +19,6 @@ from app.schemas.nutrient_gaps import (
     MealHistory,
     MealHistoryEntry,
     MealHistoryIngredient,
-    NutrientFlags,
-    NutrientGapsAPIResponse,
     ProfileSummary,
     SuggestMealsAPIResponse,
     SuggestMealsResult,
@@ -48,38 +46,6 @@ class AIService:
     def __init__(self, db: AsyncSession):
         self.db = db
         self.user_id = settings.default_user_id
-
-    async def get_nutrient_gaps(self) -> NutrientGapsAPIResponse:
-        analysis = await NutrientAnalysisService(self.db).analyze()
-
-        if analysis.completed_days_used == 0:
-            # No completed days → no point spending tokens. Surface the
-            # disclaimer and an onboarding-friendly summary instead.
-            return NutrientGapsAPIResponse(
-                flags=NutrientFlags(),
-                summary=_COLD_START_NO_DATA,
-                suggestions=[],
-                completed_days_used=0,
-                recommendations_ready=False,
-                disclaimer=_COLD_START_NO_DATA,
-            )
-
-        profile = await self._get_profile_summary()
-        llm = get_llm_provider()
-        result = await llm.analyze_nutrient_gaps(analysis.flags, profile)
-
-        return NutrientGapsAPIResponse(
-            flags=analysis.flags,
-            summary=result.summary,
-            suggestions=result.suggestions,
-            completed_days_used=analysis.completed_days_used,
-            recommendations_ready=analysis.recommendations_ready,
-            disclaimer=(
-                None
-                if analysis.recommendations_ready
-                else _disclaimer(analysis.completed_days_used)
-            ),
-        )
 
     async def get_meal_suggestions(
         self, lookback_days: int = DEFAULT_LOOKBACK_DAYS

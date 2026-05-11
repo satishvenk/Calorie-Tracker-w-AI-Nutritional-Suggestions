@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.schemas.nutrient_gaps import NutrientGapsAPIResponse, SuggestMealsAPIResponse
+from app.schemas.nutrient_gaps import SuggestMealsAPIResponse
 from app.services.ai_service import AIService
 from app.services.nutrient_analysis_service import (
     DEFAULT_LOOKBACK_DAYS,
@@ -11,14 +11,6 @@ from app.services.nutrient_analysis_service import (
 )
 
 router = APIRouter(prefix="/ai", tags=["ai"])
-
-
-@router.post("/nutrient-gaps", response_model=NutrientGapsAPIResponse, deprecated=True)
-async def nutrient_gaps(db: AsyncSession = Depends(get_db)):
-    """Deprecated. Use GET /nutrition/analysis for flags and
-    POST /ai/suggest-meals for AI suggestions. Will be removed once
-    iOS migrates."""
-    return await AIService(db).get_nutrient_gaps()
 
 
 @router.post("/suggest-meals", response_model=SuggestMealsAPIResponse)

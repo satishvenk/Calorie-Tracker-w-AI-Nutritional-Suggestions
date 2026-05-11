@@ -114,16 +114,6 @@ class MealHistory(BaseModel):
     entries: list[MealHistoryEntry] = Field(default_factory=list)
 
 
-class NutrientGapsResult(BaseModel):
-    """AI response for the deprecated POST /ai/nutrient-gaps.
-
-    Will be removed in step D once iOS is fully migrated to the
-    suggest-meals endpoint.
-    """
-    summary: str
-    suggestions: list[MealSuggestion]
-
-
 class SuggestMealsResult(BaseModel):
     """AI response for POST /ai/suggest-meals.
 
@@ -157,18 +147,3 @@ class NutrientAnalysis(BaseModel):
     recommendations_ready: bool
 
 
-class NutrientGapsAPIResponse(BaseModel):
-    """Response for POST /ai/nutrient-gaps.
-
-    Combines the deterministic classification (`flags`,
-    `completed_days_used`) with the AI-generated content (`summary`,
-    `suggestions`). `disclaimer` is non-null while
-    `recommendations_ready` is false; the iOS UI surfaces it
-    prominently and hides it once the user has 7 completed days.
-    """
-    flags: NutrientFlags
-    summary: str
-    suggestions: list[MealSuggestion]
-    completed_days_used: int
-    recommendations_ready: bool
-    disclaimer: str | None = None

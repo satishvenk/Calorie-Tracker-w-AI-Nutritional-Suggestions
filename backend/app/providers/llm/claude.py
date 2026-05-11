@@ -12,25 +12,20 @@ from anthropic import APIError, AsyncAnthropic
 from app.config import settings
 from app.providers.llm.base import LLMProvider
 from app.providers.llm.prompts import (
-    NUTRIENT_GAPS_SYSTEM_PROMPT,
-    NUTRIENT_GAPS_USER_TEMPLATE,
     SUGGEST_MEALS_SYSTEM_PROMPT,
     SUGGEST_MEALS_USER_TEMPLATE,
 )
 from app.schemas.nutrient_gaps import (
     MealHistory,
     NutrientFlags,
-    NutrientGapsResult,
     ProfileSummary,
     SuggestMealsResult,
 )
 
 logger = logging.getLogger(__name__)
 
-# Conservative budget for nutrient-gap responses (short structured JSON).
-_MAX_TOKENS_GAPS = 1024
 # Suggest-meals carries ingredient lists + macro estimates and tweaks
-# referencing meal history, so it needs more headroom.
+# referencing meal history, so the response needs some headroom.
 _MAX_TOKENS_SUGGEST = 2048
 
 
@@ -38,38 +33,6 @@ class ClaudeLLMProvider(LLMProvider):
     def __init__(self) -> None:
         self._client = AsyncAnthropic(api_key=settings.anthropic_api_key)
         self._model = settings.claude_model
-
-    async def analyze_nutrient_gaps(
-        self,
-        flags: NutrientFlags,
-        profile: ProfileSummary,
-    ) -> NutrientGapsResult:
-        user_message = NUTRIENT_GAPS_USER_TEMPLATE.format(
-            profile_json=profile.model_dump_json(indent=2, exclude_none=True),
-            flags_json=flags.model_dump_json(indent=2),
-        )
-
-        try:
-            response = await self._client.messages.create(
-                model=self._model,
-                max_tokens=_MAX_TOKENS_GAPS,
-                system=[
-                    {
-                        "type": "text",
-                        "text": NUTRIENT_GAPS_SYSTEM_PROMPT,
-                        "cache_control": {"type": "ephemeral"},
-                    }
-                ],
-                messages=[{"role": "user", "content": user_message}],
-            )
-        except APIError as e:
-            logger.exception("Claude API error during nutrient-gap analysis: %s", e)
-            return _empty_gaps_result(
-                "We could not generate suggestions right now. Please try again."
-            )
-
-        text = _extract_text(response)
-        return _parse_gaps_result(text)
 
     async def suggest_meals(
         self,
@@ -117,27 +80,6 @@ def _extract_text(response) -> str:
         if getattr(block, "type", None) == "text":
             parts.append(block.text)
     return "".join(parts).strip()
-
-
-def _parse_gaps_result(text: str) -> NutrientGapsResult:
-    payload = _extract_json(text)
-    if payload is None:
-        logger.warning("Claude returned non-JSON response: %r", text[:500])
-        return _empty_gaps_result(
-            "We had trouble reading the suggestions. Please try again."
-        )
-
-    try:
-        return NutrientGapsResult.model_validate(payload)
-    except Exception as e:
-        logger.warning(
-            "Claude response failed schema validation: %s; payload=%r",
-            e,
-            payload,
-        )
-        return _empty_gaps_result(
-            "We had trouble reading the suggestions. Please try again."
-        )
 
 
 def _parse_suggest_result(text: str) -> SuggestMealsResult:
@@ -199,10 +141,6 @@ def _extract_json(text: str) -> dict | None:
             pass
 
     return None
-
-
-def _empty_gaps_result(summary: str) -> NutrientGapsResult:
-    return NutrientGapsResult(summary=summary, suggestions=[])
 
 
 def _empty_suggest_result(summary: str) -> SuggestMealsResult:

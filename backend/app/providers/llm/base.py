@@ -3,7 +3,6 @@ from abc import ABC, abstractmethod
 from app.schemas.nutrient_gaps import (
     MealHistory,
     NutrientFlags,
-    NutrientGapsResult,
     ProfileSummary,
     SuggestMealsResult,
 )
@@ -18,16 +17,6 @@ class LLMProvider(ABC):
     raw model responses. Per the architecture, RAG retrieval is also an
     implementation detail of the provider.
     """
-
-    @abstractmethod
-    async def analyze_nutrient_gaps(
-        self,
-        flags: NutrientFlags,
-        profile: ProfileSummary,
-    ) -> NutrientGapsResult:
-        """Deprecated — use suggest_meals. Retained for the legacy
-        /ai/nutrient-gaps endpoint until iOS migrates."""
-        ...
 
     @abstractmethod
     async def suggest_meals(
