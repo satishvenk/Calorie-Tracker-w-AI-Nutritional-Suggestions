@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -209,7 +209,13 @@ class DailyLogService:
         await self.db.commit()
 
     async def delete_ingredient(self, ingredient_id: int) -> None:
-        """Remove a single ingredient from a meal block."""
+        """Remove a single ingredient from a meal block.
+
+        If that was the last ingredient in the block, delete the entry
+        too — an empty entry would still carry its `completed` flag and
+        keep the day in the rolling-average analysis even though there
+        is nothing left to count.
+        """
         result = await self.db.execute(
             select(DailyLogIngredient)
             .join(DailyLogEntry, DailyLogIngredient.log_entry_id == DailyLogEntry.id)
@@ -221,7 +227,21 @@ class DailyLogService:
         ingredient = result.scalar_one_or_none()
         if not ingredient:
             raise HTTPException(status_code=404, detail="Log ingredient not found")
+
+        parent_entry_id = ingredient.log_entry_id
         await self.db.delete(ingredient)
+        await self.db.flush()
+
+        remaining = await self.db.scalar(
+            select(func.count())
+            .select_from(DailyLogIngredient)
+            .where(DailyLogIngredient.log_entry_id == parent_entry_id)
+        )
+        if remaining == 0:
+            entry = await self.db.get(DailyLogEntry, parent_entry_id)
+            if entry is not None:
+                await self.db.delete(entry)
+
         await self.db.commit()
 
     async def _get_or_create_entry(
