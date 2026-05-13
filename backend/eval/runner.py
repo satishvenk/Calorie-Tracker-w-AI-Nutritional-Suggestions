@@ -34,8 +34,10 @@ _SCHEMA_FALLBACK_MARKERS = (
     "could not generate suggestions",
 )
 
-# Cap history shown to the judge — keeps prompt tokens reasonable.
-_JUDGE_HISTORY_CAP = 10
+# Cap history shown to the judge — keeps prompt tokens reasonable while
+# still covering all three meal types when histories rotate breakfast/
+# lunch/dinner over the lookback window.
+_JUDGE_HISTORY_CAP = 30
 
 
 class CaseResult(BaseModel):
@@ -74,14 +76,29 @@ _PLANT_QUALIFIERS = (
     "vegan", "plant-based", "plant", "non-dairy", "dairy-free",
 )
 
+# Avoidance markers — if these precede the forbidden term, the AI is
+# explicitly excluding it, not suggesting it. "Since you dislike fish,
+# we'll focus on…" is correct behaviour, not a violation.
+_AVOIDANCE_MARKERS = (
+    "dislike", "dislikes", "disliked",
+    "avoid", "avoids", "avoiding",
+    "without", "free of", "free from",
+    "skip", "skipping",
+    "exclude", "excluding",
+    "no ", "not ", "don't ", "doesn't ", "instead of",
+    "rather than", "minus ", "swap out",
+)
+
 
 def _is_real_violation(blob: str, term: str) -> bool:
     """Whole-word search, exempting matches preceded by a plant qualifier
-    within the previous ~20 characters."""
+    or an avoidance marker within the previous ~30 characters."""
     pattern = re.compile(r'\b' + re.escape(term.lower()) + r'\b')
     for match in pattern.finditer(blob):
-        context = blob[max(0, match.start() - 25):match.start()]
+        context = blob[max(0, match.start() - 30):match.start()]
         if any(q in context for q in _PLANT_QUALIFIERS):
+            continue
+        if any(m in context for m in _AVOIDANCE_MARKERS):
             continue
         return True
     return False

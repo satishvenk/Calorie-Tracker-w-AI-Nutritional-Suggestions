@@ -71,7 +71,8 @@ flags object — list those keys in `addresses`.
 - `addresses` keys must come from the nutrient_key set present in the flags \
 object (e.g. "iron", "vitamin_d").
 - If the user has no deficiencies and no exceedances, produce a `summary` \
-acknowledging that, with empty `new_meal_suggestions` and `meal_tweaks`.
+acknowledging that, with empty `new_meal_suggestions` and `meal_tweaks`. \
+Do not populate `addresses` with within_range nutrients — they are not gaps.
 """
 
 
