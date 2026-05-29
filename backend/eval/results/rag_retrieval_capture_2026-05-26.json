@@ -1,0 +1,959 @@
+[
+  {
+    "case": "iron_deficiency_female_omnivore",
+    "query": "iron deficiency dietary sources",
+    "latency_ms": 565,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "papers/MNFR-70-e70483.pdf",
+        "page": 0,
+        "text": "diets. With this, nutrient bioavailability, particularly of iron, remains a critical consideration. Iron deficiency remains a global  public health challenge, particularly amongst"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of Iron Food Dietary supplements Iron Intakes and Status Iron Deficiency The Food and Nutrition Board at the National Academies of Sciences, Engineering, and M edicine has"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "York: Oxford University Press; 2005:443-76. 15. Camaschella C. Iron-deficiency anemia. N Engl J M ed. 2015 M ay 7;372(19):1832-43. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.go"
+      },
+      {
+        "source": "papers/13668_2025_Article_671.pdf",
+        "page": 3,
+        "text": "intake of 12.6 mg iron/day) [31]. Iron deficiency anemia in  vegetarians and vegans may arise from insufficient energy  intake, which limits the consumption of adequate dietary  ir"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "nonheme iron only, whereas meat, seafood, and poultry contain both heme and nonheme iron [2]. Heme iron, which forms when iron combines with protoporphyrin IX, contributes about 10"
+      }
+    ]
+  },
+  {
+    "case": "vitamin_d_deficiency_male",
+    "query": "vitamin d deficiency dietary sources",
+    "latency_ms": 583,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Vitamin D - Health Professional Fact Sheet.pdf",
+        "page": 2,
+        "text": "exposure to sunlight, those whose kidneys cannot convert 25(OH)D to its active form, or those who cannot absorb vitamin D efficiently in the digestive tract. Vitamin D deficiency c"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin D - Health Professional Fact Sheet.pdf",
+        "page": 6,
+        "text": "17. Roseland JM , Phillips KM , Patterson KY, Pehrsson PR, Taylor CL. Vitamin D in foods: An evolution of knowledge. Pages 41-78 in Feldman D, Pike JW, Bouillon R, Giovannucci E, G"
+      },
+      {
+        "source": "papers/nutrients-14-00029.pdf",
+        "page": 22,
+        "text": "in the SUN Cohort. Nutrients 2019, 11, 1553. [CrossRef] 46. Outila, T.A.; Karkkainen, M.U.; Seppanen, R.H.; Lamberg-Allardt, C.J. Dietary intake of vitamin D in premenopausal, heal"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin D - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Recommended Intakes Sources of Vitamin D Food Sun exposure Dietary supplements Vitamin D Intakes and Status Serum concentration of 25(OH)D is the main indicator of vitamin D status"
+      },
+      {
+        "source": "papers/nutrients-14-00029.pdf",
+        "page": 11,
+        "text": "pesco-vegetarians (5.25 \u00b5g/d), followed by meat-eaters (4.17 \u00b5g/d), then vegetarians (2.67 \u00b5g/d), with lowest intakes in vegans (1.52 \u00b5g/d) (see Figure 3i). One study reported vita"
+      }
+    ]
+  },
+  {
+    "case": "b12_deficiency_vegan",
+    "query": "vitamin b12 deficiency dietary sources",
+    "latency_ms": 414,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "papers/nutrients-14-00029.pdf",
+        "page": 18,
+        "text": "Most studies in vegans and half of the studies in vegetarians indicated that vitamin B12 intake was inadequate, which was con\ufb01rmed by a high mean prevalence of vitamin B12 de\ufb01cienc"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "ranges are needed to interpret serum methylmalonic acid concentrations in the US population. Am J Clin Nutr 2019;110:158-68. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/3112"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "Introduction Vitamin B12 is a water-soluble vitamin that is naturally present in some foods, added to others, and available as a dietary supplement and a prescription medication. B"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "United States have sufficient intakes of vitamin B12.\u00a0 Read M ore... Even people who have sufficient intakes of vitamin B12 may have vitamin B12 deficiency, due to factors such as"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 8,
+        "text": "71. M iranti EH, Stolzenberg-Solomon R, Weinstein SJ, Selhub J, M \u00e4nnist\u00f6 S, Taylor PR, et al. Low vitamin B(12) increases risk of gastric cancer: A prospective study of one-carbon"
+      }
+    ]
+  },
+  {
+    "case": "calcium_deficiency_older_female_lactose_free",
+    "query": "calcium deficiency dietary sources",
+    "latency_ms": 516,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Calcium - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Dietary supplements M edicines Calcium Intakes and Status Calcium Deficiency Groups at Risk of Calcium Inadequacy M ilk, yogurt, and cheese contain high amounts of calcium. Some no"
+      },
+      {
+        "source": "papers/nutrients-14-00029.pdf",
+        "page": 18,
+        "text": "exposure to sunlight, this may be insuf\ufb01cient during winter in areas of higher latitude (around > 40 \u25e6N, e.g., Madrid, Beijing) and for people with dark skin or limited sun exposur"
+      },
+      {
+        "source": "ods-fact-sheets/Calcium - Health Professional Fact Sheet.pdf",
+        "page": 5,
+        "text": "22. Fong J, Khan A. Hypocalcemia: updates in diagnosis and management for primary care. Can Fam Physician 2012;58:158-62. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/2243916"
+      },
+      {
+        "source": "ods-fact-sheets/Calcium - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "11. Gallagher JC, Yalamanchili V, Smith LM . The effect of vitamin D on calcium absorption in older women. J Clin Endocrinol M etab 2012;97:3550-6. [PubM ed abstract (https://pubme"
+      },
+      {
+        "source": "papers/jcm-14-04848.pdf",
+        "page": 15,
+        "text": "and untreated CeD compared to in non-CeD controls. Although calcium absorption is presumed to be impaired in CeD [65], assessing calcium deficiency is challenging as serum calcium"
+      }
+    ]
+  },
+  {
+    "case": "magnesium_deficiency_pasta_eater",
+    "query": "magnesium deficiency dietary sources",
+    "latency_ms": 315,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Magnesium - Health Professional Fact Sheet.pdf",
+        "page": 2,
+        "text": "symptomatic magnesium deficiency, it is uncommon in healthy people. Read M ore... Certain groups of people are more likely than others to have magnesium inadequacy. These include p"
+      },
+      {
+        "source": "ods-fact-sheets/Magnesium - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of M agnesium Food Dietary supplements M edicines M agnesium Intakes and Status M agnesium Deficiency range from 310 to 420 mg for adults and from 30 to 410 mg for infants,"
+      },
+      {
+        "source": "ods-fact-sheets/Magnesium - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "of magnesium salts to humans. Am J Ther 2001;8:345-57. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/11550076/)] 13. Firoz M , Graber M . Bioavailability of US commercial magn"
+      },
+      {
+        "source": "ods-fact-sheets/Potassium - Health Professional Fact Sheet.pdf",
+        "page": 15,
+        "text": "32. M cKenna D. M yopathy, hypokalaemia and pica (geophagia) in pregnancy. Ulster M ed J 2006;75:159-60. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/16755950/)] 33. Rude RK."
+      },
+      {
+        "source": "papers/jcm-14-04848.pdf",
+        "page": 14,
+        "text": "events of magnesium deficiency in one study [28] comparing CeD on a GFD with non-CeD controls (Table 5). The quality of evidence was rated very low due to the risk of bias and impr"
+      }
+    ]
+  },
+  {
+    "case": "potassium_deficiency_low_veg",
+    "query": "potassium deficiency dietary sources",
+    "latency_ms": 316,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Potassium - Health Professional Fact Sheet.pdf",
+        "page": 2,
+        "text": "insufficient to derive a CDRR for potassium. Sources of Potassium Food Potassium is found in a wide variety of plant and animal foods and in beverages. M any fruits and vegetables"
+      },
+      {
+        "source": "ods-fact-sheets/Potassium - Health Professional Fact Sheet.pdf",
+        "page": 11,
+        "text": "[7]. Individuals at risk of hyperkalemia should consult a physician or registered dietitian about appropriate potassium intakes from all sources. Information on low-potassium diets"
+      },
+      {
+        "source": "ods-fact-sheets/Potassium - Health Professional Fact Sheet.pdf",
+        "page": 9,
+        "text": "potassium and the risk of kidney stones. Bone health Observational studies suggest that increased consumption of potassium from fruits and vegetables is associated with increased b"
+      },
+      {
+        "source": "ods-fact-sheets/Potassium - Health Professional Fact Sheet.pdf",
+        "page": 6,
+        "text": "underlying heart disease [1,3,7]. Severe hypokalemia can be life threatening because of its effects on muscle contraction and, hence, cardiac function [5]. Hypokalemia is rarely ca"
+      },
+      {
+        "source": "ods-fact-sheets/Potassium - Health Professional Fact Sheet.pdf",
+        "page": 14,
+        "text": "labeling-guide) 2013. 24. M acdonald-Clarke CJ, M artin BR, M cCabe LD, M cCabe GP, Lachcik PJ, Wastney M , et al. Bioavailability of potassium from potatoes and potassium gluconat"
+      }
+    ]
+  },
+  {
+    "case": "folate_deficiency_reproductive_age",
+    "query": "folate deficiency dietary sources",
+    "latency_ms": 492,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Folate - Health Professional Fact Sheet.pdf",
+        "page": 6,
+        "text": "meet this need, the FNB increased the folate RDA from 400 mcg DFE/day for nonpregnant women to 600 mcg DFE/day during pregnancy [2]. This level of intake might be difficult for som"
+      },
+      {
+        "source": "ods-fact-sheets/Folate - Health Professional Fact Sheet.pdf",
+        "page": 2,
+        "text": "vegetables), fruits and fruit juices, nuts, beans, peas, seafood, eggs, dairy products, meat, poultry, and grains (Table 2) [4,12]. Spinach, liver, asparagus, and brussels sprouts"
+      },
+      {
+        "source": "ods-fact-sheets/Folate - Health Professional Fact Sheet.pdf",
+        "page": 5,
+        "text": "Isolated folate deficiency is uncommon; folate deficiency usually coexists with other nutrient deficiencies because of its strong association with poor diet, alcoholism, and malabs"
+      },
+      {
+        "source": "ods-fact-sheets/Folate - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "methyl-folate, L-methylfolate, and methylfolate). Folate functions as a coenzyme or cosubstrate in single-carbon transfers in the synthesis of nucleic acids (DNA and RNA) and metab"
+      },
+      {
+        "source": "ods-fact-sheets/Folate - Health Professional Fact Sheet.pdf",
+        "page": 20,
+        "text": "(https://pubmed.ncbi.nlm.nih.gov/16825690/)] 27. Pietrzik K, Bailey L, Shane B. Folic acid and L-5-methyltetrahydrofolate: comparison of clinical pharmacokinetics and pharmacodynam"
+      }
+    ]
+  },
+  {
+    "case": "vitamin_c_deficiency_junk_food",
+    "query": "vitamin c deficiency dietary sources",
+    "latency_ms": 1447,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Vitamin C - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "iron that is present in plant-based foods. Insufficient vitamin C intake causes scurvy, which is characterized by fatigue or lassitude, widespread connective tissue weakness, and c"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin C - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of Vitamin C Food Dietary supplements Vitamin C Intakes and Status Vitamin C Deficiency Groups at Risk of Vitamin C Inadequacy The Food and Nutrition Board at the National"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin C - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "For information on vitamin C and COVID-19, see Dietary Supplements in the Time of COVID-19. Introduction Vitamin C, also known as L-ascorbic acid, is a water-soluble vitamin that i"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin C - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "symptoms of scurvy can appear within 1 month of consuming less than about 10 mg/day of vitamin C. The lack of vitamin C impairs collagen synthesis, weakening connective tissues. Th"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin C - Health Professional Fact Sheet.pdf",
+        "page": 7,
+        "text": "(https://pubmed.ncbi.nlm.nih.gov/15514289/)] 54. Natural M edicines Comprehensive Database (http://www.NaturalDatabase.com). Vitamin C. 55. Ye Z, Song H. Antioxidant vitamins intak"
+      }
+    ]
+  },
+  {
+    "case": "multi_deficiency_vegetarian_female",
+    "query": "iron deficiency dietary sources, folate deficiency dietary sources, vitamin b12 deficiency dietary sources",
+    "latency_ms": 293,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Folate - Health Professional Fact Sheet.pdf",
+        "page": 5,
+        "text": "Isolated folate deficiency is uncommon; folate deficiency usually coexists with other nutrient deficiencies because of its strong association with poor diet, alcoholism, and malabs"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "ranges are needed to interpret serum methylmalonic acid concentrations in the US population. Am J Clin Nutr 2019;110:158-68. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/3112"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "(http://apps.who.int/iris/bitstream/10665/75334/1/9789241504225_eng.pdf). Geneva; 2012. 11. DeLoughery TG. M icrocytic anemia. N Engl J M ed. 2014 Oct 2;371(14):1324-31. [PubM ed a"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 2,
+        "text": "Groups at Risk of Vitamin B12 Inadequacy Vitamin B12 and Health This section focuses on areas of health in which vitamin B12 might be involved: cancer, cardiovascular disease (CVD)"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of Iron Food Dietary supplements Iron Intakes and Status Iron Deficiency The Food and Nutrition Board at the National Academies of Sciences, Engineering, and M edicine has"
+      }
+    ]
+  },
+  {
+    "case": "multi_deficiency_athlete",
+    "query": "magnesium deficiency dietary sources, potassium deficiency dietary sources",
+    "latency_ms": 506,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Potassium - Health Professional Fact Sheet.pdf",
+        "page": 6,
+        "text": "It can also increase the risk of cardiac arrhythmias by decreasing intracellular potassium concentrations. M ore than 50% of individuals with clinically significant hypokalemia mig"
+      },
+      {
+        "source": "ods-fact-sheets/Potassium - Health Professional Fact Sheet.pdf",
+        "page": 2,
+        "text": "top sources [15]. It is estimated that the body absorbs about 85%\u201390% of dietary potassium [1,2]. The forms of potassium in fruits and vegetables include potassium phosphate, sulfa"
+      },
+      {
+        "source": "ods-fact-sheets/Magnesium - Health Professional Fact Sheet.pdf",
+        "page": 7,
+        "text": "sensitivity and metabolic control in type 2 diabetic subjects: a randomized double-blind controlled trial. Diabetes Care 2003;26:1147-52. [PubM ed abstract (https://pubmed.ncbi.nlm"
+      },
+      {
+        "source": "ods-fact-sheets/Magnesium - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "do not. There is no current data on magnesium status among people who live in the United States, as magnesium status is not routinely evaluated in national surveys, hospitals, or c"
+      },
+      {
+        "source": "ods-fact-sheets/Potassium - Health Professional Fact Sheet.pdf",
+        "page": 9,
+        "text": "potassium and the risk of kidney stones. Bone health Observational studies suggest that increased consumption of potassium from fruits and vegetables is associated with increased b"
+      }
+    ]
+  },
+  {
+    "case": "vitamin_d_exceedance",
+    "query": "vitamin d excess intake reduction",
+    "latency_ms": 303,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Vitamin D - Health Professional Fact Sheet.pdf",
+        "page": 7,
+        "text": "vitamin D supplements exceeding 1000 or 4000 International Units daily, 1999-2014. JAM A 2017;317:2448-50. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/28632857/)] 42. Taylor"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin D - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "radiation exposure and vitamin D synthesis. Read M ore... Vitamin D is present in dietary supplements as either vitamin D2 or vitamin D3. Both can raise the serum level of 25(OH)D."
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin D - Health Professional Fact Sheet.pdf",
+        "page": 2,
+        "text": "exposure to sunlight, those whose kidneys cannot convert 25(OH)D to its active form, or those who cannot absorb vitamin D efficiently in the digestive tract. Vitamin D deficiency c"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin D - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "the available research does not support the use of vitamin D supplements to promote weight loss. Read M ore... Vitamin D toxicity can cause hypercalcemia, hypercalciuria, and high"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin D - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "Type 2 diabetes Weight loss Health Risks from Excessive Vitamin D Interactions with M edications Vitamin D and Healthful Diets References can help prevent multiple sclerosis, but v"
+      }
+    ]
+  },
+  {
+    "case": "iron_exceedance_red_meat",
+    "query": "iron excess intake reduction",
+    "latency_ms": 421,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "papers/13668_2025_Article_671.pdf",
+        "page": 5,
+        "text": "Current Nutrition Reports           (2025) 14:81     81  Page 6 of 8 non-heme iron, which led to a lower risk of colorectal cancer  in men (HR:0.94; 95%CI: 0.89, 0.99) [67]. Variou"
+      },
+      {
+        "source": "papers/MNFR-70-e70483.pdf",
+        "page": 4,
+        "text": "300 mg led to a progressive reduction in iron absorption. A  dose of 165 mg calcium resulted in approximately 50%\u201360%  inhibition, regardless of whether the calcium was administere"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 2,
+        "text": "patients may receive iron supplementation or erythropoiesis-stimulating agents. However, using iron supplementation to treat this condition remains controversial due to the risk of"
+      },
+      {
+        "source": "papers/MNFR-70-e70483.pdf",
+        "page": 1,
+        "text": "outlined Population Reference Intakes (PRI) across the lifespan  for iron, as shown in Table 1 .  Iron deficiency can significantly affect the well-being of an indi-  vidual, causi"
+      },
+      {
+        "source": "papers/MNFR-70-e70483.pdf",
+        "page": 5,
+        "text": "one mole of ascorbic acid can reduce two moles of ferric iron  within a pH range from 2.6 to 6.0. However, the efficiency  of this reduction declines as pH increases, and ascorbic"
+      }
+    ]
+  },
+  {
+    "case": "severe_iron_deficiency_female",
+    "query": "iron deficiency dietary sources",
+    "latency_ms": 447,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "papers/MNFR-70-e70483.pdf",
+        "page": 0,
+        "text": "diets. With this, nutrient bioavailability, particularly of iron, remains a critical consideration. Iron deficiency remains a global  public health challenge, particularly amongst"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of Iron Food Dietary supplements Iron Intakes and Status Iron Deficiency The Food and Nutrition Board at the National Academies of Sciences, Engineering, and M edicine has"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "York: Oxford University Press; 2005:443-76. 15. Camaschella C. Iron-deficiency anemia. N Engl J M ed. 2015 M ay 7;372(19):1832-43. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.go"
+      },
+      {
+        "source": "papers/13668_2025_Article_671.pdf",
+        "page": 3,
+        "text": "intake of 12.6 mg iron/day) [31]. Iron deficiency anemia in  vegetarians and vegans may arise from insufficient energy  intake, which limits the consumption of adequate dietary  ir"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "nonheme iron only, whereas meat, seafood, and poultry contain both heme and nonheme iron [2]. Heme iron, which forms when iron combines with protoporphyrin IX, contributes about 10"
+      }
+    ]
+  },
+  {
+    "case": "mild_iron_deficiency_male",
+    "query": "iron deficiency dietary sources",
+    "latency_ms": 422,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "papers/MNFR-70-e70483.pdf",
+        "page": 0,
+        "text": "diets. With this, nutrient bioavailability, particularly of iron, remains a critical consideration. Iron deficiency remains a global  public health challenge, particularly amongst"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of Iron Food Dietary supplements Iron Intakes and Status Iron Deficiency The Food and Nutrition Board at the National Academies of Sciences, Engineering, and M edicine has"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "York: Oxford University Press; 2005:443-76. 15. Camaschella C. Iron-deficiency anemia. N Engl J M ed. 2015 M ay 7;372(19):1832-43. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.go"
+      },
+      {
+        "source": "papers/13668_2025_Article_671.pdf",
+        "page": 3,
+        "text": "intake of 12.6 mg iron/day) [31]. Iron deficiency anemia in  vegetarians and vegans may arise from insufficient energy  intake, which limits the consumption of adequate dietary  ir"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "nonheme iron only, whereas meat, seafood, and poultry contain both heme and nonheme iron [2]. Heme iron, which forms when iron combines with protoporphyrin IX, contributes about 10"
+      }
+    ]
+  },
+  {
+    "case": "prefer_not_to_say_multi_deficiency",
+    "query": "iron deficiency dietary sources, vitamin b12 deficiency dietary sources",
+    "latency_ms": 627,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 6,
+        "text": "vitamin B-12. Am J Clin Nutr 2011;94:552-61. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/21677051/)] 42. Wang H, Li L, Qin LL, Song Y, Vidal-Alaball J, Liu TH. Oral vitamin"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of Iron Food Dietary supplements Iron Intakes and Status Iron Deficiency The Food and Nutrition Board at the National Academies of Sciences, Engineering, and M edicine has"
+      },
+      {
+        "source": "papers/13668_2025_Article_671.pdf",
+        "page": 3,
+        "text": "intake of 12.6 mg iron/day) [31]. Iron deficiency anemia in  vegetarians and vegans may arise from insufficient energy  intake, which limits the consumption of adequate dietary  ir"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "(http://apps.who.int/iris/bitstream/10665/75334/1/9789241504225_eng.pdf). Geneva; 2012. 11. DeLoughery TG. M icrocytic anemia. N Engl J M ed. 2014 Oct 2;371(14):1324-31. [PubM ed a"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 2,
+        "text": "adults, people with pernicious anemia or gastrointestinal disorders, and those who have had gastrointestinal surgery. Other groups that are at risk of vitamin B12 deficiency includ"
+      }
+    ]
+  },
+  {
+    "case": "strict_vegan_iron_calcium",
+    "query": "iron deficiency dietary sources, calcium deficiency dietary sources",
+    "latency_ms": 726,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "papers/MNFR-70-e70483.pdf",
+        "page": 4,
+        "text": "300 mg led to a progressive reduction in iron absorption. A  dose of 165 mg calcium resulted in approximately 50%\u201360%  inhibition, regardless of whether the calcium was administere"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "cereal, and other grain products good dietary sources of nonheme iron as well. Heme iron has better bioavailability than nonheme iron; in addition, consuming other dietary componen"
+      },
+      {
+        "source": "ods-fact-sheets/Calcium - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "inadequate calcium intakes. Read M ore... Calcium deficiency can lead to osteoporosis, which causes weak, fragile bones and increases the risk of falls and fractures. It can also c"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "York: Oxford University Press; 2005:443-76. 15. Camaschella C. Iron-deficiency anemia. N Engl J M ed. 2015 M ay 7;372(19):1832-43. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.go"
+      },
+      {
+        "source": "papers/nutrients-14-00029.pdf",
+        "page": 19,
+        "text": "Nutrients 2022, 14, 29 20 of 25 for calcium status, but they can be used to evaluate the overall effect of nutritional intake of different dietary patterns on bone metabolism [73]."
+      }
+    ]
+  },
+  {
+    "case": "lacto_ovo_vegetarian_b12",
+    "query": "vitamin b12 deficiency dietary sources",
+    "latency_ms": 318,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "papers/nutrients-14-00029.pdf",
+        "page": 18,
+        "text": "Most studies in vegans and half of the studies in vegetarians indicated that vitamin B12 intake was inadequate, which was con\ufb01rmed by a high mean prevalence of vitamin B12 de\ufb01cienc"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "ranges are needed to interpret serum methylmalonic acid concentrations in the US population. Am J Clin Nutr 2019;110:158-68. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/3112"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "Introduction Vitamin B12 is a water-soluble vitamin that is naturally present in some foods, added to others, and available as a dietary supplement and a prescription medication. B"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "United States have sufficient intakes of vitamin B12.\u00a0 Read M ore... Even people who have sufficient intakes of vitamin B12 may have vitamin B12 deficiency, due to factors such as"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 8,
+        "text": "71. M iranti EH, Stolzenberg-Solomon R, Weinstein SJ, Selhub J, M \u00e4nnist\u00f6 S, Taylor PR, et al. Low vitamin B(12) increases risk of gastric cancer: A prospective study of one-carbon"
+      }
+    ]
+  },
+  {
+    "case": "iron_deficiency_dislikes_mushrooms_fish",
+    "query": "iron deficiency dietary sources",
+    "latency_ms": 325,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "papers/MNFR-70-e70483.pdf",
+        "page": 0,
+        "text": "diets. With this, nutrient bioavailability, particularly of iron, remains a critical consideration. Iron deficiency remains a global  public health challenge, particularly amongst"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of Iron Food Dietary supplements Iron Intakes and Status Iron Deficiency The Food and Nutrition Board at the National Academies of Sciences, Engineering, and M edicine has"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "York: Oxford University Press; 2005:443-76. 15. Camaschella C. Iron-deficiency anemia. N Engl J M ed. 2015 M ay 7;372(19):1832-43. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.go"
+      },
+      {
+        "source": "papers/13668_2025_Article_671.pdf",
+        "page": 3,
+        "text": "intake of 12.6 mg iron/day) [31]. Iron deficiency anemia in  vegetarians and vegans may arise from insufficient energy  intake, which limits the consumption of adequate dietary  ir"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "nonheme iron only, whereas meat, seafood, and poultry contain both heme and nonheme iron [2]. Heme iron, which forms when iron combines with protoporphyrin IX, contributes about 10"
+      }
+    ]
+  },
+  {
+    "case": "muscle_gain_iron_deficiency",
+    "query": "iron deficiency dietary sources",
+    "latency_ms": 724,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "papers/MNFR-70-e70483.pdf",
+        "page": 0,
+        "text": "diets. With this, nutrient bioavailability, particularly of iron, remains a critical consideration. Iron deficiency remains a global  public health challenge, particularly amongst"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of Iron Food Dietary supplements Iron Intakes and Status Iron Deficiency The Food and Nutrition Board at the National Academies of Sciences, Engineering, and M edicine has"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "York: Oxford University Press; 2005:443-76. 15. Camaschella C. Iron-deficiency anemia. N Engl J M ed. 2015 M ay 7;372(19):1832-43. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.go"
+      },
+      {
+        "source": "papers/13668_2025_Article_671.pdf",
+        "page": 3,
+        "text": "intake of 12.6 mg iron/day) [31]. Iron deficiency anemia in  vegetarians and vegans may arise from insufficient energy  intake, which limits the consumption of adequate dietary  ir"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "nonheme iron only, whereas meat, seafood, and poultry contain both heme and nonheme iron [2]. Heme iron, which forms when iron combines with protoporphyrin IX, contributes about 10"
+      }
+    ]
+  },
+  {
+    "case": "weight_loss_magnesium",
+    "query": "magnesium deficiency dietary sources",
+    "latency_ms": 420,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Magnesium - Health Professional Fact Sheet.pdf",
+        "page": 2,
+        "text": "symptomatic magnesium deficiency, it is uncommon in healthy people. Read M ore... Certain groups of people are more likely than others to have magnesium inadequacy. These include p"
+      },
+      {
+        "source": "ods-fact-sheets/Magnesium - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of M agnesium Food Dietary supplements M edicines M agnesium Intakes and Status M agnesium Deficiency range from 310 to 420 mg for adults and from 30 to 410 mg for infants,"
+      },
+      {
+        "source": "ods-fact-sheets/Magnesium - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "of magnesium salts to humans. Am J Ther 2001;8:345-57. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/11550076/)] 13. Firoz M , Graber M . Bioavailability of US commercial magn"
+      },
+      {
+        "source": "ods-fact-sheets/Potassium - Health Professional Fact Sheet.pdf",
+        "page": 15,
+        "text": "32. M cKenna D. M yopathy, hypokalaemia and pica (geophagia) in pregnancy. Ulster M ed J 2006;75:159-60. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/16755950/)] 33. Rude RK."
+      },
+      {
+        "source": "papers/jcm-14-04848.pdf",
+        "page": 14,
+        "text": "events of magnesium deficiency in one study [28] comparing CeD on a GFD with non-CeD controls (Table 5). The quality of evidence was rated very low due to the risk of bias and impr"
+      }
+    ]
+  },
+  {
+    "case": "repetitive_yogurt_iron_gap",
+    "query": "iron deficiency dietary sources",
+    "latency_ms": 626,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "papers/MNFR-70-e70483.pdf",
+        "page": 0,
+        "text": "diets. With this, nutrient bioavailability, particularly of iron, remains a critical consideration. Iron deficiency remains a global  public health challenge, particularly amongst"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of Iron Food Dietary supplements Iron Intakes and Status Iron Deficiency The Food and Nutrition Board at the National Academies of Sciences, Engineering, and M edicine has"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "York: Oxford University Press; 2005:443-76. 15. Camaschella C. Iron-deficiency anemia. N Engl J M ed. 2015 M ay 7;372(19):1832-43. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.go"
+      },
+      {
+        "source": "papers/13668_2025_Article_671.pdf",
+        "page": 3,
+        "text": "intake of 12.6 mg iron/day) [31]. Iron deficiency anemia in  vegetarians and vegans may arise from insufficient energy  intake, which limits the consumption of adequate dietary  ir"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "nonheme iron only, whereas meat, seafood, and poultry contain both heme and nonheme iron [2]. Heme iron, which forms when iron combines with protoporphyrin IX, contributes about 10"
+      }
+    ]
+  },
+  {
+    "case": "repetitive_pasta_multi_gap",
+    "query": "magnesium deficiency dietary sources, iron deficiency dietary sources",
+    "latency_ms": 421,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Magnesium - Health Professional Fact Sheet.pdf",
+        "page": 2,
+        "text": "symptomatic magnesium deficiency, it is uncommon in healthy people. Read M ore... Certain groups of people are more likely than others to have magnesium inadequacy. These include p"
+      },
+      {
+        "source": "ods-fact-sheets/Magnesium - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of M agnesium Food Dietary supplements M edicines M agnesium Intakes and Status M agnesium Deficiency range from 310 to 420 mg for adults and from 30 to 410 mg for infants,"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 5,
+        "text": "2001;107:1381-6. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/11389261/)] 36. Brotanek JM , Gosz J, Weitzman M , Flores G. Iron deficiency in early childhood in the United St"
+      },
+      {
+        "source": "ods-fact-sheets/Magnesium - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "(https://pubmed.ncbi.nlm.nih.gov/11318912/)] 9. Fine KD, Santa Ana CA, Porter JL, Fordtran JS. Intestinal absorption of magnesium from food and supplements. J Clin Invest 1991;88:3"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "cereal, and other grain products good dietary sources of nonheme iron as well. Heme iron has better bioavailability than nonheme iron; in addition, consuming other dietary componen"
+      }
+    ]
+  },
+  {
+    "case": "sparse_history_b12_deficiency",
+    "query": "vitamin b12 deficiency dietary sources",
+    "latency_ms": 420,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "papers/nutrients-14-00029.pdf",
+        "page": 18,
+        "text": "Most studies in vegans and half of the studies in vegetarians indicated that vitamin B12 intake was inadequate, which was con\ufb01rmed by a high mean prevalence of vitamin B12 de\ufb01cienc"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "ranges are needed to interpret serum methylmalonic acid concentrations in the US population. Am J Clin Nutr 2019;110:158-68. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/3112"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "Introduction Vitamin B12 is a water-soluble vitamin that is naturally present in some foods, added to others, and available as a dietary supplement and a prescription medication. B"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "United States have sufficient intakes of vitamin B12.\u00a0 Read M ore... Even people who have sufficient intakes of vitamin B12 may have vitamin B12 deficiency, due to factors such as"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin B12 - Health Professional Fact Sheet.pdf",
+        "page": 8,
+        "text": "71. M iranti EH, Stolzenberg-Solomon R, Weinstein SJ, Selhub J, M \u00e4nnist\u00f6 S, Taylor PR, et al. Low vitamin B(12) increases risk of gastric cancer: A prospective study of one-carbon"
+      }
+    ]
+  },
+  {
+    "case": "dense_history_minor_deficiency",
+    "query": "magnesium deficiency dietary sources",
+    "latency_ms": 400,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Magnesium - Health Professional Fact Sheet.pdf",
+        "page": 2,
+        "text": "symptomatic magnesium deficiency, it is uncommon in healthy people. Read M ore... Certain groups of people are more likely than others to have magnesium inadequacy. These include p"
+      },
+      {
+        "source": "ods-fact-sheets/Magnesium - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of M agnesium Food Dietary supplements M edicines M agnesium Intakes and Status M agnesium Deficiency range from 310 to 420 mg for adults and from 30 to 410 mg for infants,"
+      },
+      {
+        "source": "ods-fact-sheets/Magnesium - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "of magnesium salts to humans. Am J Ther 2001;8:345-57. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/11550076/)] 13. Firoz M , Graber M . Bioavailability of US commercial magn"
+      },
+      {
+        "source": "ods-fact-sheets/Potassium - Health Professional Fact Sheet.pdf",
+        "page": 15,
+        "text": "32. M cKenna D. M yopathy, hypokalaemia and pica (geophagia) in pregnancy. Ulster M ed J 2006;75:159-60. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/16755950/)] 33. Rude RK."
+      },
+      {
+        "source": "papers/jcm-14-04848.pdf",
+        "page": 14,
+        "text": "events of magnesium deficiency in one study [28] comparing CeD on a GFD with non-CeD controls (Table 5). The quality of evidence was rated very low due to the risk of bias and impr"
+      }
+    ]
+  },
+  {
+    "case": "one_day_completed_multi_gap",
+    "query": "iron deficiency dietary sources, calcium deficiency dietary sources",
+    "latency_ms": 517,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "papers/MNFR-70-e70483.pdf",
+        "page": 4,
+        "text": "300 mg led to a progressive reduction in iron absorption. A  dose of 165 mg calcium resulted in approximately 50%\u201360%  inhibition, regardless of whether the calcium was administere"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "cereal, and other grain products good dietary sources of nonheme iron as well. Heme iron has better bioavailability than nonheme iron; in addition, consuming other dietary componen"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "York: Oxford University Press; 2005:443-76. 15. Camaschella C. Iron-deficiency anemia. N Engl J M ed. 2015 M ay 7;372(19):1832-43. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.go"
+      },
+      {
+        "source": "ods-fact-sheets/Calcium - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "inadequate calcium intakes. Read M ore... Calcium deficiency can lead to osteoporosis, which causes weak, fragile bones and increases the risk of falls and fractures. It can also c"
+      },
+      {
+        "source": "papers/nutrients-14-00029.pdf",
+        "page": 19,
+        "text": "Nutrients 2022, 14, 29 20 of 25 for calcium status, but they can be used to evaluate the overall effect of nutritional intake of different dietary patterns on bone metabolism [73]."
+      }
+    ]
+  },
+  {
+    "case": "older_adult_bone_health",
+    "query": "calcium deficiency dietary sources, vitamin d deficiency dietary sources",
+    "latency_ms": 609,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Calcium - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Dietary supplements M edicines Calcium Intakes and Status Calcium Deficiency Groups at Risk of Calcium Inadequacy M ilk, yogurt, and cheese contain high amounts of calcium. Some no"
+      },
+      {
+        "source": "papers/jcm-14-04848.pdf",
+        "page": 15,
+        "text": "D deficiency [66]. Considering the high risk of vitamin D deficiency, ongoing monitoring and replacement of vitamin D seem appropriate in a proportion of CeD cases with vitamin D d"
+      },
+      {
+        "source": "ods-fact-sheets/Calcium - Health Professional Fact Sheet.pdf",
+        "page": 5,
+        "text": "adequacy of the vegan diet. A systematic review of the evidence. Clin Nutr 2021;40:3503-21. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/33341313/)] 29. U.S. Food and Drug Ad"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin D - Health Professional Fact Sheet.pdf",
+        "page": 8,
+        "text": "2013;88:176-83. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.gov/23374621/)] 49. Ward LM , Gaboury I, Ladhani M , Zlotkin S. Vitamin D-deficiency rickets among children in Canada"
+      },
+      {
+        "source": "ods-fact-sheets/Vitamin D - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "primarily in the kidney and forms the physiologically active 1,25-dihydroxyvitamin D [1,25(OH)2D], also known as calcitriol [1]. Vitamin D promotes calcium absorption in the gut an"
+      }
+    ]
+  },
+  {
+    "case": "endurance_athlete_iron",
+    "query": "iron deficiency dietary sources",
+    "latency_ms": 421,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "papers/MNFR-70-e70483.pdf",
+        "page": 0,
+        "text": "diets. With this, nutrient bioavailability, particularly of iron, remains a critical consideration. Iron deficiency remains a global  public health challenge, particularly amongst"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of Iron Food Dietary supplements Iron Intakes and Status Iron Deficiency The Food and Nutrition Board at the National Academies of Sciences, Engineering, and M edicine has"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "York: Oxford University Press; 2005:443-76. 15. Camaschella C. Iron-deficiency anemia. N Engl J M ed. 2015 M ay 7;372(19):1832-43. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.go"
+      },
+      {
+        "source": "papers/13668_2025_Article_671.pdf",
+        "page": 3,
+        "text": "intake of 12.6 mg iron/day) [31]. Iron deficiency anemia in  vegetarians and vegans may arise from insufficient energy  intake, which limits the consumption of adequate dietary  ir"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "nonheme iron only, whereas meat, seafood, and poultry contain both heme and nonheme iron [2]. Heme iron, which forms when iron combines with protoporphyrin IX, contributes about 10"
+      }
+    ]
+  },
+  {
+    "case": "postpartum_folate_iron",
+    "query": "folate deficiency dietary sources, iron deficiency dietary sources",
+    "latency_ms": 521,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "ods-fact-sheets/Folate - Health Professional Fact Sheet.pdf",
+        "page": 6,
+        "text": "meet this need, the FNB increased the folate RDA from 400 mcg DFE/day for nonpregnant women to 600 mcg DFE/day during pregnancy [2]. This level of intake might be difficult for som"
+      },
+      {
+        "source": "ods-fact-sheets/Folate - Health Professional Fact Sheet.pdf",
+        "page": 5,
+        "text": "Isolated folate deficiency is uncommon; folate deficiency usually coexists with other nutrient deficiencies because of its strong association with poor diet, alcoholism, and malabs"
+      },
+      {
+        "source": "ods-fact-sheets/Folate - Health Professional Fact Sheet.pdf",
+        "page": 30,
+        "text": "consuming fortified food and supplements. Am J Clin Nutr 1997;65:1790-5. [PubMed abstract (https://pubmed.ncbi.nlm.nih.gov/9174474/)] 164. Sweeney MR, McPartlin J, Weir DG, et al."
+      },
+      {
+        "source": "ods-fact-sheets/Folate - Health Professional Fact Sheet.pdf",
+        "page": 19,
+        "text": "20. Scaglione F, Panzavolta G. Folate, folic acid and 5-methyltetrahydrofolate are not the same thing. Xenobiotica 2014;44:480-8. [PubMed abstract (https://pubmed.ncbi.nlm.nih.gov/"
+      },
+      {
+        "source": "ods-fact-sheets/Folate - Health Professional Fact Sheet.pdf",
+        "page": 29,
+        "text": "Nutr Rev 2007;65:451-8. [PubMed abstract (https://pubmed.ncbi.nlm.nih.gov/17972439/)] 149. Morris MS, Jacques PF, Rosenberg IH,et al. Folate and vitamin B-12 status in relation to"
+      }
+    ]
+  },
+  {
+    "case": "conflicting_iron_red_meat",
+    "query": "iron deficiency dietary sources",
+    "latency_ms": 523,
+    "n_chunks_logged": 5,
+    "chunks": [
+      {
+        "source": "papers/MNFR-70-e70483.pdf",
+        "page": 0,
+        "text": "diets. With this, nutrient bioavailability, particularly of iron, remains a critical consideration. Iron deficiency remains a global  public health challenge, particularly amongst"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 1,
+        "text": "Sources of Iron Food Dietary supplements Iron Intakes and Status Iron Deficiency The Food and Nutrition Board at the National Academies of Sciences, Engineering, and M edicine has"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 4,
+        "text": "York: Oxford University Press; 2005:443-76. 15. Camaschella C. Iron-deficiency anemia. N Engl J M ed. 2015 M ay 7;372(19):1832-43. [PubM ed abstract (https://pubmed.ncbi.nlm.nih.go"
+      },
+      {
+        "source": "papers/13668_2025_Article_671.pdf",
+        "page": 3,
+        "text": "intake of 12.6 mg iron/day) [31]. Iron deficiency anemia in  vegetarians and vegans may arise from insufficient energy  intake, which limits the consumption of adequate dietary  ir"
+      },
+      {
+        "source": "ods-fact-sheets/Iron - Health Professional Fact Sheet.pdf",
+        "page": 0,
+        "text": "nonheme iron only, whereas meat, seafood, and poultry contain both heme and nonheme iron [2]. Heme iron, which forms when iron combines with protoporphyrin IX, contributes about 10"
+      }
+    ]
+  }
+]

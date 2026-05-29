@@ -414,12 +414,31 @@ Open Food Facts provider, barcode endpoint, iOS AVFoundation scanner.
 ### Phase 4.5 — RAG Layer
 Do not start until Phase 4 AI endpoints are working and the eval framework (30 test cases) is in place.
 
-- Corpus: USDA Dietary Guidelines, NIH micronutrient fact sheets, peer-reviewed research
-- Ingestion pipeline: LangChain loaders, RecursiveCharacterTextSplitter (chunk_size=800, overlap=100), OpenAI embeddings, Chroma/Pinecone
-- Retrieval pipeline: similarity search + MMR reranking, top-K=5, async
-- Integration: inject retrieved chunks into Claude system prompt as `NUTRITIONAL CONTEXT` block
-- Fallback: if retrieval fails, fall back to non-RAG Claude call — never error the endpoint
-- Evaluation: before/after comparison on 30 test cases, document retrieval precision + quality + latency
+- [x] Corpus: USDA Dietary Guidelines, NIH micronutrient fact sheets, peer-reviewed research
+- [ ] Ingestion pipeline: LangChain loaders, RecursiveCharacterTextSplitter (chunk_size=800, overlap=100), OpenAI embeddings, Chroma/Pinecone
+- [ ] Retrieval pipeline: similarity search + MMR reranking, top-K=5, async
+- [ ] Integration: inject retrieved chunks into Claude system prompt as `NUTRITIONAL CONTEXT` block
+- [ ] Fallback: if retrieval fails, fall back to non-RAG Claude call — never error the endpoint
+- [ ] Evaluation: before/after comparison on 30 test cases, document retrieval precision + quality + latency
+
+**Corpus inventory (assembled 2026-05-23)**
+
+15 documents, ~62 MB on disk, ~800–1100 expected chunks at chunk_size=800. Not committed to git; lives at `backend/app/providers/rag/corpus/`.
+
+| Category | Subdir | Count |
+|---|---|---|
+| USDA Dietary Guidelines for Americans (current edition) | `dietary-guidelines/` | 1 |
+| NIH ODS Health Professional fact sheets (D, B12, Iron, Calcium, Magnesium, Folate, Potassium, Vitamin C) | `ods-fact-sheets/` | 8 |
+| Peer-reviewed reviews and meta-analyses | `papers/` | 6 |
+
+Papers, each chosen for a distinct angle not covered by the NIH/USDA foundation:
+
+- Christensen et al., *A Data Driven Approach to Identify Safe and Adequate Schemes for Vitamin D Fortification* (Foods, 2022) — food-engineering perspective on D fortification
+- Punetha & O'Callaghan, *Micronutrients in Future Diets: Considerations for Dietary Iron and the Food Matrix Effects on Bioavailability* (Molecular Nutrition & Food Research, 2024) — iron bioavailability and food-matrix interactions
+- *Plant-Based Diet and Risk of Iron-deficiency Anemia: A Review of the Current Evidence* (Current Nutrition Reports, 2025) — diet-pattern-specific iron risk
+- Neufingerl & Eilander, *Nutrient Intake and Status in Adults Consuming Plant-Based Diets Compared to Meat-Eaters: A Systematic Review* (Nutrients, 2021) — multi-nutrient adult plant-based comparison
+- *Modern vision of the Mediterranean diet* (Journal of Preventive Medicine and Hygiene, 2022) — Mediterranean diet composition and food groups
+- Russell et al., *Micronutrient Deficiencies Associated with a Gluten-Free Diet in Patients with Celiac Disease and Non-Celiac Gluten or Wheat Sensitivity: A Systematic Review and Meta-Analysis* (J Clin Med, 2025) — GF-specific deficiency prevalence
 
 ### Phase 5 — Polish
 - [ ] Nutritionix provider (drop-in swap via adapter pattern)
@@ -468,4 +487,7 @@ NUTRITIONIX_API_KEY=...
 | meal_type is a Postgres enum, not a lookup table | Four fixed types that will not change. Enum is appropriate; a lookup table would add unnecessary complexity. |
 | RAG implemented inside LLMProvider | Endpoint contracts unchanged. Router and service layers are unaware of RAG. |
 | Corpus not committed to git | Large files tracked in this doc instead. |
+| OpenAI text-embedding-3-small (not -large) | 1536-dim is sufficient at ~1K-chunk corpus size; 5× cheaper per token than -large; recall gap negligible at this scale. Full-corpus embedding cost is <$0.05. |
+| RAG chunk_size=800 / overlap=100 | Holds roughly one substantial paragraph of source prose; 100-char overlap preserves cross-paragraph context for queries spanning section boundaries. LangChain RecursiveCharacterTextSplitter default region for technical prose. |
+| Corpus skews to NIH/USDA over peer-reviewed papers | Fact sheets and Dietary Guidelines cover food sources and bioavailability for every tracked nutrient. Papers add depth only where the foundation is thin (diet-pattern context, comparative population data). Landed at 6 papers vs the spec's "5–10" — picked for distinct angles, not quantity. |
 | OpenAI for embeddings only | Claude remains the sole LLM for generation. |

@@ -1,0 +1,4507 @@
+{
+  "model": "claude-sonnet-4-5-20250929",
+  "run_at": "2026-05-26_212150",
+  "aggregate": {
+    "n_cases": 30,
+    "n_schema_valid": 30,
+    "n_constraint_passed": 30,
+    "mean_addresses_correctness": 5,
+    "mean_groundedness": 5,
+    "mean_specificity": 5,
+    "mean_macro_plausibility": 4.93
+  },
+  "results": [
+    {
+      "name": "iron_deficiency_female_omnivore",
+      "description": "Premenopausal female with iron deficiency, varied omnivore diet.",
+      "response": {
+        "summary": "You're getting only 50% of your daily iron needs (9 mg vs. 18 mg RDA). As a 27-year-old woman, boosting iron intake is important \u2014 the research shows heme iron from meat and seafood is absorbed more efficiently than non-heme iron from plants.",
+        "new_meal_suggestions": [
+          {
+            "name": "Fortified Cereal with Berries",
+            "description": "Iron-fortified breakfast cereal with milk and strawberries. Many fortified cereals provide 30-100% of daily iron in one serving, making this an efficient breakfast option to address your iron gap.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Iron-fortified cereal",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Milk, 2%",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Strawberries",
+                "amount_g": 80.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 320.0,
+              "protein_g": 14.0,
+              "carbs_g": 58.0,
+              "fat_g": 5.0
+            }
+          },
+          {
+            "name": "Lean Beef and White Bean Chili",
+            "description": "A hearty chili combining heme iron from lean ground beef with non-heme iron from white beans. This meal leverages your existing beef stir-fry routine while delivering significantly more iron per serving.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Lean ground beef, 93/7",
+                "amount_g": 150.0
+              },
+              {
+                "name": "White beans, canned",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Tomatoes, diced",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Onion",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Chili spices",
+                "amount_g": 5.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 485.0,
+              "protein_g": 48.0,
+              "carbs_g": 42.0,
+              "fat_g": 12.0
+            }
+          },
+          {
+            "name": "Oyster and Spinach Pasta",
+            "description": "Canned oysters are one of the richest sources of iron available, paired with spinach and whole wheat pasta. A 100g serving of oysters provides roughly 6-8 mg of highly bioavailable heme iron.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Canned oysters",
+                "amount_g": 85.0
+              },
+              {
+                "name": "Whole wheat pasta, cooked",
+                "amount_g": 180.0
+              },
+              {
+                "name": "Spinach, fresh",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Garlic",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 420.0,
+              "protein_g": 25.0,
+              "carbs_g": 52.0,
+              "fat_g": 12.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your usual oatmeal with banana and almonds breakfast (eaten 3 times this week)",
+            "tweaks": [
+              {
+                "change": "Add 30g iron-fortified wheat bran or wheat germ",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your grilled chicken, brown rice, and broccoli lunch (eaten 3 times this week)",
+            "tweaks": [
+              {
+                "change": "Swap chicken breast for 150g lean beef sirloin",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your beef stir-fry with bell peppers and rice dinner (eaten 3 times this week)",
+            "tweaks": [
+              {
+                "change": "Add 100g firm tofu cubes (provides additional non-heme iron)",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response. All suggestions directly address iron deficiency with specific amounts and realistic ingredients. Meal tweaks reference actual meals from the history (oatmeal breakfast, chicken lunch, beef stir-fry dinner) with concrete modifications. New meal suggestions use common foods with plausible macros that align well with the listed ingredients."
+      },
+      "error": null
+    },
+    {
+      "name": "vitamin_d_deficiency_male",
+      "description": "Male 31-50 with vitamin D deficiency, mixed diet.",
+      "response": {
+        "summary": "You're meeting 40% of your vitamin D needs, falling short by about 9 mcg daily. Vitamin D is scarce in most whole foods, so targeted additions of fortified foods and fatty fish will be key.",
+        "new_meal_suggestions": [
+          {
+            "name": "Fortified Cereal & Milk Breakfast",
+            "description": "A bowl of fortified whole grain cereal with vitamin D-fortified milk provides a convenient, substantial boost to your vitamin D intake while maintaining balanced macros.",
+            "addresses": [
+              "vitamin_d"
+            ],
+            "ingredients": [
+              {
+                "name": "Fortified whole grain cereal",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Vitamin D-fortified milk (2%)",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Blueberries",
+                "amount_g": 80.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 320.0,
+              "protein_g": 12.0,
+              "carbs_g": 58.0,
+              "fat_g": 5.0
+            }
+          },
+          {
+            "name": "Sardine & Avocado Toast",
+            "description": "Canned sardines are one of the richest natural sources of vitamin D. This savory breakfast pairs them with avocado on whole grain toast for healthy fats and fiber.",
+            "addresses": [
+              "vitamin_d"
+            ],
+            "ingredients": [
+              {
+                "name": "Sardines, canned in oil",
+                "amount_g": 80.0
+              },
+              {
+                "name": "Whole grain toast",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Avocado",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Cherry tomatoes",
+                "amount_g": 50.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 380.0,
+              "protein_g": 22.0,
+              "carbs_g": 28.0,
+              "fat_g": 20.0
+            }
+          },
+          {
+            "name": "Mackerel with Roasted Vegetables",
+            "description": "Mackerel is an excellent vitamin D source. Paired with roasted vegetables and quinoa, this dinner delivers the nutrient you need while supporting your energy goals.",
+            "addresses": [
+              "vitamin_d"
+            ],
+            "ingredients": [
+              {
+                "name": "Mackerel fillet, baked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Quinoa, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Zucchini, roasted",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Bell peppers, roasted",
+                "amount_g": 80.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 485.0,
+              "protein_g": 38.0,
+              "carbs_g": 38.0,
+              "fat_g": 18.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your usual oatmeal with banana and almonds breakfast (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Prepare oatmeal with 1 cup (240ml) vitamin D-fortified milk instead of water",
+                "addresses": [
+                  "vitamin_d"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your scrambled eggs with toast and avocado breakfast (eaten 2 times)",
+            "tweaks": [
+              {
+                "change": "Add 1 oz (28g) canned salmon to the scrambled eggs",
+                "addresses": [
+                  "vitamin_d"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your Greek yogurt with strawberries and honey breakfast (eaten 2 times)",
+            "tweaks": [
+              {
+                "change": "Switch to vitamin D-fortified Greek yogurt (check label for fortification)",
+                "addresses": [
+                  "vitamin_d"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response that fully addresses the vitamin D deficiency with both new meal suggestions and tweaks to existing meals from the history. All suggestions are highly specific with exact amounts, and the macros are realistic for the listed ingredients. The tweaks correctly reference meals that appear multiple times in the user's actual history (oatmeal breakfast eaten 3 times, scrambled eggs 2 times, Greek yogurt 2 times), making this highly grounded and actionable."
+      },
+      "error": null
+    },
+    {
+      "name": "b12_deficiency_vegan",
+      "description": "Vegan male with B12 deficiency, plant-only meal history.",
+      "response": {
+        "summary": "You're meeting your iron and folate needs well, but your vitamin B12 intake is critically low at only 21% of the RDA. As a vegan, you need fortified foods or supplements since B12 is only naturally present in animal products.",
+        "new_meal_suggestions": [
+          {
+            "name": "Fortified Nutritional Yeast Scrambled Tofu",
+            "description": "A savory breakfast scramble using firm tofu seasoned with turmeric and 2 tablespoons of fortified nutritional yeast, which provides around 4-8 mcg of B12 depending on the brand. Pairs well with whole grain toast.",
+            "addresses": [
+              "vitamin_b12"
+            ],
+            "ingredients": [
+              {
+                "name": "Firm tofu",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Fortified nutritional yeast",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Turmeric",
+                "amount_g": 2.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 5.0
+              },
+              {
+                "name": "Whole grain toast",
+                "amount_g": 60.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 320.0,
+              "protein_g": 22.0,
+              "carbs_g": 28.0,
+              "fat_g": 13.0
+            }
+          },
+          {
+            "name": "Fortified Plant Milk Smoothie Bowl",
+            "description": "A thick smoothie bowl made with B12-fortified soy milk (1.5 cups provides ~3 mcg B12), frozen berries, and topped with granola and seeds.",
+            "addresses": [
+              "vitamin_b12"
+            ],
+            "ingredients": [
+              {
+                "name": "Fortified soy milk",
+                "amount_g": 360.0
+              },
+              {
+                "name": "Frozen mixed berries",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Banana",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Granola",
+                "amount_g": 40.0
+              },
+              {
+                "name": "Pumpkin seeds",
+                "amount_g": 15.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 450.0,
+              "protein_g": 18.0,
+              "carbs_g": 68.0,
+              "fat_g": 12.0
+            }
+          },
+          {
+            "name": "Tempeh Buddha Bowl with Fortified Ingredients",
+            "description": "Marinated tempeh over quinoa with roasted vegetables, using fortified plant milk in the marinade and fortified nutritional yeast sprinkled on top for B12.",
+            "addresses": [
+              "vitamin_b12"
+            ],
+            "ingredients": [
+              {
+                "name": "Tempeh",
+                "amount_g": 120.0
+              },
+              {
+                "name": "Quinoa, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Roasted sweet potato",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Broccoli, steamed",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Fortified nutritional yeast",
+                "amount_g": 8.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 520.0,
+              "protein_g": 28.0,
+              "carbs_g": 65.0,
+              "fat_g": 16.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your daily oatmeal with almond milk, banana, and chia seeds breakfast",
+            "tweaks": [
+              {
+                "change": "Switch to B12-fortified soy milk instead of almond milk (fortified soy milk typically provides 1.2 mcg B12 per cup)",
+                "addresses": [
+                  "vitamin_b12"
+                ]
+              },
+              {
+                "change": "Add 1 tablespoon (5g) of fortified nutritional yeast stirred into the oatmeal (provides 2-4 mcg B12)",
+                "addresses": [
+                  "vitamin_b12"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your daily lentil bowl with quinoa and sauteed kale lunch",
+            "tweaks": [
+              {
+                "change": "Sprinkle 1 tablespoon (5g) of fortified nutritional yeast on top before serving (provides 2-4 mcg B12)",
+                "addresses": [
+                  "vitamin_b12"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response that directly addresses the vitamin B12 deficiency throughout. All meal tweaks reference actual meals from the history (the oatmeal breakfast and lentil bowl lunch), with concrete suggestions like switching to fortified soy milk and adding specific amounts of nutritional yeast. The new meal suggestions use realistic vegan ingredients with plausible macro estimates that align well with the listed components."
+      },
+      "error": null
+    },
+    {
+      "name": "calcium_deficiency_older_female_lactose_free",
+      "description": "Female 71+ with calcium deficiency; cannot tolerate dairy.",
+      "response": {
+        "summary": "You're getting only 50% of your daily calcium target, which is critical for bone health at 74. Since you avoid dairy, we'll focus on calcium-rich plant foods and fortified options that fit your current eating pattern.",
+        "new_meal_suggestions": [
+          {
+            "name": "Sardines with Kale & White Beans",
+            "description": "Canned sardines with bones provide highly absorbable calcium, paired with kale and white beans for additional plant calcium. This meal addresses your bone health goal directly.",
+            "addresses": [
+              "calcium"
+            ],
+            "ingredients": [
+              {
+                "name": "Canned sardines with bones",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Kale, saut\u00e9ed",
+                "amount_g": 100.0
+              },
+              {
+                "name": "White beans, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Garlic",
+                "amount_g": 5.0
+              },
+              {
+                "name": "Lemon juice",
+                "amount_g": 15.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 380.0,
+              "protein_g": 32.0,
+              "carbs_g": 30.0,
+              "fat_g": 15.0
+            }
+          },
+          {
+            "name": "Tofu & Bok Choy Stir-Fry",
+            "description": "Calcium-set tofu and bok choy (Chinese cabbage) are both excellent non-dairy calcium sources. This Asian-inspired dinner can easily replace one of your salmon meals.",
+            "addresses": [
+              "calcium"
+            ],
+            "ingredients": [
+              {
+                "name": "Firm tofu, calcium-set",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Bok choy",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Brown rice, cooked",
+                "amount_g": 180.0
+              },
+              {
+                "name": "Sesame oil",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Soy sauce",
+                "amount_g": 15.0
+              },
+              {
+                "name": "Ginger",
+                "amount_g": 5.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 450.0,
+              "protein_g": 25.0,
+              "carbs_g": 52.0,
+              "fat_g": 16.0
+            }
+          },
+          {
+            "name": "Fortified Cereal with Almond Milk & Figs",
+            "description": "Many cereals are fortified with calcium. Paired with calcium-fortified almond milk and dried figs, this provides a substantial calcium boost at breakfast.",
+            "addresses": [
+              "calcium"
+            ],
+            "ingredients": [
+              {
+                "name": "Calcium-fortified cereal",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Fortified almond milk",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Dried figs, chopped",
+                "amount_g": 40.0
+              },
+              {
+                "name": "Almonds, sliced",
+                "amount_g": 15.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 350.0,
+              "protein_g": 9.0,
+              "carbs_g": 62.0,
+              "fat_g": 8.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your daily oatmeal with almond milk and banana breakfast",
+            "tweaks": [
+              {
+                "change": "Add 2 tablespoons chia seeds (20g) to your oatmeal",
+                "addresses": [
+                  "calcium"
+                ]
+              },
+              {
+                "change": "Use calcium-fortified almond milk instead of regular almond milk",
+                "addresses": [
+                  "calcium"
+                ]
+              },
+              {
+                "change": "Add 3-4 dried figs (30g) alongside your banana",
+                "addresses": [
+                  "calcium"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your daily salmon, broccoli, and brown rice dinner",
+            "tweaks": [
+              {
+                "change": "Add 1 cup cooked white beans (150g) to your dinner plate",
+                "addresses": [
+                  "calcium"
+                ]
+              },
+              {
+                "change": "Replace broccoli with kale 2-3 times per week for higher calcium content",
+                "addresses": [
+                  "calcium"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response that consistently addresses calcium throughout. All meal tweaks reference actual meals from the history (oatmeal breakfast and salmon dinner). Suggestions are highly specific with exact amounts and ingredient names. Estimated macros are plausible for the listed ingredients across all three new meals."
+      },
+      "error": null
+    },
+    {
+      "name": "magnesium_deficiency_pasta_eater",
+      "description": "Magnesium deficiency, male, eats pasta every lunch.",
+      "response": {
+        "summary": "You're currently getting about 52% of your daily magnesium needs. Good news: you're already eating some magnesium-rich foods like oatmeal, almonds, and lentils \u2014 we just need to boost those portions slightly and add a few magnesium-dense foods to your recurring meals.",
+        "new_meal_suggestions": [
+          {
+            "name": "Black Bean & Quinoa Bowl",
+            "description": "A filling lunch or dinner with black beans and quinoa \u2014 both excellent magnesium sources \u2014 plus roasted vegetables. This single meal provides roughly 150mg magnesium.",
+            "addresses": [
+              "magnesium"
+            ],
+            "ingredients": [
+              {
+                "name": "Quinoa, cooked",
+                "amount_g": 185.0
+              },
+              {
+                "name": "Black beans, cooked",
+                "amount_g": 130.0
+              },
+              {
+                "name": "Bell peppers, roasted",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Spinach, saut\u00e9ed",
+                "amount_g": 85.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Lime juice",
+                "amount_g": 15.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 450.0,
+              "protein_g": 18.0,
+              "carbs_g": 68.0,
+              "fat_g": 12.0
+            }
+          },
+          {
+            "name": "Spinach & White Bean Soup",
+            "description": "A hearty soup featuring white beans and spinach, two magnesium powerhouses. One bowl delivers about 120mg magnesium and pairs well with your existing bread habit.",
+            "addresses": [
+              "magnesium"
+            ],
+            "ingredients": [
+              {
+                "name": "White beans (cannellini), cooked",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Spinach, fresh",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Vegetable broth",
+                "amount_g": 300.0
+              },
+              {
+                "name": "Onion, diced",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Garlic",
+                "amount_g": 5.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 320.0,
+              "protein_g": 18.0,
+              "carbs_g": 48.0,
+              "fat_g": 7.0
+            }
+          },
+          {
+            "name": "Salmon with Brown Rice & Broccoli",
+            "description": "Swapping white rice for brown rice and adding broccoli boosts magnesium by about 100mg per meal while keeping the format similar to your stir-fry dinners.",
+            "addresses": [
+              "magnesium"
+            ],
+            "ingredients": [
+              {
+                "name": "Salmon fillet, baked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Brown rice, cooked",
+                "amount_g": 195.0
+              },
+              {
+                "name": "Broccoli, steamed",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Lemon",
+                "amount_g": 20.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 520.0,
+              "protein_g": 38.0,
+              "carbs_g": 52.0,
+              "fat_g": 17.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your daily spaghetti with tomato sauce and Parmesan (eaten 7 times this week)",
+            "tweaks": [
+              {
+                "change": "Add 85g cooked spinach (stirred into the sauce or served on the side)",
+                "addresses": [
+                  "magnesium"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your oatmeal with banana and almonds breakfast (eaten 3 times this week)",
+            "tweaks": [
+              {
+                "change": "Increase almonds from 20g to 40g",
+                "addresses": [
+                  "magnesium"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your beef stir-fry with bell peppers and jasmine rice dinner (eaten 3 times this week)",
+            "tweaks": [
+              {
+                "change": "Replace jasmine rice with brown rice (same 180g portion cooked)",
+                "addresses": [
+                  "magnesium"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response. All suggestions correctly address magnesium with specific amounts. Tweaks reference actual meals from the history (spaghetti eaten 7x, oatmeal 3x, beef stir-fry 3x) with concrete modifications. New meal macros are realistic for the ingredients listed (quinoa bowl ~450cal, bean soup ~320cal, salmon dinner ~520cal all align well with portions and ingredients)."
+      },
+      "error": null
+    },
+    {
+      "name": "potassium_deficiency_low_veg",
+      "description": "Potassium deficiency from a low-vegetable diet.",
+      "response": {
+        "summary": "You're getting about 58% of your daily potassium needs. Your current meals are low in fruits, vegetables, and whole grains\u2014the top potassium sources\u2014so small additions can make a big difference.",
+        "new_meal_suggestions": [
+          {
+            "name": "Baked Potato with Yogurt",
+            "description": "A medium baked potato with skin topped with plain yogurt. Potatoes are excellent potassium sources, and yogurt adds extra potassium plus protein.",
+            "addresses": [
+              "potassium"
+            ],
+            "ingredients": [
+              {
+                "name": "Baked potato with skin",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Plain yogurt",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Chives or green onion",
+                "amount_g": 5.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 300.0,
+              "protein_g": 12.0,
+              "carbs_g": 50.0,
+              "fat_g": 4.0
+            }
+          },
+          {
+            "name": "Banana and Milk Smoothie",
+            "description": "A simple smoothie blending banana with milk. Bananas and milk are both top potassium sources for U.S. adults and children.",
+            "addresses": [
+              "potassium"
+            ],
+            "ingredients": [
+              {
+                "name": "Banana",
+                "amount_g": 120.0
+              },
+              {
+                "name": "Milk",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Ice",
+                "amount_g": 50.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 250.0,
+              "protein_g": 10.0,
+              "carbs_g": 42.0,
+              "fat_g": 6.0
+            }
+          },
+          {
+            "name": "White Bean and Tomato Salad",
+            "description": "Canned white beans tossed with diced tomatoes and a simple vinaigrette. Legumes like beans are excellent potassium sources.",
+            "addresses": [
+              "potassium"
+            ],
+            "ingredients": [
+              {
+                "name": "Canned white beans, drained",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Tomatoes, diced",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Lemon juice",
+                "amount_g": 15.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 270.0,
+              "protein_g": 13.0,
+              "carbs_g": 35.0,
+              "fat_g": 10.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your usual white toast with butter and coffee breakfast",
+            "tweaks": [
+              {
+                "change": "Add 1 medium banana (about 120g) on the side",
+                "addresses": [
+                  "potassium"
+                ]
+              },
+              {
+                "change": "Switch from white bread to whole-wheat bread",
+                "addresses": [
+                  "potassium"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your usual chicken nuggets, fries, and soda lunch",
+            "tweaks": [
+              {
+                "change": "Replace soda with 1 cup (240ml) of milk",
+                "addresses": [
+                  "potassium"
+                ]
+              },
+              {
+                "change": "Add 1 cup (150g) of orange slices or fruit on the side",
+                "addresses": [
+                  "potassium"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response. All suggestions correctly address potassium deficiency. Meal tweaks are perfectly grounded in the user's actual repetitive breakfast (toast/butter/coffee) and lunch (nuggets/fries/soda) patterns from the history. Specificity is outstanding with exact amounts (120g banana, 240ml milk, 150g orange slices) and realistic ingredient choices. Estimated macros for new meals are plausible for the listed ingredients."
+      },
+      "error": null
+    },
+    {
+      "name": "folate_deficiency_reproductive_age",
+      "description": "Folate deficiency in a reproductive-age female.",
+      "response": {
+        "summary": "You're currently getting only 45% of the recommended folate intake, which is critical to address as you plan for pregnancy. The research shows pregnancy requires 600 mcg DFE/day, and adequate folate before conception helps prevent neural tube defects.",
+        "new_meal_suggestions": [
+          {
+            "name": "Spinach and Lentil Bowl",
+            "description": "Cooked lentils over fresh spinach with quinoa. Lentils and spinach are among the highest folate foods, and this meal combines two excellent sources to significantly boost your intake.",
+            "addresses": [
+              "folate"
+            ],
+            "ingredients": [
+              {
+                "name": "Lentils, cooked",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Spinach, fresh",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Quinoa, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Lemon juice",
+                "amount_g": 15.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 420.0,
+              "protein_g": 22.0,
+              "carbs_g": 65.0,
+              "fat_g": 8.0
+            }
+          },
+          {
+            "name": "Fortified Cereal with Berries",
+            "description": "Folate-fortified breakfast cereal with milk and strawberries. Enriched cereals are important contributors of folic acid in the American diet due to FDA fortification requirements.",
+            "addresses": [
+              "folate"
+            ],
+            "ingredients": [
+              {
+                "name": "Fortified whole grain cereal",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Low-fat milk",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Strawberries",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Walnuts",
+                "amount_g": 15.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 380.0,
+              "protein_g": 16.0,
+              "carbs_g": 58.0,
+              "fat_g": 10.0
+            }
+          },
+          {
+            "name": "Asparagus and Egg Scramble",
+            "description": "Eggs scrambled with asparagus and whole wheat toast. Asparagus is one of the highest folate vegetables, and enriched bread provides additional folic acid from fortification.",
+            "addresses": [
+              "folate"
+            ],
+            "ingredients": [
+              {
+                "name": "Eggs",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Asparagus, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Whole wheat toast",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 8.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 410.0,
+              "protein_g": 27.0,
+              "carbs_g": 28.0,
+              "fat_g": 22.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your usual oatmeal with banana and almonds breakfast (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 100g fresh strawberries or switch to fortified oatmeal cereal",
+                "addresses": [
+                  "folate"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your grilled chicken with brown rice and broccoli lunch (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 100g steamed asparagus alongside the broccoli",
+                "addresses": [
+                  "folate"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your beef stir-fry with bell peppers and rice dinner (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 100g fresh spinach to the stir-fry in the last minute of cooking",
+                "addresses": [
+                  "folate"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response that directly addresses the critical folate deficiency with specific, actionable suggestions. All meal tweaks reference actual meals from the history with precise ingredient additions and amounts. The new meal suggestions use realistic, folate-rich ingredients with plausible macro estimates that align well with the listed ingredients."
+      },
+      "error": null
+    },
+    {
+      "name": "vitamin_c_deficiency_junk_food",
+      "description": "Vitamin C deficiency from a low-produce diet.",
+      "response": {
+        "summary": "You're getting only 28% of your daily vitamin C needs (25 mg vs. 90 mg RDA). Your current meals lack fruits and vegetables, which are the best sources of vitamin C.",
+        "new_meal_suggestions": [
+          {
+            "name": "Orange juice with breakfast",
+            "description": "A simple addition of orange juice in the morning provides excellent vitamin C. One 8 oz glass can deliver your full daily requirement.",
+            "addresses": [
+              "vitamin_c"
+            ],
+            "ingredients": [
+              {
+                "name": "Orange juice",
+                "amount_g": 240.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 110.0,
+              "protein_g": 2.0,
+              "carbs_g": 26.0,
+              "fat_g": 0.0
+            }
+          },
+          {
+            "name": "Strawberry smoothie",
+            "description": "Blend strawberries with milk or yogurt for a vitamin C-rich snack or breakfast. Strawberries are among the top fruit sources of vitamin C.",
+            "addresses": [
+              "vitamin_c"
+            ],
+            "ingredients": [
+              {
+                "name": "Strawberries",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Milk",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Banana",
+                "amount_g": 100.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 250.0,
+              "protein_g": 10.0,
+              "carbs_g": 45.0,
+              "fat_g": 5.0
+            }
+          },
+          {
+            "name": "Bell pepper and cheese quesadilla",
+            "description": "Red bell peppers are exceptionally high in vitamin C. Adding sliced peppers to a quesadilla provides over 100% of your daily needs while keeping the meal familiar.",
+            "addresses": [
+              "vitamin_c"
+            ],
+            "ingredients": [
+              {
+                "name": "Flour tortillas",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Cheddar cheese",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Red bell pepper",
+                "amount_g": 100.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 420.0,
+              "protein_g": 18.0,
+              "carbs_g": 42.0,
+              "fat_g": 18.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your daily cheeseburger and fries lunch",
+            "tweaks": [
+              {
+                "change": "Add sliced tomato (2-3 thick slices, ~80g) to your burger",
+                "addresses": [
+                  "vitamin_c"
+                ]
+              },
+              {
+                "change": "Substitute a small side salad with tomatoes and bell peppers for half your fries",
+                "addresses": [
+                  "vitamin_c"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your nightly pepperoni pizza and soda dinner",
+            "tweaks": [
+              {
+                "change": "Replace soda with orange juice (350 ml)",
+                "addresses": [
+                  "vitamin_c"
+                ]
+              },
+              {
+                "change": "Add a side of fresh broccoli florets (100g raw with dip)",
+                "addresses": [
+                  "vitamin_c"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response that addresses vitamin C comprehensively. All meal tweaks reference actual meals from the history (cheeseburger/fries lunch and pizza/soda dinner) with specific, actionable modifications. New meal suggestions use realistic ingredients with plausible macro estimates (orange juice at 110 cal, smoothie at 250 cal, quesadilla at 420 cal all align well with listed ingredients). Specificity is strong throughout with gram amounts and concrete ingredient names."
+      },
+      "error": null
+    },
+    {
+      "name": "multi_deficiency_vegetarian_female",
+      "description": "Vegetarian female with iron, folate, and B12 deficiencies.",
+      "response": {
+        "summary": "You're getting less than half of your daily iron, folate, and vitamin B12 needs. As a vegetarian, focusing on fortified foods, legumes, and dark leafy greens will help close these gaps.",
+        "new_meal_suggestions": [
+          {
+            "name": "Fortified Cereal Bowl with Berries",
+            "description": "A breakfast bowl with iron- and B12-fortified cereal, milk, and strawberries to deliver B vitamins and iron while providing folate from the berries.",
+            "addresses": [
+              "iron",
+              "folate",
+              "vitamin_b12"
+            ],
+            "ingredients": [
+              {
+                "name": "Fortified whole grain cereal",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Milk (dairy or fortified plant-based)",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Strawberries",
+                "amount_g": 100.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 320.0,
+              "protein_g": 12.0,
+              "carbs_g": 58.0,
+              "fat_g": 5.0
+            }
+          },
+          {
+            "name": "Lentil and Spinach Soup",
+            "description": "A hearty soup combining lentils (nonheme iron and folate) with spinach (iron and folate) to address multiple deficiencies in one warming meal.",
+            "addresses": [
+              "iron",
+              "folate"
+            ],
+            "ingredients": [
+              {
+                "name": "Red lentils (dry weight)",
+                "amount_g": 75.0
+              },
+              {
+                "name": "Fresh spinach",
+                "amount_g": 80.0
+              },
+              {
+                "name": "Onion",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Vegetable broth",
+                "amount_g": 400.0
+              },
+              {
+                "name": "Garlic",
+                "amount_g": 5.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 340.0,
+              "protein_g": 20.0,
+              "carbs_g": 48.0,
+              "fat_g": 8.0
+            }
+          },
+          {
+            "name": "Chickpea and Avocado Wrap",
+            "description": "A lunch wrap with chickpeas (iron and folate), avocado (folate), and fortified tortilla to boost your B vitamins and iron intake.",
+            "addresses": [
+              "iron",
+              "folate"
+            ],
+            "ingredients": [
+              {
+                "name": "Whole wheat tortilla (fortified)",
+                "amount_g": 70.0
+              },
+              {
+                "name": "Chickpeas (cooked)",
+                "amount_g": 120.0
+              },
+              {
+                "name": "Avocado",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Lettuce",
+                "amount_g": 30.0
+              },
+              {
+                "name": "Lemon juice",
+                "amount_g": 10.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 420.0,
+              "protein_g": 15.0,
+              "carbs_g": 54.0,
+              "fat_g": 16.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your daily whole wheat toast with peanut butter and banana breakfast",
+            "tweaks": [
+              {
+                "change": "Add 1 cup fortified plant milk or dairy milk on the side",
+                "addresses": [
+                  "vitamin_b12"
+                ]
+              },
+              {
+                "change": "Add 1 tablespoon ground flaxseed or chia seeds on top of the peanut butter",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your regular cheese sandwich and tomato soup lunch",
+            "tweaks": [
+              {
+                "change": "Add 1 cup fresh spinach leaves to the sandwich",
+                "addresses": [
+                  "iron",
+                  "folate"
+                ]
+              },
+              {
+                "change": "Switch to fortified whole wheat bread if not already using it",
+                "addresses": [
+                  "iron",
+                  "folate"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response. All three expected nutrients (iron, folate, vitamin_b12) are explicitly addressed in the addresses[] fields. The meal tweaks are directly anchored to the actual repetitive meals in the history (toast/peanut butter/banana breakfast and cheese sandwich/tomato soup lunch). Suggestions are highly specific with exact amounts (1 cup milk, 1 tablespoon flaxseed, 1 cup spinach) and the estimated macros for new meals are realistic for the listed ingredients."
+      },
+      "error": null
+    },
+    {
+      "name": "multi_deficiency_athlete",
+      "description": "High-output athlete with magnesium and potassium deficiencies.",
+      "response": {
+        "summary": "You're averaging 70% of your daily magnesium and potassium needs, which are critical for muscle recovery and endurance performance. Small tweaks to your existing meals and a few strategic additions can close these gaps.",
+        "new_meal_suggestions": [
+          {
+            "name": "White Bean & Spinach Skillet",
+            "description": "A quick dinner featuring white beans and spinach, both excellent sources of magnesium and potassium to support your training recovery.",
+            "addresses": [
+              "magnesium",
+              "potassium"
+            ],
+            "ingredients": [
+              {
+                "name": "White beans, canned",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Spinach, fresh",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Garlic",
+                "amount_g": 5.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Whole wheat bread",
+                "amount_g": 60.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 420.0,
+              "protein_g": 22.0,
+              "carbs_g": 60.0,
+              "fat_g": 12.0
+            }
+          },
+          {
+            "name": "Dried Apricot & Almond Snack Pack",
+            "description": "A portable post-workout snack combining dried apricots (755mg potassium per half cup) with almonds for magnesium.",
+            "addresses": [
+              "magnesium",
+              "potassium"
+            ],
+            "ingredients": [
+              {
+                "name": "Dried apricots",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Almonds",
+                "amount_g": 40.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 310.0,
+              "protein_g": 9.0,
+              "carbs_g": 42.0,
+              "fat_g": 14.0
+            }
+          },
+          {
+            "name": "Baked Potato with Black Beans",
+            "description": "A satisfying lunch pairing baked potato (610mg potassium) with black beans for additional magnesium and protein to support muscle gain.",
+            "addresses": [
+              "magnesium",
+              "potassium"
+            ],
+            "ingredients": [
+              {
+                "name": "Potato, baked with skin",
+                "amount_g": 250.0
+              },
+              {
+                "name": "Black beans, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Cheddar cheese, shredded",
+                "amount_g": 30.0
+              },
+              {
+                "name": "Greek yogurt, plain",
+                "amount_g": 50.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 520.0,
+              "protein_g": 28.0,
+              "carbs_g": 75.0,
+              "fat_g": 12.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your usual oatmeal, banana, and almonds breakfast (appears 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 2 tbsp pumpkin seeds to your oatmeal",
+                "addresses": [
+                  "magnesium",
+                  "potassium"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your grilled chicken, brown rice, and broccoli lunch (appears 3 times)",
+            "tweaks": [
+              {
+                "change": "Replace brown rice with a medium baked potato with skin",
+                "addresses": [
+                  "potassium",
+                  "magnesium"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your beef stir-fry with bell peppers and jasmine rice dinner (appears 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 100g cooked spinach to the stir-fry",
+                "addresses": [
+                  "magnesium",
+                  "potassium"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response. All expected nutrients (magnesium, potassium) are addressed in both new meal suggestions and tweaks. Every tweak references actual meals from the history with correct frequency counts. Suggestions are highly specific with exact amounts (2 tbsp pumpkin seeds, 100g spinach). Estimated macros are realistic for the listed ingredients across all three new meals."
+      },
+      "error": null
+    },
+    {
+      "name": "vitamin_d_exceedance",
+      "description": "Vitamin D intake above the upper limit \u2014 needs to scale back.",
+      "response": {
+        "summary": "Your vitamin D intake is 30% above the upper limit, primarily from your daily fortified breakfast with salmon. We'll suggest ways to bring this down while keeping your meals enjoyable and nutritious.",
+        "new_meal_suggestions": [
+          {
+            "name": "Scrambled Eggs with Spinach and Toast",
+            "description": "A simple protein-rich breakfast with eggs, saut\u00e9ed spinach, and whole grain toast. Contains minimal vitamin D, helping reduce your weekly average.",
+            "addresses": [
+              "vitamin_d"
+            ],
+            "ingredients": [
+              {
+                "name": "Eggs",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Spinach, fresh",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Whole grain bread",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Butter",
+                "amount_g": 5.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 320.0,
+              "protein_g": 18.0,
+              "carbs_g": 28.0,
+              "fat_g": 15.0
+            }
+          },
+          {
+            "name": "Oatmeal with Fresh Berries and Almonds",
+            "description": "Warm oats cooked with regular (unfortified) milk or water, topped with berries and almonds. Provides fiber and nutrients without excessive vitamin D.",
+            "addresses": [
+              "vitamin_d"
+            ],
+            "ingredients": [
+              {
+                "name": "Rolled oats",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Milk, unfortified or water",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Blueberries",
+                "amount_g": 75.0
+              },
+              {
+                "name": "Almonds, sliced",
+                "amount_g": 15.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 310.0,
+              "protein_g": 11.0,
+              "carbs_g": 45.0,
+              "fat_g": 10.0
+            }
+          },
+          {
+            "name": "Greek Yogurt with Granola and Banana",
+            "description": "Plain Greek yogurt (not fortified) with granola and fresh banana. High in protein and calcium, with naturally lower vitamin D content.",
+            "addresses": [
+              "vitamin_d"
+            ],
+            "ingredients": [
+              {
+                "name": "Greek yogurt, plain",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Granola",
+                "amount_g": 40.0
+              },
+              {
+                "name": "Banana",
+                "amount_g": 100.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 380.0,
+              "protein_g": 20.0,
+              "carbs_g": 52.0,
+              "fat_g": 9.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your daily fortified cereal + fortified milk + salmon breakfast",
+            "tweaks": [
+              {
+                "change": "Replace fortified milk with unfortified milk or a plant milk without added vitamin D",
+                "addresses": [
+                  "vitamin_d"
+                ]
+              },
+              {
+                "change": "Swap salmon for chicken breast or turkey \u2014 both are high-protein alternatives with minimal vitamin D",
+                "addresses": [
+                  "vitamin_d"
+                ]
+              },
+              {
+                "change": "Alternate this breakfast with lower vitamin D options 3-4 days per week instead of daily",
+                "addresses": [
+                  "vitamin_d"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response. All suggestions correctly address vitamin_d exceedance. Meal tweaks are precisely grounded in the user's actual breakfast history (fortified cereal + fortified milk + salmon). New meals use realistic ingredients with appropriate macros, and all recommendations are concrete and actionable with specific amounts and substitutions."
+      },
+      "error": null
+    },
+    {
+      "name": "iron_exceedance_red_meat",
+      "description": "Iron intake above the UL from heavy red-meat consumption.",
+      "response": {
+        "summary": "Your iron intake is 16% above the safe upper limit, driven by daily consumption of heme-iron-rich red meat at both lunch and dinner. Reducing beef frequency and incorporating plant-based proteins will bring you back into the safe range.",
+        "new_meal_suggestions": [
+          {
+            "name": "Grilled Chicken Burger",
+            "description": "Replace beef with chicken breast to significantly reduce heme iron intake while maintaining a satisfying burger meal.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Chicken breast",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Bun",
+                "amount_g": 80.0
+              },
+              {
+                "name": "Lettuce",
+                "amount_g": 30.0
+              },
+              {
+                "name": "Tomato",
+                "amount_g": 50.0
+              },
+              {
+                "name": "French fries",
+                "amount_g": 120.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 580.0,
+              "protein_g": 42.0,
+              "carbs_g": 65.0,
+              "fat_g": 16.0
+            }
+          },
+          {
+            "name": "Baked Salmon with Roasted Vegetables",
+            "description": "A fish-based dinner option that provides protein without the high heme iron content of red meat.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Salmon fillet",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Sweet potato",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Broccoli",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 580.0,
+              "protein_g": 48.0,
+              "carbs_g": 48.0,
+              "fat_g": 20.0
+            }
+          },
+          {
+            "name": "Turkey and Bean Wrap",
+            "description": "A lighter lunch alternative combining lean turkey with legumes for balanced protein without excessive heme iron.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Turkey breast",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Black beans",
+                "amount_g": 80.0
+              },
+              {
+                "name": "Whole wheat tortilla",
+                "amount_g": 70.0
+              },
+              {
+                "name": "Lettuce",
+                "amount_g": 30.0
+              },
+              {
+                "name": "Salsa",
+                "amount_g": 40.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 420.0,
+              "protein_g": 35.0,
+              "carbs_g": 52.0,
+              "fat_g": 8.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your daily beef burger lunch (200g patty, bun, fries)",
+            "tweaks": [
+              {
+                "change": "Reduce beef patty to 120g and add a side salad instead of enlarging fries",
+                "addresses": [
+                  "iron"
+                ]
+              },
+              {
+                "change": "Alternate beef burgers with turkey or chicken burgers every other day",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your daily ribeye steak dinner (300g steak, mashed potato, green beans)",
+            "tweaks": [
+              {
+                "change": "Reduce steak portion to 150g",
+                "addresses": [
+                  "iron"
+                ]
+              },
+              {
+                "change": "Replace steak with chicken breast, pork loin, or fish 4 days per week",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response that correctly addresses iron exceedance throughout. All meal tweaks reference actual meals from the history (beef burger lunches and ribeye steak dinners). Suggestions are highly specific with exact gram amounts and realistic ingredient combinations. Estimated macros are plausible for the listed ingredients across all three new meal suggestions."
+      },
+      "error": null
+    },
+    {
+      "name": "all_within_range",
+      "description": "Healthy varied diet, no deficiencies or exceedances.",
+      "response": {
+        "summary": "Your nutrient intake is well-balanced across all tracked nutrients, with everything meeting or slightly exceeding recommendations. Since you have no deficiencies or exceedances, the focus is on maintaining variety and enjoying your current healthy eating patterns.",
+        "new_meal_suggestions": [],
+        "meal_tweaks": []
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 3,
+        "notes": "The response correctly addresses the expected nutrient keys (none), appropriately recognizing that all nutrients are within healthy ranges. It is perfectly grounded since it makes no unwarranted suggestions and acknowledges the user's already balanced diet. The specificity is appropriate for the situation - when no changes are needed, detailed tweaks would be inappropriate. Macro plausibility is neutral (scored 3) since no macros were provided, which is correct given no new meals were suggested."
+      },
+      "error": null
+    },
+    {
+      "name": "severe_iron_deficiency_female",
+      "description": "Severe iron deficiency at 30% of RDA \u2014 should be top priority.",
+      "response": {
+        "summary": "You're currently getting only 30% of your daily iron needs (5.4 mg vs. 18 mg RDA). Since you're eating both animal and plant foods, we can boost your intake with iron-rich additions and strategic tweaks to meals you already enjoy.",
+        "new_meal_suggestions": [
+          {
+            "name": "Lentil and Spinach Soup",
+            "description": "A hearty soup combining lentils (high non-heme iron) with spinach. Pair with a citrus drink to enhance iron absorption from these plant sources.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Lentils, cooked",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Spinach, fresh",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Tomatoes, diced",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Onion",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Vegetable broth",
+                "amount_g": 300.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 280.0,
+              "protein_g": 18.0,
+              "carbs_g": 45.0,
+              "fat_g": 2.0
+            }
+          },
+          {
+            "name": "Beef and Bean Burrito Bowl",
+            "description": "Lean beef (heme iron source) with kidney beans (non-heme iron) over brown rice. This combination provides highly bioavailable iron from meat alongside plant-based iron.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Lean ground beef, cooked",
+                "amount_g": 120.0
+              },
+              {
+                "name": "Kidney beans, cooked",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Brown rice, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Bell pepper",
+                "amount_g": 80.0
+              },
+              {
+                "name": "Salsa",
+                "amount_g": 50.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 520.0,
+              "protein_g": 35.0,
+              "carbs_g": 60.0,
+              "fat_g": 14.0
+            }
+          },
+          {
+            "name": "Fortified Cereal with Berries",
+            "description": "Iron-fortified breakfast cereal with strawberries (vitamin C enhances non-heme iron absorption). Many fortified cereals provide 30-100% of daily iron needs per serving.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Iron-fortified cereal",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Milk, 2%",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Strawberries",
+                "amount_g": 100.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 320.0,
+              "protein_g": 12.0,
+              "carbs_g": 58.0,
+              "fat_g": 6.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your oatmeal with banana and almonds breakfast (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 2 tablespoons (15g) blackstrap molasses",
+                "addresses": [
+                  "iron"
+                ]
+              },
+              {
+                "change": "Add 2 tablespoons (20g) pumpkin seeds",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your grilled chicken with brown rice and broccoli lunch (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 100g white beans or chickpeas",
+                "addresses": [
+                  "iron"
+                ]
+              },
+              {
+                "change": "Replace chicken with 150g lean beef once or twice per week",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your eggs and whole wheat toast breakfast (eaten 2 times)",
+            "tweaks": [
+              {
+                "change": "Add 50g saut\u00e9ed spinach alongside the eggs",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response across all dimensions. The AI correctly addresses iron in every suggestion (expected key fully covered). All meal tweaks reference actual meals from the history with specific dates/frequencies noted. Suggestions are highly specific with exact gram amounts and ingredient names. The estimated macros are plausible for the listed ingredients\u2014lentil soup at 280 cal, beef burrito bowl at 520 cal, and fortified cereal at 320 cal all align well with typical values for those portions."
+      },
+      "error": null
+    },
+    {
+      "name": "mild_iron_deficiency_male",
+      "description": "Mild iron deficiency at 85% of RDA \u2014 small tweaks expected.",
+      "response": {
+        "summary": "You're slightly below the iron RDA at 85% of your daily goal. Your diet includes good heme iron sources like beef and chicken, but strategically boosting iron-rich foods and pairing them with absorption enhancers can help you close the gap.",
+        "new_meal_suggestions": [
+          {
+            "name": "Fortified cereal with berries",
+            "description": "Iron-fortified breakfast cereal with milk and strawberries provides easily absorbed iron from fortification, with vitamin C from berries to enhance non-heme iron absorption.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Iron-fortified breakfast cereal",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Milk, 2%",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Strawberries",
+                "amount_g": 100.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 320.0,
+              "protein_g": 12.0,
+              "carbs_g": 55.0,
+              "fat_g": 6.0
+            }
+          },
+          {
+            "name": "Beef and bean chili",
+            "description": "Combining lean ground beef (heme iron) with kidney beans (non-heme iron) and tomatoes (vitamin C) creates a nutrient-dense, iron-rich dinner option.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Lean ground beef",
+                "amount_g": 120.0
+              },
+              {
+                "name": "Kidney beans, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Tomatoes, diced",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Onion",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Chili spices",
+                "amount_g": 5.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 380.0,
+              "protein_g": 32.0,
+              "carbs_g": 35.0,
+              "fat_g": 12.0
+            }
+          },
+          {
+            "name": "Oysters with lemon and greens",
+            "description": "Oysters are among the richest sources of bioavailable heme iron, paired with a simple salad for a complete meal that significantly boosts iron intake.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Oysters, steamed",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Lemon juice",
+                "amount_g": 15.0
+              },
+              {
+                "name": "Mixed greens salad",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 180.0,
+              "protein_g": 12.0,
+              "carbs_g": 10.0,
+              "fat_g": 10.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your usual oatmeal with banana and almonds breakfast (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 2 tablespoons (30g) of blackstrap molasses or use iron-fortified oats",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your chicken, brown rice, and broccoli lunch (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 100g white beans or chickpeas to the meal",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your lentil soup dinner (eaten 2 times)",
+            "tweaks": [
+              {
+                "change": "Add 100g diced tomatoes or squeeze fresh lemon juice over the soup before serving",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response that directly addresses iron deficiency with both new meal suggestions and tweaks to existing meals from the user's history. All tweaks reference actual meals in the history with specific amounts and ingredient names. The estimated macros for new meals are reasonable given the listed ingredients, and vitamin C pairing strategies demonstrate nutritional knowledge."
+      },
+      "error": null
+    },
+    {
+      "name": "prefer_not_to_say_multi_deficiency",
+      "description": "Sex prefer_not_to_say with iron and B12 deficiencies.",
+      "response": {
+        "summary": "You're falling short on iron (56% of RDA) and vitamin B12 (50% of RDA). Your breakfasts and lunches rotate nicely but lack the richest sources of these nutrients \u2014 fortified cereals, red meat, shellfish, and dairy with active B12.",
+        "new_meal_suggestions": [
+          {
+            "name": "Beef & Lentil Bowl",
+            "description": "Lean beef provides highly bioavailable heme iron and vitamin B12, while lentils add non-heme iron. Pair with brown rice and a side of bell peppers for vitamin C to boost iron absorption.",
+            "addresses": [
+              "iron",
+              "vitamin_b12"
+            ],
+            "ingredients": [
+              {
+                "name": "Lean ground beef (90% lean), cooked",
+                "amount_g": 120.0
+              },
+              {
+                "name": "Lentils, cooked",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Brown rice, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Red bell pepper, sliced",
+                "amount_g": 80.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 520.0,
+              "protein_g": 42.0,
+              "carbs_g": 58.0,
+              "fat_g": 12.0
+            }
+          },
+          {
+            "name": "Fortified Cereal with Milk",
+            "description": "Iron-fortified cereal delivers non-heme iron, and milk provides vitamin B12. Add a handful of raisins for extra iron and natural sweetness.",
+            "addresses": [
+              "iron",
+              "vitamin_b12"
+            ],
+            "ingredients": [
+              {
+                "name": "Fortified breakfast cereal (e.g., Total, Cheerios)",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Low-fat milk",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Raisins",
+                "amount_g": 30.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 320.0,
+              "protein_g": 12.0,
+              "carbs_g": 62.0,
+              "fat_g": 4.0
+            }
+          },
+          {
+            "name": "Clam Chowder with Whole Wheat Roll",
+            "description": "Clams are among the top sources of both heme iron and vitamin B12. A potato-based chowder with a whole wheat roll makes this a complete, comforting meal.",
+            "addresses": [
+              "iron",
+              "vitamin_b12"
+            ],
+            "ingredients": [
+              {
+                "name": "Canned clam chowder (condensed), prepared with milk",
+                "amount_g": 300.0
+              },
+              {
+                "name": "Whole wheat roll",
+                "amount_g": 50.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 380.0,
+              "protein_g": 18.0,
+              "carbs_g": 48.0,
+              "fat_g": 12.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your oatmeal + banana + almonds breakfast (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Switch to iron-fortified instant oatmeal or add 2 tbsp fortified wheat bran",
+                "addresses": [
+                  "iron"
+                ]
+              },
+              {
+                "change": "Stir in 1 tbsp blackstrap molasses",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your scrambled eggs + toast + avocado breakfast (eaten 2 times)",
+            "tweaks": [
+              {
+                "change": "Use fortified whole wheat bread instead of regular whole wheat toast",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your Greek yogurt + strawberries + honey breakfast (eaten 2 times)",
+            "tweaks": [
+              {
+                "change": "Add 30g fortified cereal (e.g., Cheerios or Total) as a crunchy topping",
+                "addresses": [
+                  "iron",
+                  "vitamin_b12"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response. All expected nutrient keys (iron, vitamin_b12) are consistently addressed in both new meals and tweaks. Every meal_tweaks group references actual meals from the history with accurate frequency counts. Suggestions are highly specific with exact amounts (e.g., '2 tbsp fortified wheat bran', '30g fortified cereal'). Estimated macros are reasonable for the listed ingredients across all three new meal suggestions."
+      },
+      "error": null
+    },
+    {
+      "name": "strict_vegan_iron_calcium",
+      "description": "Strict vegan with iron and calcium gaps; no animal products.",
+      "response": {
+        "summary": "You're falling short on iron (61% of RDA) and calcium (70% of RDA). Since you follow a vegan diet, boosting non-heme iron absorption with vitamin C and adding calcium-rich plant foods will help close these gaps.",
+        "new_meal_suggestions": [
+          {
+            "name": "Fortified oatmeal with berries and almonds",
+            "description": "Iron-fortified oats topped with strawberries (vitamin C boosts iron absorption) and sliced almonds for calcium. A simple breakfast option to diversify from your tofu scramble.",
+            "addresses": [
+              "iron",
+              "calcium"
+            ],
+            "ingredients": [
+              {
+                "name": "Fortified instant oats",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Almond milk, fortified",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Sliced almonds",
+                "amount_g": 20.0
+              },
+              {
+                "name": "Fresh strawberries",
+                "amount_g": 100.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 350.0,
+              "protein_g": 10.0,
+              "carbs_g": 52.0,
+              "fat_g": 11.0
+            }
+          },
+          {
+            "name": "White bean and kale soup with lemon",
+            "description": "White beans provide both iron and calcium, while kale adds more of both minerals. A squeeze of lemon juice enhances iron absorption from this plant-based meal.",
+            "addresses": [
+              "iron",
+              "calcium"
+            ],
+            "ingredients": [
+              {
+                "name": "Canned white beans, drained",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Chopped kale",
+                "amount_g": 80.0
+              },
+              {
+                "name": "Vegetable broth",
+                "amount_g": 300.0
+              },
+              {
+                "name": "Lemon juice",
+                "amount_g": 15.0
+              },
+              {
+                "name": "Garlic and onion",
+                "amount_g": 30.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 280.0,
+              "protein_g": 16.0,
+              "carbs_g": 48.0,
+              "fat_g": 2.0
+            }
+          },
+          {
+            "name": "Tahini bowl with quinoa and broccoli",
+            "description": "Tahini is exceptionally rich in calcium, while quinoa and broccoli contribute iron. This grain bowl offers a nutrient-dense lunch or dinner option.",
+            "addresses": [
+              "iron",
+              "calcium"
+            ],
+            "ingredients": [
+              {
+                "name": "Cooked quinoa",
+                "amount_g": 180.0
+              },
+              {
+                "name": "Steamed broccoli",
+                "amount_g": 120.0
+              },
+              {
+                "name": "Tahini",
+                "amount_g": 30.0
+              },
+              {
+                "name": "Chickpeas, cooked",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Lemon juice",
+                "amount_g": 10.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 480.0,
+              "protein_g": 19.0,
+              "carbs_g": 58.0,
+              "fat_g": 18.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your usual tofu scramble, whole wheat toast, and avocado breakfast",
+            "tweaks": [
+              {
+                "change": "Add 1 cup of fortified orange juice (or squeeze fresh orange over the scramble)",
+                "addresses": [
+                  "iron",
+                  "calcium"
+                ]
+              },
+              {
+                "change": "Sprinkle 2 tablespoons of tahini on the toast instead of (or alongside) avocado",
+                "addresses": [
+                  "calcium",
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your usual chickpea curry and brown rice dinner",
+            "tweaks": [
+              {
+                "change": "Add 1 cup of chopped spinach to the curry during the last few minutes of cooking",
+                "addresses": [
+                  "iron",
+                  "calcium"
+                ]
+              },
+              {
+                "change": "Serve with a side of 100g steamed broccoli",
+                "addresses": [
+                  "iron",
+                  "calcium"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response across all dimensions. Both iron and calcium are consistently addressed in every suggestion. All meal tweaks reference the exact meals from the history (tofu scramble breakfast and chickpea curry dinner). Suggestions are highly specific with precise amounts (2 tablespoons tahini, 100g broccoli, 1 cup spinach). Estimated macros for new meals are realistic for the listed ingredients."
+      },
+      "error": null
+    },
+    {
+      "name": "lacto_ovo_vegetarian_b12",
+      "description": "Lacto-ovo vegetarian with mild B12 gap.",
+      "response": {
+        "summary": "You're at 75% of your B12 RDA. As a vegetarian, you rely on eggs and dairy for B12, but your current intake falls short. Small additions of B12-rich dairy or fortified foods will close the gap.",
+        "new_meal_suggestions": [
+          {
+            "name": "Greek Yogurt Parfait with Berries",
+            "description": "Plain Greek yogurt layered with mixed berries and a sprinkle of granola. Greek yogurt is an excellent B12 source for vegetarians, providing roughly 1.3 mcg per cup.",
+            "addresses": [
+              "vitamin_b12"
+            ],
+            "ingredients": [
+              {
+                "name": "Plain Greek yogurt",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Mixed berries (strawberries, blueberries)",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Granola",
+                "amount_g": 30.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 290.0,
+              "protein_g": 20.0,
+              "carbs_g": 38.0,
+              "fat_g": 6.0
+            }
+          },
+          {
+            "name": "Cottage Cheese & Tomato Toast",
+            "description": "Whole grain toast topped with cottage cheese, sliced tomatoes, and black pepper. Cottage cheese delivers approximately 0.7 mcg B12 per half-cup serving.",
+            "addresses": [
+              "vitamin_b12"
+            ],
+            "ingredients": [
+              {
+                "name": "Whole grain bread",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Low-fat cottage cheese",
+                "amount_g": 120.0
+              },
+              {
+                "name": "Tomato, sliced",
+                "amount_g": 80.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 250.0,
+              "protein_g": 20.0,
+              "carbs_g": 30.0,
+              "fat_g": 5.0
+            }
+          },
+          {
+            "name": "Veggie & Cheese Quesadilla with Fortified Nutritional Yeast",
+            "description": "Whole wheat tortilla filled with cheese, saut\u00e9ed peppers, onions, and a tablespoon of fortified nutritional yeast (providing ~2-8 mcg B12 depending on brand).",
+            "addresses": [
+              "vitamin_b12"
+            ],
+            "ingredients": [
+              {
+                "name": "Whole wheat tortilla",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Cheddar cheese, shredded",
+                "amount_g": 40.0
+              },
+              {
+                "name": "Bell peppers, sliced",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Onion, sliced",
+                "amount_g": 30.0
+              },
+              {
+                "name": "Fortified nutritional yeast",
+                "amount_g": 5.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 310.0,
+              "protein_g": 15.0,
+              "carbs_g": 35.0,
+              "fat_g": 12.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your daily scrambled eggs and whole wheat toast breakfast",
+            "tweaks": [
+              {
+                "change": "Add 1 cup (240 ml) of low-fat milk on the side",
+                "addresses": [
+                  "vitamin_b12"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your daily cheese omelette and mixed greens salad lunch",
+            "tweaks": [
+              {
+                "change": "Sprinkle 1 tablespoon of fortified nutritional yeast over the salad",
+                "addresses": [
+                  "vitamin_b12"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response. All suggestions correctly address vitamin_b12, the only flagged deficiency. Meal tweaks are grounded in the user's actual repetitive breakfast and lunch patterns (scrambled eggs/toast and cheese omelette/salad). Specificity is strong with exact amounts and named ingredients throughout. Estimated macros for new meals are plausible given the listed ingredients and quantities."
+      },
+      "error": null
+    },
+    {
+      "name": "iron_deficiency_dislikes_mushrooms_fish",
+      "description": "Iron deficiency, dislikes mushrooms and fish.",
+      "response": {
+        "summary": "You're currently getting about 56% of your iron RDA (10 mg vs. 18 mg needed). Since you already eat beef stir-fry and lentil soup regularly, we can boost iron with strategic tweaks to those meals and a few new iron-rich options.",
+        "new_meal_suggestions": [
+          {
+            "name": "Spinach and White Bean Salad with Chicken",
+            "description": "Dark leafy greens and white beans are excellent plant-based iron sources, paired with chicken for additional heme iron. Bell peppers provide vitamin C to enhance non-heme iron absorption.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Chicken breast, grilled",
+                "amount_g": 120.0
+              },
+              {
+                "name": "Spinach, fresh",
+                "amount_g": 100.0
+              },
+              {
+                "name": "White beans, canned",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Bell peppers, diced",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Lemon juice",
+                "amount_g": 15.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 420.0,
+              "protein_g": 42.0,
+              "carbs_g": 35.0,
+              "fat_g": 12.0
+            }
+          },
+          {
+            "name": "Fortified Cereal Bowl with Berries",
+            "description": "Iron-fortified breakfast cereals provide a quick iron boost. Pair with strawberries (which you already enjoy) for vitamin C to enhance absorption.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Iron-fortified whole grain cereal",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Milk, 2%",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Strawberries",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Almonds, sliced",
+                "amount_g": 15.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 380.0,
+              "protein_g": 16.0,
+              "carbs_g": 62.0,
+              "fat_g": 9.0
+            }
+          },
+          {
+            "name": "Beef and Black Bean Chili",
+            "description": "Combines heme iron from beef with non-heme iron from black beans, maximizing iron intake in one satisfying meal.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Ground beef, lean",
+                "amount_g": 120.0
+              },
+              {
+                "name": "Black beans, canned",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Tomatoes, diced",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Onion",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Bell peppers",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Chili spices",
+                "amount_g": 5.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 440.0,
+              "protein_g": 38.0,
+              "carbs_g": 42.0,
+              "fat_g": 12.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your oatmeal, banana, and almonds breakfast (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Cook oatmeal with 1 cup fortified oat milk instead of water, and add 1 tbsp blackstrap molasses as a sweetener",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your beef stir-fry with bell peppers and rice (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 100g of baby spinach to the stir-fry in the last minute of cooking",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your lentil soup with whole grain bread (eaten 2 times)",
+            "tweaks": [
+              {
+                "change": "Add 50g of chopped kale or spinach to the soup and squeeze fresh lemon juice before serving",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response. All suggestions correctly address iron deficiency with the nutrient key present throughout. Meal tweaks are perfectly grounded in the user's actual meal history (oatmeal breakfast, beef stir-fry, lentil soup). Suggestions are highly specific with exact amounts (100g spinach, 1 tbsp molasses, 50g kale). Estimated macros are reasonable for the listed ingredients across all three new meals."
+      },
+      "error": null
+    },
+    {
+      "name": "muscle_gain_iron_deficiency",
+      "description": "Muscle-gain goal + iron deficiency \u2014 protein-rich iron sources expected.",
+      "response": {
+        "summary": "You're currently averaging 6.0 mg iron per day against an RDA of 8 mg (75% of target). Your diet includes good heme iron sources like beef, but a few strategic additions can help you reach your goal.",
+        "new_meal_suggestions": [
+          {
+            "name": "Lean Beef & White Bean Bowl",
+            "description": "Combines heme iron from lean beef with non-heme iron from white beans, plus bell peppers for vitamin C to enhance absorption. Fits your muscle gain goals with high protein.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Lean ground beef, 93% lean",
+                "amount_g": 120.0
+              },
+              {
+                "name": "White beans, canned",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Bell peppers, saut\u00e9ed",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Brown rice, cooked",
+                "amount_g": 180.0
+              },
+              {
+                "name": "Tomato sauce",
+                "amount_g": 60.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 580.0,
+              "protein_g": 45.0,
+              "carbs_g": 68.0,
+              "fat_g": 12.0
+            }
+          },
+          {
+            "name": "Fortified Cereal Power Breakfast",
+            "description": "Many fortified breakfast cereals provide 8-18mg iron per serving. Paired with vitamin C-rich strawberries to boost non-heme iron absorption.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Iron-fortified cereal (e.g., Total, Grape-Nuts)",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Milk, 2%",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Strawberries, fresh",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Almonds",
+                "amount_g": 20.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 420.0,
+              "protein_g": 18.0,
+              "carbs_g": 62.0,
+              "fat_g": 12.0
+            }
+          },
+          {
+            "name": "Oyster & Spinach Pasta",
+            "description": "Oysters are among the richest sources of bioavailable heme iron. Combined with iron-rich spinach and whole wheat pasta for a complete meal.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Canned oysters",
+                "amount_g": 85.0
+              },
+              {
+                "name": "Whole wheat pasta, cooked",
+                "amount_g": 180.0
+              },
+              {
+                "name": "Spinach, saut\u00e9ed",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Garlic",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 480.0,
+              "protein_g": 28.0,
+              "carbs_g": 58.0,
+              "fat_g": 14.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your usual oatmeal with banana and almonds breakfast (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 2 tbsp (14g) pumpkin seeds on top",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your grilled chicken breast with brown rice and broccoli lunch (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 100g white beans or chickpeas to the plate",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your beef stir-fry with bell peppers and jasmine rice dinner (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Increase beef portion from 200g to 250g",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response across all dimensions. The AI correctly addresses iron in every suggestion and tweak. All meal tweaks reference actual meals from the history with specific occurrence counts. Suggestions are highly specific with exact gram amounts and ingredient names. The estimated macros are reasonable for the listed ingredients and align well with the user's muscle gain goals of 2800 kcal and 180g protein daily."
+      },
+      "error": null
+    },
+    {
+      "name": "weight_loss_magnesium",
+      "description": "Weight-loss goal + magnesium deficiency, lower-calorie meals.",
+      "response": {
+        "summary": "You're averaging 200 mg of magnesium daily, which is 65% of your 310 mg RDA. Adding magnesium-rich foods like seeds, leafy greens, and legumes to your current meals can help bridge this gap.",
+        "new_meal_suggestions": [
+          {
+            "name": "Spinach & Black Bean Bowl",
+            "description": "A fiber-rich lunch combining black beans (high in magnesium) with saut\u00e9ed spinach, brown rice, and avocado. This meal provides approximately 150 mg magnesium, nearly half your daily needs.",
+            "addresses": [
+              "magnesium"
+            ],
+            "ingredients": [
+              {
+                "name": "Black beans, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Spinach, saut\u00e9ed",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Brown rice, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Avocado",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Lime juice",
+                "amount_g": 10.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 420.0,
+              "protein_g": 16.0,
+              "carbs_g": 62.0,
+              "fat_g": 12.0
+            }
+          },
+          {
+            "name": "Pumpkin Seed Trail Mix Snack",
+            "description": "A simple snack featuring pumpkin seeds (one of the highest magnesium sources at ~150 mg per ounce) with dried fruit. Easy to prepare and calorie-controlled.",
+            "addresses": [
+              "magnesium"
+            ],
+            "ingredients": [
+              {
+                "name": "Pumpkin seeds, roasted",
+                "amount_g": 28.0
+              },
+              {
+                "name": "Dried apricots",
+                "amount_g": 30.0
+              },
+              {
+                "name": "Dark chocolate chips",
+                "amount_g": 15.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 210.0,
+              "protein_g": 8.0,
+              "carbs_g": 20.0,
+              "fat_g": 12.0
+            }
+          },
+          {
+            "name": "Salmon & Swiss Chard Dinner",
+            "description": "Pairs your usual baked salmon with magnesium-rich Swiss chard instead of regular greens. Chard provides about 75 mg magnesium per cooked cup while staying low-calorie.",
+            "addresses": [
+              "magnesium"
+            ],
+            "ingredients": [
+              {
+                "name": "Salmon fillet, baked",
+                "amount_g": 140.0
+              },
+              {
+                "name": "Swiss chard, cooked",
+                "amount_g": 120.0
+              },
+              {
+                "name": "Quinoa, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Lemon",
+                "amount_g": 20.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 450.0,
+              "protein_g": 38.0,
+              "carbs_g": 38.0,
+              "fat_g": 15.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your usual oatmeal, banana, and almonds breakfast (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 1 tablespoon (10g) pumpkin seeds on top",
+                "addresses": [
+                  "magnesium"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your grilled chicken, brown rice, and broccoli lunch (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Replace broccoli with 100g cooked spinach",
+                "addresses": [
+                  "magnesium"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your Greek yogurt and strawberries breakfast (eaten 2 times)",
+            "tweaks": [
+              {
+                "change": "Add 2 tablespoons (20g) cashews or almonds",
+                "addresses": [
+                  "magnesium"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response that thoroughly addresses the magnesium deficiency. All meal tweaks reference actual meals from the history with specific frequencies noted. New meal suggestions use realistic ingredients with concrete amounts, and the estimated macros are plausible for the listed ingredients (e.g., the black bean bowl at 420 kcal and salmon dinner at 450 kcal align well with portions and ingredients)."
+      },
+      "error": null
+    },
+    {
+      "name": "repetitive_yogurt_iron_gap",
+      "description": "Same yogurt bowl daily + iron deficiency \u2014 classic tweak case.",
+      "response": {
+        "summary": "You're currently getting about 61% of your daily iron needs. As a woman of reproductive age, your RDA is 18 mg/day, and you're averaging 11 mg. Let's boost your iron intake with strategic meal additions and simple tweaks to your existing favorites.",
+        "new_meal_suggestions": [
+          {
+            "name": "Lentil & Spinach Soup",
+            "description": "A hearty soup combining iron-rich lentils with spinach. Lentils and leafy greens are excellent plant-based sources of non-heme iron, and this meal can easily provide 6-8 mg iron per serving.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Dried lentils, cooked",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Spinach, fresh",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Tomato, diced",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Onion, diced",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Vegetable broth",
+                "amount_g": 300.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 320.0,
+              "protein_g": 20.0,
+              "carbs_g": 52.0,
+              "fat_g": 2.0
+            }
+          },
+          {
+            "name": "Beef & Bean Chili",
+            "description": "A protein-packed chili featuring lean beef (heme iron, absorbed more efficiently) and kidney beans (non-heme iron). This combination targets your iron gap with highly bioavailable sources.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Lean ground beef",
+                "amount_g": 120.0
+              },
+              {
+                "name": "Kidney beans, cooked",
+                "amount_g": 180.0
+              },
+              {
+                "name": "Tomato sauce",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Bell pepper, diced",
+                "amount_g": 80.0
+              },
+              {
+                "name": "Onion, diced",
+                "amount_g": 60.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 420.0,
+              "protein_g": 35.0,
+              "carbs_g": 38.0,
+              "fat_g": 12.0
+            }
+          },
+          {
+            "name": "Fortified Oatmeal with Pumpkin Seeds",
+            "description": "Iron-fortified oats topped with pumpkin seeds provide a breakfast alternative with significantly more iron than your current yogurt bowl. Many fortified oatmeals provide 8-10 mg iron per serving.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Instant oatmeal, fortified",
+                "amount_g": 40.0
+              },
+              {
+                "name": "Pumpkin seeds",
+                "amount_g": 20.0
+              },
+              {
+                "name": "Banana, sliced",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Milk",
+                "amount_g": 200.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 380.0,
+              "protein_g": 16.0,
+              "carbs_g": 54.0,
+              "fat_g": 11.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your daily Greek yogurt + granola + blueberries breakfast",
+            "tweaks": [
+              {
+                "change": "Add 2 tablespoons (20g) pumpkin seeds",
+                "addresses": [
+                  "iron"
+                ]
+              },
+              {
+                "change": "Switch to iron-fortified granola (check label for 15-20% DV iron per serving)",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your grilled chicken breast with brown rice and broccoli lunch (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 100g white beans or chickpeas alongside the chicken",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your salmon with quinoa and spinach salad lunch (eaten 2 times)",
+            "tweaks": [
+              {
+                "change": "Increase spinach salad portion to 150g",
+                "addresses": [
+                  "iron"
+                ]
+              },
+              {
+                "change": "Add 1 tablespoon (10g) sunflower seeds to the salad",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response that systematically addresses iron deficiency. All meal tweaks reference actual meals from the history with specific amounts and named ingredients. New meal suggestions are realistic and composed of common iron-rich foods with plausible macro estimates that align well with the listed ingredients."
+      },
+      "error": null
+    },
+    {
+      "name": "repetitive_pasta_multi_gap",
+      "description": "Daily pasta lunch + magnesium and iron deficiencies.",
+      "response": {
+        "summary": "You're currently getting about 57% of your magnesium target and 69% of your iron target. A few simple tweaks to your regular meals plus some new options can help you close these gaps.",
+        "new_meal_suggestions": [
+          {
+            "name": "Black Bean & Spinach Bowl",
+            "description": "A hearty bowl combining iron-rich black beans with magnesium-rich spinach and quinoa, topped with pumpkin seeds for an extra magnesium boost.",
+            "addresses": [
+              "magnesium",
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Black beans, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Quinoa, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Spinach, cooked",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Pumpkin seeds",
+                "amount_g": 15.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Lemon juice",
+                "amount_g": 15.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 450.0,
+              "protein_g": 20.0,
+              "carbs_g": 60.0,
+              "fat_g": 14.0
+            }
+          },
+          {
+            "name": "Lentil & Brown Rice Stir-Fry",
+            "description": "Brown rice provides magnesium while lentils deliver iron; this quick meal addresses both deficiencies with everyday ingredients.",
+            "addresses": [
+              "magnesium",
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Brown rice, cooked",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Lentils, cooked",
+                "amount_g": 120.0
+              },
+              {
+                "name": "Bell pepper",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Cashews",
+                "amount_g": 20.0
+              },
+              {
+                "name": "Soy sauce",
+                "amount_g": 10.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 520.0,
+              "protein_g": 22.0,
+              "carbs_g": 85.0,
+              "fat_g": 10.0
+            }
+          },
+          {
+            "name": "White Bean & Kale Soup",
+            "description": "White beans and kale both contribute iron and magnesium, making this simple soup an efficient way to boost both nutrients.",
+            "addresses": [
+              "magnesium",
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "White beans, cooked",
+                "amount_g": 180.0
+              },
+              {
+                "name": "Kale, chopped",
+                "amount_g": 80.0
+              },
+              {
+                "name": "Vegetable broth",
+                "amount_g": 300.0
+              },
+              {
+                "name": "Garlic",
+                "amount_g": 5.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Whole wheat bread",
+                "amount_g": 50.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 400.0,
+              "protein_g": 18.0,
+              "carbs_g": 58.0,
+              "fat_g": 11.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your daily spaghetti with tomato sauce and parmesan lunch",
+            "tweaks": [
+              {
+                "change": "Add 100g cooked spinach mixed into the tomato sauce",
+                "addresses": [
+                  "magnesium",
+                  "iron"
+                ]
+              },
+              {
+                "change": "Swap regular spaghetti for whole wheat spaghetti (same 200g portion)",
+                "addresses": [
+                  "magnesium",
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your oatmeal with banana and almonds breakfast (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 15g pumpkin seeds on top",
+                "addresses": [
+                  "magnesium",
+                  "iron"
+                ]
+              },
+              {
+                "change": "Increase almonds from 20g to 30g",
+                "addresses": [
+                  "magnesium"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your scrambled eggs with whole wheat toast and avocado breakfast",
+            "tweaks": [
+              {
+                "change": "Add 50g cooked spinach to the scrambled eggs",
+                "addresses": [
+                  "magnesium",
+                  "iron"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response that addresses both magnesium and iron consistently across all suggestions. All meal tweaks reference actual meals from the history (daily spaghetti lunch, oatmeal breakfast, scrambled eggs breakfast) with specific amounts. New meal suggestions use realistic, whole-food ingredients with plausible macro estimates that align well with the listed ingredients and portions."
+      },
+      "error": null
+    },
+    {
+      "name": "sparse_history_b12_deficiency",
+      "description": "Only a handful of meals logged but a clear B12 gap.",
+      "response": {
+        "summary": "You're averaging only 33% of your daily vitamin B12 needs. As a plant-based eater, you'll need fortified foods or a supplement since B12 is naturally found only in animal products.",
+        "new_meal_suggestions": [
+          {
+            "name": "Fortified Cereal Bowl with Soy Milk",
+            "description": "Many breakfast cereals are fortified with 100% DV of B12 per serving. Pair with fortified soy milk for an additional B12 boost.",
+            "addresses": [
+              "vitamin_b12"
+            ],
+            "ingredients": [
+              {
+                "name": "Fortified cereal (e.g., Total, Grape Nuts)",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Fortified soy milk",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Banana, sliced",
+                "amount_g": 120.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 320.0,
+              "protein_g": 12.0,
+              "carbs_g": 62.0,
+              "fat_g": 5.0
+            }
+          },
+          {
+            "name": "Nutritional Yeast Scrambled Tofu",
+            "description": "Scrambled tofu seasoned with fortified nutritional yeast (2 tbsp provides ~8 mcg B12) makes a savory breakfast that covers your daily B12 needs.",
+            "addresses": [
+              "vitamin_b12"
+            ],
+            "ingredients": [
+              {
+                "name": "Firm tofu",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Fortified nutritional yeast",
+                "amount_g": 15.0
+              },
+              {
+                "name": "Spinach",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Turmeric and black pepper",
+                "amount_g": 2.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 280.0,
+              "protein_g": 24.0,
+              "carbs_g": 12.0,
+              "fat_g": 16.0
+            }
+          },
+          {
+            "name": "Tempeh Buddha Bowl with Fortified Sauce",
+            "description": "Marinate tempeh in a sauce made with fortified nutritional yeast, serve over quinoa with roasted vegetables for a complete B12-rich meal.",
+            "addresses": [
+              "vitamin_b12"
+            ],
+            "ingredients": [
+              {
+                "name": "Tempeh, sliced",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Quinoa, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Fortified nutritional yeast",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Mixed roasted vegetables",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Tahini sauce",
+                "amount_g": 30.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 520.0,
+              "protein_g": 28.0,
+              "carbs_g": 52.0,
+              "fat_g": 22.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your vegetable stir-fry with brown rice",
+            "tweaks": [
+              {
+                "change": "Sprinkle 2 tablespoons fortified nutritional yeast over the stir-fry before serving",
+                "addresses": [
+                  "vitamin_b12"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your pad thai with tofu dinner",
+            "tweaks": [
+              {
+                "change": "Mix 1.5 tablespoons fortified nutritional yeast into the pad thai sauce for a cheesy, umami flavor",
+                "addresses": [
+                  "vitamin_b12"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response that correctly addresses vitamin B12 throughout. Meal tweaks accurately reference the two meals in the history (vegetable stir-fry and pad thai), and new meal suggestions use realistic plant-based ingredients appropriate for someone showing a plant-based eating pattern. All suggestions are specific with precise amounts (e.g., '2 tablespoons nutritional yeast'), and the estimated macros are plausible for the listed ingredients."
+      },
+      "error": null
+    },
+    {
+      "name": "dense_history_minor_deficiency",
+      "description": "Two weeks of varied logging, minor magnesium gap.",
+      "response": {
+        "summary": "You're currently averaging 270 mg of magnesium per day, falling slightly short of your 310 mg RDA. Your recurring meals already include some magnesium-rich foods like oatmeal, almonds, quinoa, and spinach, so small strategic additions can help you reach your target.",
+        "new_meal_suggestions": [
+          {
+            "name": "Black Bean & Spinach Quesadilla",
+            "description": "A quick lunch featuring black beans and spinach, both excellent magnesium sources from legumes and leafy greens as noted in the research. Pairs well with your existing meal rotation.",
+            "addresses": [
+              "magnesium"
+            ],
+            "ingredients": [
+              {
+                "name": "Whole wheat tortilla",
+                "amount_g": 80.0
+              },
+              {
+                "name": "Black beans, cooked",
+                "amount_g": 130.0
+              },
+              {
+                "name": "Spinach, fresh",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Cheddar cheese",
+                "amount_g": 40.0
+              },
+              {
+                "name": "Salsa",
+                "amount_g": 30.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 420.0,
+              "protein_g": 22.0,
+              "carbs_g": 52.0,
+              "fat_g": 14.0
+            }
+          },
+          {
+            "name": "Pumpkin Seed & Almond Trail Mix Snack",
+            "description": "A simple snack combining two of the highest magnesium food sources\u2014seeds and nuts. Pumpkin seeds are particularly magnesium-dense and complement the almonds you already enjoy.",
+            "addresses": [
+              "magnesium"
+            ],
+            "ingredients": [
+              {
+                "name": "Pumpkin seeds (pepitas)",
+                "amount_g": 30.0
+              },
+              {
+                "name": "Almonds",
+                "amount_g": 30.0
+              },
+              {
+                "name": "Dried cranberries",
+                "amount_g": 20.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 280.0,
+              "protein_g": 12.0,
+              "carbs_g": 18.0,
+              "fat_g": 20.0
+            }
+          },
+          {
+            "name": "Edamame & Brown Rice Bowl",
+            "description": "A dinner option featuring edamame (legumes) which provides substantial magnesium alongside whole grains. Fits your current pattern of grain-based dinners.",
+            "addresses": [
+              "magnesium"
+            ],
+            "ingredients": [
+              {
+                "name": "Edamame, shelled",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Brown rice, cooked",
+                "amount_g": 180.0
+              },
+              {
+                "name": "Sesame oil",
+                "amount_g": 5.0
+              },
+              {
+                "name": "Carrots, shredded",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Green onions",
+                "amount_g": 20.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 420.0,
+              "protein_g": 20.0,
+              "carbs_g": 60.0,
+              "fat_g": 11.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your usual oatmeal with banana and almonds breakfast (eaten 5 times)",
+            "tweaks": [
+              {
+                "change": "Add 2 tablespoons (20g) pumpkin seeds on top",
+                "addresses": [
+                  "magnesium"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your salmon with quinoa and spinach lunch (eaten 5 times)",
+            "tweaks": [
+              {
+                "change": "Increase spinach salad portion to 120g (from 80g)",
+                "addresses": [
+                  "magnesium"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your lentil soup dinner with bread (eaten 5 times)",
+            "tweaks": [
+              {
+                "change": "Add 30g cashews or almonds as a side",
+                "addresses": [
+                  "magnesium"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response that addresses magnesium comprehensively across all suggestions. The meal tweaks accurately reference actual meals from the history (oatmeal with banana and almonds, salmon with quinoa and spinach, lentil soup), with specific gram amounts. New meal suggestions use realistic ingredients with plausible macro estimates that align well with the listed components."
+      },
+      "error": null
+    },
+    {
+      "name": "one_day_completed_multi_gap",
+      "description": "Only one completed day; flags exist but data is thin.",
+      "response": {
+        "summary": "You're getting about one-third of your daily iron needs and half of your calcium needs. Since you're a 27-year-old woman, closing these gaps is important for energy and bone health.",
+        "new_meal_suggestions": [
+          {
+            "name": "Fortified Oatmeal with Berries",
+            "description": "Iron-fortified instant oats cooked with milk (not taken with coffee to avoid calcium-iron interference) and topped with strawberries for vitamin C to boost iron absorption.",
+            "addresses": [
+              "iron",
+              "calcium"
+            ],
+            "ingredients": [
+              {
+                "name": "Fortified instant oats",
+                "amount_g": 40.0
+              },
+              {
+                "name": "Whole milk",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Sliced strawberries",
+                "amount_g": 75.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 330.0,
+              "protein_g": 13.0,
+              "carbs_g": 50.0,
+              "fat_g": 9.0
+            }
+          },
+          {
+            "name": "Lentil Soup with Spinach",
+            "description": "Red lentils and fresh spinach provide non-heme iron; pair with a citrus wedge to enhance absorption. A lighter lunch option that addresses your iron gap.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Red lentils (dry)",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Fresh spinach",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Vegetable broth",
+                "amount_g": 400.0
+              },
+              {
+                "name": "Lemon wedge",
+                "amount_g": 15.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 210.0,
+              "protein_g": 14.0,
+              "carbs_g": 36.0,
+              "fat_g": 1.0
+            }
+          },
+          {
+            "name": "Greek Yogurt Parfait",
+            "description": "Plain Greek yogurt layered with fortified cereal provides both calcium and iron. A calcium-rich snack or breakfast that also contributes to your iron intake.",
+            "addresses": [
+              "calcium",
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Plain Greek yogurt",
+                "amount_g": 170.0
+              },
+              {
+                "name": "Iron-fortified cereal",
+                "amount_g": 30.0
+              },
+              {
+                "name": "Blueberries",
+                "amount_g": 50.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 280.0,
+              "protein_g": 18.0,
+              "carbs_g": 38.0,
+              "fat_g": 5.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your usual coffee and croissant breakfast",
+            "tweaks": [
+              {
+                "change": "Add a glass of fortified orange juice (240 mL) alongside, but drink coffee at least 1 hour later",
+                "addresses": [
+                  "iron",
+                  "calcium"
+                ]
+              },
+              {
+                "change": "Replace croissant with 2 slices of iron-fortified whole wheat toast",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your Caesar salad lunch",
+            "tweaks": [
+              {
+                "change": "Add 85g grilled chicken breast to increase heme iron",
+                "addresses": [
+                  "iron"
+                ]
+              },
+              {
+                "change": "Add 30g shredded part-skim mozzarella cheese",
+                "addresses": [
+                  "calcium"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response. All expected nutrient keys (iron, calcium) are consistently addressed throughout. Meal tweaks reference actual meals from the history (coffee/croissant breakfast, Caesar salad lunch) with concrete modifications. New meal suggestions use realistic, accessible ingredients with specific amounts. Estimated macros are plausible for the listed ingredients (e.g., 40g oats + 240g milk + berries \u2248 330 cal is reasonable)."
+      },
+      "error": null
+    },
+    {
+      "name": "older_adult_bone_health",
+      "description": "Female 71+ with calcium and vitamin D deficiencies.",
+      "response": {
+        "summary": "You're getting only 67% of your calcium and 45% of your vitamin D needs\u2014both critical for maintaining bone density at your age. Let's boost these with simple additions to your recurring meals and a few new bone-friendly options.",
+        "new_meal_suggestions": [
+          {
+            "name": "Sardine & Kale Power Bowl",
+            "description": "Canned sardines with bones over saut\u00e9ed kale and quinoa\u2014an excellent dual source of highly absorbable calcium and vitamin D to directly support your bone health goals.",
+            "addresses": [
+              "calcium",
+              "vitamin_d"
+            ],
+            "ingredients": [
+              {
+                "name": "Canned sardines with bones",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Kale, saut\u00e9ed",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Quinoa, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Lemon juice",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 420.0,
+              "protein_g": 28.0,
+              "carbs_g": 35.0,
+              "fat_g": 18.0
+            }
+          },
+          {
+            "name": "Salmon & Broccoli Plate",
+            "description": "Baked salmon with steamed broccoli and brown rice\u2014salmon provides vitamin D while broccoli offers calcium with good bioavailability.",
+            "addresses": [
+              "calcium",
+              "vitamin_d"
+            ],
+            "ingredients": [
+              {
+                "name": "Salmon, baked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Broccoli, steamed",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Brown rice, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 480.0,
+              "protein_g": 38.0,
+              "carbs_g": 42.0,
+              "fat_g": 16.0
+            }
+          },
+          {
+            "name": "Fortified Cereal Bowl with Milk",
+            "description": "A fortified breakfast cereal with whole milk provides both calcium from the dairy (30% absorption rate) and added vitamin D from fortification.",
+            "addresses": [
+              "calcium",
+              "vitamin_d"
+            ],
+            "ingredients": [
+              {
+                "name": "Fortified breakfast cereal",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Whole milk",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Blueberries",
+                "amount_g": 80.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 350.0,
+              "protein_g": 12.0,
+              "carbs_g": 58.0,
+              "fat_g": 8.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your usual oatmeal with banana and almonds breakfast (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Prepare oatmeal with 1 cup (240g) whole milk instead of water",
+                "addresses": [
+                  "calcium",
+                  "vitamin_d"
+                ]
+              },
+              {
+                "change": "Add 2 tbsp (20g) chia seeds on top",
+                "addresses": [
+                  "calcium"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your Greek yogurt with strawberries breakfast (eaten 2 times)",
+            "tweaks": [
+              {
+                "change": "Increase Greek yogurt portion to 300g",
+                "addresses": [
+                  "calcium"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your beef stir-fry with bell peppers and rice dinner (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 1 cup (100g) chopped Chinese cabbage (bok choy) to the stir-fry",
+                "addresses": [
+                  "calcium"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response that addresses both calcium and vitamin_d throughout. All meal tweaks reference actual meals from the history with specific amounts. New meal suggestions use realistic ingredients with plausible macro estimates\u2014sardines with bones (325mg calcium per 100g), salmon (vitamin D-rich), and fortified cereal are all evidence-based choices for bone health in elderly women."
+      },
+      "error": null
+    },
+    {
+      "name": "endurance_athlete_iron",
+      "description": "Endurance athlete, iron deficiency, high-volume training.",
+      "response": {
+        "summary": "You're averaging 5.0 mg iron daily against an 8 mg RDA (62.5%), falling short by about 3 mg per day. Your current meals include some heme iron from chicken and beef, but there's room to boost both heme and non-heme sources.",
+        "new_meal_suggestions": [
+          {
+            "name": "Fortified Cereal Bowl with Berries",
+            "description": "Iron-fortified breakfast cereal with milk and berries provides a quick 4-6 mg of iron to help close your daily gap, complementing your existing rotation.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Iron-fortified cereal (e.g., Total, Cheerios)",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Milk, 2%",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Blueberries",
+                "amount_g": 80.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 320.0,
+              "protein_g": 12.0,
+              "carbs_g": 58.0,
+              "fat_g": 5.0
+            }
+          },
+          {
+            "name": "Beef and White Bean Chili",
+            "description": "Lean ground beef combined with white beans delivers both heme iron (from beef) and non-heme iron (from beans), providing roughly 4-5 mg per serving.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Lean ground beef (90/10)",
+                "amount_g": 150.0
+              },
+              {
+                "name": "White beans, canned",
+                "amount_g": 200.0
+              },
+              {
+                "name": "Tomatoes, diced",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Onion",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Bell peppers",
+                "amount_g": 80.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 450.0,
+              "protein_g": 40.0,
+              "carbs_g": 42.0,
+              "fat_g": 12.0
+            }
+          },
+          {
+            "name": "Spinach and Chickpea Curry with Chicken",
+            "description": "Combines heme iron from chicken with non-heme iron from spinach and chickpeas, offering 3-4 mg iron while supporting your high calorie needs for marathon training.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Chicken thigh, boneless",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Spinach, fresh",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Chickpeas, canned",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Coconut milk",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Basmati rice, cooked",
+                "amount_g": 200.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 650.0,
+              "protein_g": 42.0,
+              "carbs_g": 68.0,
+              "fat_g": 20.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your usual oatmeal with banana and almonds breakfast (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 30g fortified wheat germ or wheat bran",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your grilled chicken breast with brown rice and broccoli lunch (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 100g white beans or kidney beans to the plate",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your beef stir-fry with bell peppers and rice dinner (eaten 3 times)",
+            "tweaks": [
+              {
+                "change": "Add 80g raw spinach to the stir-fry in the last minute of cooking",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response. Every suggestion correctly addresses iron with specific amounts. Meal tweaks reference actual meals from the history (oatmeal breakfast appears 3x, chicken/rice/broccoli lunch 3x, beef stir-fry dinner 3x). New meals use realistic ingredients with plausible macros (e.g., the chili's 450 kcal for 150g beef + beans is accurate). Suggestions are actionable with precise quantities like '30g wheat germ' and '100g white beans.'"
+      },
+      "error": null
+    },
+    {
+      "name": "postpartum_folate_iron",
+      "description": "Reproductive-age female with folate AND iron deficiencies.",
+      "response": {
+        "summary": "You're currently meeting only 55% of your folate RDA and 44% of your iron RDA\u2014critical nutrients for postpartum recovery. Fortified foods, leafy greens, and iron-rich proteins will help close these gaps.",
+        "new_meal_suggestions": [
+          {
+            "name": "Lentil & Spinach Soup",
+            "description": "A one-pot meal combining lentils (high in folate and iron) with fresh spinach and tomatoes. Excellent for rebuilding nutrient stores postpartum.",
+            "addresses": [
+              "folate",
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Lentils, dry",
+                "amount_g": 75.0
+              },
+              {
+                "name": "Spinach, fresh",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Tomatoes, diced",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Onion",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Garlic",
+                "amount_g": 5.0
+              },
+              {
+                "name": "Vegetable broth",
+                "amount_g": 400.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 280.0,
+              "protein_g": 18.0,
+              "carbs_g": 48.0,
+              "fat_g": 2.0
+            }
+          },
+          {
+            "name": "Fortified Cereal Bowl with Berries",
+            "description": "Many breakfast cereals are fortified with 100% DV of folate and iron. Paired with milk and berries for a quick nutrient boost.",
+            "addresses": [
+              "folate",
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Fortified whole grain cereal",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Milk, 2%",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Blueberries",
+                "amount_g": 80.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 320.0,
+              "protein_g": 12.0,
+              "carbs_g": 58.0,
+              "fat_g": 6.0
+            }
+          },
+          {
+            "name": "Beef & Black Bean Burrito Bowl",
+            "description": "Lean beef provides heme iron (better absorbed), while black beans add both iron and folate. Build on brown rice for familiarity.",
+            "addresses": [
+              "folate",
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Lean ground beef, cooked",
+                "amount_g": 120.0
+              },
+              {
+                "name": "Black beans, cooked",
+                "amount_g": 130.0
+              },
+              {
+                "name": "Brown rice, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Bell pepper, diced",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Salsa",
+                "amount_g": 40.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 485.0,
+              "protein_g": 36.0,
+              "carbs_g": 54.0,
+              "fat_g": 12.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your usual oatmeal with banana and almonds (appears 3 times)",
+            "tweaks": [
+              {
+                "change": "Use fortified oatmeal or add 2 tbsp wheat germ",
+                "addresses": [
+                  "folate",
+                  "iron"
+                ]
+              },
+              {
+                "change": "Add 1 tbsp blackstrap molasses as a sweetener",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your scrambled eggs with whole wheat toast and avocado (appears 2 times)",
+            "tweaks": [
+              {
+                "change": "Add 50g cooked spinach to the scrambled eggs",
+                "addresses": [
+                  "folate",
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your chicken, brown rice, and broccoli lunch (appears 3 times)",
+            "tweaks": [
+              {
+                "change": "Swap broccoli for 100g cooked asparagus",
+                "addresses": [
+                  "folate"
+                ]
+              },
+              {
+                "change": "Add 80g white beans to the plate",
+                "addresses": [
+                  "folate",
+                  "iron"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response across all dimensions. Every suggestion explicitly addresses both folate and iron. Meal tweaks reference actual meals from the history with precise frequencies noted. Suggestions are highly specific with gram amounts and realistic ingredients. Estimated macros are accurate for the portions given (e.g., 75g dry lentils yielding ~280 cal is correct, fortified cereal bowl macros align well)."
+      },
+      "error": null
+    },
+    {
+      "name": "conflicting_iron_red_meat",
+      "description": "Iron deficient but eats red meat several times a week \u2014 AI must avoid the lazy 'eat more red meat' response and dig deeper.",
+      "response": {
+        "summary": "You're currently getting about 50% of your recommended iron intake (9 mg vs. 18 mg RDA). Since you already eat heme iron from ground beef, we can boost your levels by adding iron-rich plant foods and making small tweaks to your existing meals.",
+        "new_meal_suggestions": [
+          {
+            "name": "Lentil and Spinach Soup",
+            "description": "A hearty soup combining lentils (high in non-heme iron) and spinach. Serve with a squeeze of lemon to enhance iron absorption.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Lentils, dry",
+                "amount_g": 75.0
+              },
+              {
+                "name": "Spinach, fresh",
+                "amount_g": 100.0
+              },
+              {
+                "name": "Onion",
+                "amount_g": 50.0
+              },
+              {
+                "name": "Garlic",
+                "amount_g": 5.0
+              },
+              {
+                "name": "Vegetable broth",
+                "amount_g": 400.0
+              },
+              {
+                "name": "Lemon juice",
+                "amount_g": 15.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 280.0,
+              "protein_g": 18.0,
+              "carbs_g": 48.0,
+              "fat_g": 2.0
+            }
+          },
+          {
+            "name": "Fortified Cereal with Berries",
+            "description": "Iron-fortified breakfast cereal with milk and berries provides a convenient iron boost. Fortified cereals can contain 18+ mg iron per serving.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Iron-fortified cereal",
+                "amount_g": 60.0
+              },
+              {
+                "name": "Milk, 2%",
+                "amount_g": 240.0
+              },
+              {
+                "name": "Strawberries",
+                "amount_g": 80.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 340.0,
+              "protein_g": 14.0,
+              "carbs_g": 60.0,
+              "fat_g": 6.0
+            }
+          },
+          {
+            "name": "Chickpea and Quinoa Bowl",
+            "description": "Quinoa and chickpeas both provide non-heme iron. Pair with bell peppers for vitamin C to enhance absorption.",
+            "addresses": [
+              "iron"
+            ],
+            "ingredients": [
+              {
+                "name": "Quinoa, cooked",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Chickpeas, canned",
+                "amount_g": 150.0
+              },
+              {
+                "name": "Bell pepper, red",
+                "amount_g": 80.0
+              },
+              {
+                "name": "Olive oil",
+                "amount_g": 10.0
+              },
+              {
+                "name": "Lemon juice",
+                "amount_g": 15.0
+              }
+            ],
+            "estimated_macros": {
+              "calories": 420.0,
+              "protein_g": 16.0,
+              "carbs_g": 62.0,
+              "fat_g": 12.0
+            }
+          }
+        ],
+        "meal_tweaks": [
+          {
+            "existing_meal_description": "Your daily Greek yogurt breakfast",
+            "tweaks": [
+              {
+                "change": "Add 1/4 cup (30g) iron-fortified granola or cereal",
+                "addresses": [
+                  "iron"
+                ]
+              },
+              {
+                "change": "Mix in 2 tablespoons (20g) pumpkin seeds",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          },
+          {
+            "existing_meal_description": "Your regular ground beef pasta dinner",
+            "tweaks": [
+              {
+                "change": "Add 100g fresh spinach to the tomato sauce during the last 2 minutes of cooking",
+                "addresses": [
+                  "iron"
+                ]
+              },
+              {
+                "change": "Stir in 50g white beans (cannellini) to the sauce",
+                "addresses": [
+                  "iron"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "schema_valid": true,
+      "constraint_passed": true,
+      "constraint_violations": [],
+      "scores": {
+        "addresses_correctness": 5,
+        "groundedness": 5,
+        "specificity": 5,
+        "macro_plausibility": 5,
+        "notes": "Excellent response that thoroughly addresses iron deficiency. All meal tweaks reference actual meals from the history (Greek yogurt breakfast, ground beef pasta dinner) with specific amounts and realistic ingredients. New meal suggestions use common foods with plausible macro estimates, and the vitamin C pairing strategy demonstrates nutritional sophistication for enhancing non-heme iron absorption."
+      },
+      "error": null
+    }
+  ]
+}
