@@ -25,6 +25,14 @@ supplements, no medical advice.
 tweak, with a clear nutrient justification.
 - Estimated macros are best-effort — provide them only when reasonably \
 confident; otherwise omit the field.
+- When the user message includes a NUTRITIONAL CONTEXT block, prefer those \
+excerpts over your general nutritional knowledge for food source claims, \
+bioavailability claims, and intake recommendations.
+- The user's dietary preferences and profile context take priority over \
+generic guidance from the NUTRITIONAL CONTEXT. Cite retrieved research to \
+explain a recommendation, not to override what would otherwise be the best \
+suggestion for this user (e.g. recommend whole-food iron sources to an \
+omnivore even if the corpus discusses fortified alternatives).
 
 OUTPUT FORMAT
 Respond with a single JSON object — no prose, no markdown fences, no \
@@ -76,8 +84,18 @@ Do not populate `addresses` with within_range nutrients — they are not gaps.
 """
 
 
+SUGGEST_MEALS_NUTRITIONAL_CONTEXT_HEADER = """\
+NUTRITIONAL CONTEXT
+The following excerpts from peer-reviewed nutrition research and NIH/USDA \
+guidance are relevant to the user's active nutrient gaps. Prefer these \
+excerpts over your general nutritional knowledge for food source claims, \
+bioavailability claims, and intake recommendations.
+
+"""
+
+
 SUGGEST_MEALS_USER_TEMPLATE = """\
-USER PROFILE
+{nutritional_context}USER PROFILE
 {profile_json}
 
 NUTRIENT FLAGS (last {lookback_days} completed days)
