@@ -158,9 +158,9 @@ Work through these in order. Do not start the next phase until the current one i
 
 - **Phase 1 — Foundation** ✅
 - **Phase 2 — Barcode Scanning** ✅
-- **Phase 3 — UI/UX:** Schema redesign (meal types, saved meals, diary log), diary day view, date navigator, empty states, error handling, food search improvements, visual polish
-- **Phase 4 — AI Integration:** Claude provider, nutrient gap analysis, meal suggestions, iOS AI screens
-- **Phase 4.5 — RAG Layer:** Nutritional knowledge corpus, document ingestion pipeline, vector store, retrieval integration into Claude provider, before/after eval comparison
+- **Phase 3 — UI/UX** ✅
+- **Phase 4 — AI Integration** ✅
+- **Phase 4.5 — RAG Layer** ✅
 - **Phase 5 — Polish:** Nutritionix provider, onboarding flow (capture age, `biological_sex_for_recommendations`, dietary preferences, health goals, calorie/macro targets — persisted server-side and linked to a phone or email so the profile survives reinstalls), data versioning for stale nutrition notifications, auth (replaces hardcoded `user_id=1`; required to make the onboarding linkage meaningful), rate limiting (slowapi) on FastAPI endpoints + notes on token bucket vs sliding window trade-offs
 
 ### Phase 3 — UI/UX Detail

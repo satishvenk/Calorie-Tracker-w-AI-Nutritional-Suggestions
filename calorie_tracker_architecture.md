@@ -373,7 +373,7 @@ FastAPI setup, DB + migrations, USDA food search, meal CRUD, ingredient logging 
 ### Phase 2 — Barcode Scanning ✅
 Open Food Facts provider, barcode endpoint, iOS AVFoundation scanner.
 
-### Phase 3 — UI/UX
+### Phase 3 — UI/UX ✅
 **Do schema changes first. Do not build iOS UI until migrations are run and endpoints are updated.**
 
 **Schema migration:**
@@ -401,7 +401,7 @@ Open Food Facts provider, barcode endpoint, iOS AVFoundation scanner.
 
 **Milestone: The app works as a usable food diary before any AI features are added.**
 
-### Phase 4 — AI Integration
+### Phase 4 — AI Integration ✅
 - [ ] Claude provider implementation
 - [ ] Micronutrient aggregation query (avg over N days vs. goals)
 - [ ] `POST /ai/nutrient-gaps` endpoint
@@ -411,7 +411,7 @@ Open Food Facts provider, barcode endpoint, iOS AVFoundation scanner.
 
 **Milestone: Claude analyzes your week and suggests meals based on your history.**
 
-### Phase 4.5 — RAG Layer
+### Phase 4.5 — RAG Layer ✅
 Do not start until Phase 4 AI endpoints are working and the eval framework (30 test cases) is in place.
 
 - [x] Corpus: NIH micronutrient fact sheets, peer-reviewed reviews and meta-analyses (USDA Dietary Guidelines summary was trialled and dropped — contributed zero chunks across 145 retrieval opportunities; see eval writeup)
