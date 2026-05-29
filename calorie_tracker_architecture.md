@@ -414,7 +414,7 @@ Open Food Facts provider, barcode endpoint, iOS AVFoundation scanner.
 ### Phase 4.5 — RAG Layer
 Do not start until Phase 4 AI endpoints are working and the eval framework (30 test cases) is in place.
 
-- [x] Corpus: USDA Dietary Guidelines, NIH micronutrient fact sheets, peer-reviewed research
+- [x] Corpus: NIH micronutrient fact sheets, peer-reviewed reviews and meta-analyses (USDA Dietary Guidelines summary was trialled and dropped — contributed zero chunks across 145 retrieval opportunities; see eval writeup)
 - [ ] Ingestion pipeline: LangChain loaders, RecursiveCharacterTextSplitter (chunk_size=800, overlap=100), OpenAI embeddings, Chroma/Pinecone
 - [ ] Retrieval pipeline: similarity search + MMR reranking, top-K=5, async
 - [ ] Integration: inject retrieved chunks into Claude system prompt as `NUTRITIONAL CONTEXT` block
@@ -423,11 +423,10 @@ Do not start until Phase 4 AI endpoints are working and the eval framework (30 t
 
 **Corpus inventory (assembled 2026-05-23)**
 
-15 documents, ~62 MB on disk, ~800–1100 expected chunks at chunk_size=800. Not committed to git; lives at `backend/app/providers/rag/corpus/`.
+14 documents, ~59 MB on disk, 1138 chunks at chunk_size=800. Not committed to git; lives at `backend/app/providers/rag/corpus/`.
 
 | Category | Subdir | Count |
 |---|---|---|
-| USDA Dietary Guidelines for Americans (current edition) | `dietary-guidelines/` | 1 |
 | NIH ODS Health Professional fact sheets (D, B12, Iron, Calcium, Magnesium, Folate, Potassium, Vitamin C) | `ods-fact-sheets/` | 8 |
 | Peer-reviewed reviews and meta-analyses | `papers/` | 6 |
 
@@ -489,5 +488,5 @@ NUTRITIONIX_API_KEY=...
 | Corpus not committed to git | Large files tracked in this doc instead. |
 | OpenAI text-embedding-3-small (not -large) | 1536-dim is sufficient at ~1K-chunk corpus size; 5× cheaper per token than -large; recall gap negligible at this scale. Full-corpus embedding cost is <$0.05. |
 | RAG chunk_size=800 / overlap=100 | Holds roughly one substantial paragraph of source prose; 100-char overlap preserves cross-paragraph context for queries spanning section boundaries. LangChain RecursiveCharacterTextSplitter default region for technical prose. |
-| Corpus skews to NIH/USDA over peer-reviewed papers | Fact sheets and Dietary Guidelines cover food sources and bioavailability for every tracked nutrient. Papers add depth only where the foundation is thin (diet-pattern context, comparative population data). Landed at 6 papers vs the spec's "5–10" — picked for distinct angles, not quantity. |
+| Corpus skews to NIH ODS fact sheets over peer-reviewed papers | Fact sheets cover food sources and bioavailability for every tracked nutrient. Papers add depth only where the foundation is thin (diet-pattern context, comparative population data). Landed at 6 papers vs the spec's "5–10" — picked for distinct angles, not quantity. The USDA Dietary Guidelines summary PDF was trialled but contributed zero chunks during eval and was dropped from the corpus. |
 | OpenAI for embeddings only | Claude remains the sole LLM for generation. |
