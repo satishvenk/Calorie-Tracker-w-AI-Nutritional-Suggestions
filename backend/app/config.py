@@ -27,5 +27,14 @@ class Settings(BaseSettings):
     # Hardcoded user_id for single-user mode (auth stubbed)
     default_user_id: int = 1
 
+    # RAG / Vector Database
+    openai_api_key: str = ""
+    vector_db_provider: str = "chroma"
+    chroma_persist_dir: str = "./chroma_db"
+    embedding_model: str = "text-embedding-3-small"
+    rag_top_k: int = 5
+    pinecone_api_key: str = ""
+    pinecone_index_name: str = "calorie-tracker-nutrition"
+
 
 settings = Settings()

@@ -5,6 +5,9 @@
 # RAG corpus - large files not committed (see architecture doc for sources)
 app/providers/rag/corpus/
 
+# RAG vector store - regenerable from corpus
+chroma_db/
+
 # Python
 __pycache__/
 *.py[cod]

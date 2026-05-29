@@ -17,5 +17,14 @@ httpx>=0.26.0
 # LLM provider
 anthropic>=0.39.0
 
+# RAG: vector store, embeddings, document loading
+langchain>=1.3,<2
+langchain-community>=0.4,<1
+langchain-openai>=1.2,<2
+langchain-chroma>=1.1,<2
+chromadb>=1.5,<2
+openai>=2.37,<3
+pypdf>=6.11,<7
+
 # Utilities
 python-dateutil>=2.8.2
