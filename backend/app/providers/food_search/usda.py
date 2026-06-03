@@ -32,6 +32,7 @@ class USDAProvider(FoodSearchProvider):
     """USDA FoodData Central API provider."""
 
     BASE_URL = "https://api.nal.usda.gov/fdc/v1"
+    source = "usda"
 
     def __init__(self):
         self.api_key = settings.usda_api_key

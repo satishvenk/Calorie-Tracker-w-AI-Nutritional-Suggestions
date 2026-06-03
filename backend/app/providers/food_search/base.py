@@ -4,7 +4,14 @@ from app.schemas.food import FoodItemCreate, FoodSearchResult
 
 
 class FoodSearchProvider(ABC):
-    """Abstract base class for food search providers."""
+    """Abstract base class for food search providers.
+
+    Concrete providers MUST set the `source` class attribute to the string
+    that appears in `FoodItem.source` rows they produce — used by the cache
+    layer to look up previously-fetched items by (external_id, source).
+    """
+
+    source: str = ""
 
     @abstractmethod
     async def search(self, query: str, page_size: int = 25) -> list[FoodSearchResult]:

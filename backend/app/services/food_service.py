@@ -8,13 +8,31 @@ from app.providers.barcode.base import BarcodeProvider
 from app.providers.barcode.nutritionix import NutritionixProvider
 from app.providers.barcode.open_food_facts import OpenFoodFactsProvider
 from app.providers.food_search.base import FoodSearchProvider
+from app.providers.food_search.nutritionix import NutritionixFoodSearchProvider
 from app.providers.food_search.usda import USDAProvider
 from app.schemas.food import FoodItemCreate, FoodSearchResponse, FoodSearchResult
 
 
+def _build_food_search_provider(name: str) -> FoodSearchProvider:
+    if name == "nutritionix":
+        return NutritionixFoodSearchProvider()
+    if name == "usda":
+        return USDAProvider()
+    raise ValueError(
+        f"Unsupported food_search_provider={name!r}. "
+        "Set FOOD_SEARCH_PROVIDERS=usda or nutritionix in your .env."
+    )
+
+
 def get_food_search_provider() -> FoodSearchProvider:
-    """Get the configured food search provider."""
-    return USDAProvider()
+    """Get the configured food search provider.
+
+    For now this dispatches to the first configured provider. Multi-source
+    fan-out (FOOD_SEARCH_PROVIDERS=usda,nutritionix) is implemented in a
+    follow-up commit; until then, extra entries are silently ignored.
+    """
+    providers = settings.food_search_providers or ["usda"]
+    return _build_food_search_provider(providers[0])
 
 
 def get_barcode_provider() -> BarcodeProvider:
@@ -150,12 +168,16 @@ class FoodService:
         return result.scalar_one_or_none()
 
     async def get_or_fetch(self, external_id: str) -> FoodItem | None:
-        """Get a food item from cache or fetch from USDA and cache it.
+        """Get a food item from cache or fetch from the configured search
+        provider and cache it.
 
-        Portions returned by USDA are persisted alongside the nutrition row
-        in the same flush — they share the food's lifetime.
+        Portions returned by the provider are persisted alongside the
+        nutrition row in the same flush — they share the food's lifetime.
+        Cache lookup uses the provider's declared `source` so Nutritionix
+        and USDA cache rows are kept separate even when they share an
+        external_id format.
         """
-        cached = await self.get_by_external_id(external_id, "usda")
+        cached = await self.get_by_external_id(external_id, self.provider.source)
         if cached:
             return cached
 

@@ -19,6 +19,7 @@ class Settings(BaseSettings):
 
     # Provider selection
     barcode_provider: str = "open_food_facts"
+    food_search_providers: list[str] = ["usda"]
     llm_provider: str = "claude"
 
     # Claude model for AI endpoints
