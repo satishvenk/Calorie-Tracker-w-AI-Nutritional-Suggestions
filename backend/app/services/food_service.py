@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -9,7 +9,7 @@ from app.providers.barcode.nutritionix import NutritionixProvider
 from app.providers.barcode.open_food_facts import OpenFoodFactsProvider
 from app.providers.food_search.base import FoodSearchProvider
 from app.providers.food_search.usda import USDAProvider
-from app.schemas.food import FoodItemCreate, FoodSearchResponse
+from app.schemas.food import FoodItemCreate, FoodSearchResponse, FoodSearchResult
 
 
 def get_food_search_provider() -> FoodSearchProvider:
@@ -74,6 +74,58 @@ class FoodService:
     async def search(self, query: str, page_size: int = 25) -> FoodSearchResponse:
         """Search for food items via external provider."""
         results = await self.provider.search(query, page_size)
+        return FoodSearchResponse(results=results, total=len(results))
+
+    async def search_local(self, query: str, page_size: int = 25) -> FoodSearchResponse:
+        """Search the local food_items cache via ILIKE on name and brand.
+
+        Returns previously cached foods instantly without hitting any external
+        API. Most-recently-added first (ORDER BY id DESC — id is monotonic so
+        this proxies created_at without a separate index).
+        """
+        pattern = f"%{query}%"
+        result = await self.db.execute(
+            select(FoodItem)
+            .where(
+                and_(
+                    or_(
+                        FoodItem.name.ilike(pattern),
+                        FoodItem.brand.ilike(pattern),
+                    ),
+                    FoodItem.external_id.is_not(None),
+                    FoodItem.source.is_not(None),
+                )
+            )
+            .order_by(FoodItem.id.desc())
+            .limit(page_size)
+        )
+        items = result.scalars().all()
+
+        results = [
+            FoodSearchResult(
+                external_id=item.external_id,
+                source=item.source,
+                name=item.name,
+                brand=item.brand,
+                calories_per_100g=(
+                    float(item.calories_per_100g)
+                    if item.calories_per_100g is not None else None
+                ),
+                protein_per_100g=(
+                    float(item.protein_per_100g)
+                    if item.protein_per_100g is not None else None
+                ),
+                carbs_per_100g=(
+                    float(item.carbs_per_100g)
+                    if item.carbs_per_100g is not None else None
+                ),
+                fat_per_100g=(
+                    float(item.fat_per_100g)
+                    if item.fat_per_100g is not None else None
+                ),
+            )
+            for item in items
+        ]
         return FoodSearchResponse(results=results, total=len(results))
 
     async def get_by_id(self, food_id: int) -> FoodItem | None:

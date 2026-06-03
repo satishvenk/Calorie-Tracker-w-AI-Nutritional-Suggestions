@@ -19,6 +19,21 @@ async def search_food(
     return await service.search(q, page_size)
 
 
+@router.get("/search/local", response_model=FoodSearchResponse)
+async def search_food_local(
+    q: str = Query(..., min_length=2, description="Search query"),
+    page_size: int = Query(25, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+):
+    """Search the local food_items cache for previously fetched foods.
+
+    Returns instantly without hitting USDA or Open Food Facts. Intended
+    as a first-pass search before falling back to /food/search.
+    """
+    service = FoodService(db)
+    return await service.search_local(q, page_size)
+
+
 @router.get("/barcode/{barcode}", response_model=FoodItemResponse)
 async def lookup_barcode(
     barcode: str,
