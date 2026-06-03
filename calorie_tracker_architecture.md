@@ -17,8 +17,8 @@ A personal iOS nutrition tracker with AI-powered meal suggestions and micronutri
 | ORM | SQLAlchemy (async) |
 | Migrations | Alembic |
 | AI Provider | Anthropic Claude API (claude-sonnet-4-5) |
-| Ingredient Database | USDA FoodData Central API (free) |
-| Barcode Database | Open Food Facts API (free, swappable) |
+| Ingredient Database | USDA + Nutritionix (multi-source via `FOOD_SEARCH_PROVIDERS`) |
+| Barcode Database | Nutritionix primary; Open Food Facts retained as fallback option |
 | Config Management | python-dotenv / pydantic-settings |
 
 ---
@@ -26,7 +26,7 @@ A personal iOS nutrition tracker with AI-powered meal suggestions and micronutri
 ## Guiding Architecture Principles
 
 1. **Deterministic systems for deterministic tasks.** Claude is never used for food lookup or calorie calculation. Those are handled by APIs with real data. Claude is only used where reasoning over history is required.
-2. **Adapter pattern for all external providers.** Barcode provider and LLM provider are both abstracted behind interfaces. Swapping Open Food Facts for Nutritionix, or Claude for GPT-4o, is a config change.
+2. **Adapter pattern for all external providers.** Barcode, food-search, and LLM providers are abstracted behind interfaces. Switching from Open Food Facts to Nutritionix for barcodes, or from Claude to GPT-4o, is a config change. Multi-source providers (e.g. USDA + Nutritionix fanned out in parallel) compose by wrapping single-source providers — same interface, just a different implementation.
 3. **Design for multi-user, build for single-user.** Every table has a `user_id` column. Auth middleware is stubbed but not enforced. Adding real auth later requires no schema changes.
 4. **Thin iOS client.** Business logic, AI calls, and data transformation live on the backend. The iOS app is responsible for UI, camera access, and presenting data.
 5. **API keys never touch the client.** All external API calls are proxied through the backend.
@@ -298,6 +298,32 @@ Configured via `.env`:
 BARCODE_PROVIDER=open_food_facts   # or: nutritionix
 ```
 
+### Food Search Provider
+
+```python
+# providers/food_search/base.py
+class FoodSearchProvider(ABC):
+    source: str = ""  # set by each concrete provider — used as cache row source
+
+    @abstractmethod
+    async def search(self, query: str, page_size: int = 25) -> list[FoodSearchResult]: ...
+
+    @abstractmethod
+    async def get_food_details(self, external_id: str) -> FoodItemCreate | None: ...
+
+    def cache_key_for(self, external_id: str) -> tuple[str, str]:
+        """Default: pass-through. Multi-source overrides to unwrap routing prefixes."""
+        return (external_id, self.source)
+```
+
+Configured via `.env`:
+```
+FOOD_SEARCH_PROVIDERS=usda                 # single provider
+FOOD_SEARCH_PROVIDERS=usda,nutritionix     # multi-source: parallel fan-out, interleaved results
+```
+
+Multi-source is itself a `FoodSearchProvider` — `MultiSourceFoodSearchProvider(providers=[...])`. It rewrites each child's `external_id` with a `<source>::<raw_id>` routing prefix so `get_food_details` can dispatch back to the right child later. `cache_key_for` unwraps the prefix so cache rows are stored under the child's raw `(external_id, source)` and shared with single-source lookups.
+
 ### LLM Provider
 
 ```python
@@ -440,12 +466,15 @@ Papers, each chosen for a distinct angle not covered by the NIH/USDA foundation:
 - Russell et al., *Micronutrient Deficiencies Associated with a Gluten-Free Diet in Patients with Celiac Disease and Non-Celiac Gluten or Wheat Sensitivity: A Systematic Review and Meta-Analysis* (J Clin Med, 2025) — GF-specific deficiency prevalence
 
 ### Phase 5 — Polish
-- [ ] Nutritionix provider (drop-in swap via adapter pattern)
+- [x] Nutritionix provider — barcode (`9a1c066`) + food search (`64364e4`)
+- [x] Multi-source food search — `e4b34f2` (USDA + Nutritionix fanned out in parallel; data completeness scoring still pending)
+- [x] Local food_items cache search — `67898c1`
 - [ ] User onboarding flow (goals + preferences → `user_profiles`)
 - [ ] Meal history and trends views
 - [ ] Add real auth (Supabase Auth or Clerk — no schema changes needed)
 - [ ] Food data versioning + stale data notifications
-- [ ] Multi-source food search + data completeness scoring
+- [ ] Data completeness scoring across multi-source results
+- [ ] Rate limiting (slowapi) — token bucket vs sliding window trade-offs
 
 ---
 
@@ -480,7 +509,7 @@ NUTRITIONIX_API_KEY=...
 | Claude excluded from food logging | Deterministic lookup is more accurate and cheaper than LLM estimation |
 | Adapter pattern for barcode + LLM providers | Provider swap is a config change, not a code change |
 | user_id on all tables despite single-user | Auth can be added later with no schema migration |
-| USDA for ingredients, Open Food Facts for barcodes | Different data strengths — not interchangeable fallbacks. USDA down → banner + retry, not OFF fallback. |
+| USDA + Nutritionix for food search (multi-source); Nutritionix preferred for barcodes (OFF retained as fallback) | USDA-only search was too literal — whole-word matching meant "Skyr" returned nothing unless spelled "Icelandic Provisions Skyr." Nutritionix's `/v2/search/instant` handles partial matches and common-food recognition USDA cannot. Multi-source fans both out in parallel so users get the best of each, with graceful degradation when one provider is down or rate-limited. OFF stays in the codebase as a `BARCODE_PROVIDER` option in case Nutritionix terms change. The original "different data strengths — not interchangeable" framing held in theory but the UX cost of USDA's strict matching outweighed the data-purity argument. |
 | Suggestions are inspirational, not prescriptive | Claude doesn't calculate exact nutrition; user logs actual amounts via USDA |
 | saved_meals ingredients copied on log, not referenced | Editing a saved meal never corrupts historical log entries. Simpler than a Cronometer-style update propagation system. |
 | meal_type is a Postgres enum, not a lookup table | Four fixed types that will not change. Enum is appropriate; a lookup table would add unnecessary complexity. |
