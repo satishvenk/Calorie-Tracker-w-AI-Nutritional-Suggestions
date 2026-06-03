@@ -8,6 +8,7 @@ from app.providers.barcode.base import BarcodeProvider
 from app.providers.barcode.nutritionix import NutritionixProvider
 from app.providers.barcode.open_food_facts import OpenFoodFactsProvider
 from app.providers.food_search.base import FoodSearchProvider
+from app.providers.food_search.multi import MultiSourceFoodSearchProvider
 from app.providers.food_search.nutritionix import NutritionixFoodSearchProvider
 from app.providers.food_search.usda import USDAProvider
 from app.schemas.food import FoodItemCreate, FoodSearchResponse, FoodSearchResult
@@ -27,12 +28,15 @@ def _build_food_search_provider(name: str) -> FoodSearchProvider:
 def get_food_search_provider() -> FoodSearchProvider:
     """Get the configured food search provider.
 
-    For now this dispatches to the first configured provider. Multi-source
-    fan-out (FOOD_SEARCH_PROVIDERS=usda,nutritionix) is implemented in a
-    follow-up commit; until then, extra entries are silently ignored.
+    Single value in FOOD_SEARCH_PROVIDERS returns that provider directly.
+    Multiple values wrap them in a MultiSourceFoodSearchProvider that
+    fans out search calls in parallel and interleaves results.
     """
-    providers = settings.food_search_providers or ["usda"]
-    return _build_food_search_provider(providers[0])
+    names = settings.food_search_providers or ["usda"]
+    instances = [_build_food_search_provider(n) for n in names]
+    if len(instances) == 1:
+        return instances[0]
+    return MultiSourceFoodSearchProvider(instances)
 
 
 def get_barcode_provider() -> BarcodeProvider:
@@ -177,7 +181,8 @@ class FoodService:
         and USDA cache rows are kept separate even when they share an
         external_id format.
         """
-        cached = await self.get_by_external_id(external_id, self.provider.source)
+        raw_id, source = self.provider.cache_key_for(external_id)
+        cached = await self.get_by_external_id(raw_id, source)
         if cached:
             return cached
 

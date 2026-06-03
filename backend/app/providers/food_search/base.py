@@ -37,3 +37,13 @@ class FoodSearchProvider(ABC):
             Full food item data with all available nutrients, or None if not found
         """
         ...
+
+    def cache_key_for(self, external_id: str) -> tuple[str, str]:
+        """Return (raw_external_id, source) for cache lookups.
+
+        Single-source providers use this default — the external_id passes
+        through unchanged and source is the provider's class attribute.
+        The multi-source wrapper overrides to unwrap routing prefixes so
+        cache rows stay keyed by the underlying child's (id, source) pair.
+        """
+        return (external_id, self.source)
