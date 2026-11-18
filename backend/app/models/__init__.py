@@ -7,6 +7,7 @@ from app.models.saved_meal import SavedMeal, SavedMealIngredient
 from app.models.daily_log import DailyLogEntry, DailyLogIngredient
 from app.models.age_bracket import AgeBracket
 from app.models.rdi import RDI
+from app.models.preview import FoodPreview
 
 __all__ = [
     "User",
@@ -21,4 +22,5 @@ __all__ = [
     "DailyLogIngredient",
     "AgeBracket",
     "RDI",
+    "FoodPreview",
 ]

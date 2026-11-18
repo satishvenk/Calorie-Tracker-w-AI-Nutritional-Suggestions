@@ -102,16 +102,25 @@ class DailyLogService:
         target_date: date_type,
         meal_type: MealType,
         items: list[DailyLogIngredientCreate],
+        commit: bool = True,
     ) -> DailyLogResponse:
         """Append ingredients to the (date, meal_type) block, creating the
-        DailyLogEntry on first use."""
+        DailyLogEntry on first use.
+
+        commit=False flushes instead of committing, so a caller that needs
+        the write to share a transaction with other changes (the agent's
+        approve flow) can commit them together.
+        """
         if not items:
             return await self.get_day(target_date)
 
         entry = await self._get_or_create_entry(target_date, meal_type)
         ingredients = await self._build_ingredients(items, entry.id)
         self.db.add_all(ingredients)
-        await self.db.commit()
+        if commit:
+            await self.db.commit()
+        else:
+            await self.db.flush()
         return await self.get_day(target_date)
 
     async def add_from_saved_meal(
