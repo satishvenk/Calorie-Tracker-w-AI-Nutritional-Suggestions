@@ -1,0 +1,93 @@
+# AGENT_PSEUDOCODE.md
+
+The agreed pseudocode for the agent layer (Track 1). The owner writes the pseudocode and design decisions; the real code is written from it. Design rationale lives in `DECISIONS.md`. Failure paths are not covered yet except where noted.
+
+## Invariants (check every change against these)
+
+1. Writes only ever start from a user click in the app. The model has no write tool.
+2. The model handles language (interpreting the message, choosing tools and search terms). Provider databases handle lookup and nutrition math.
+3. Every tool the model holds is read-only or propose-only.
+4. Calories are required: results with no calorie value are never shown.
+
+## 1. Agent loop
+
+One user message can mean several API calls. The history is stored on the backend, keyed by conversation id (the app never sends history).
+
+```
+messages.append(user_msg)
+repeat up to MAX_STEPS times:
+    response = call_api(messages, tool_catalog)
+    messages.append(response)
+    if no tool requests in response:        # model is finished; this is the final text
+        break
+    for each tool request in response:
+        result = run tool by name with its input     # result carries the tool_use_id
+    messages.append(all results, one message, one result block per request)
+
+if MAX_STEPS reached without break:
+    return error: "couldn't finish that in one go, try a simpler request"
+
+return { text: final message text, previews: previews collected from tool results }
+```
+
+Notes:
+- The check sits right after each API response, because only a fresh response says whether the model wants more work.
+- Tool results go back to the model, never straight to the user. The preview data reaches the app separately, built by our code from tool results (not parsed from model text).
+- On approve, the app calls an endpoint directly; the confirmation is appended to history by our code so the model knows the item was logged.
+- Open: the `MAX_STEPS` value, and whether the model may retry a search itself within one user message (needs a retry cap).
+
+## 2. Tool: search_food_provider(query)
+
+One query string per call. "Burrito and skyr" is two parallel calls.
+
+```
+search_food_provider(query):
+    results = FoodService.search(query, page_size=25)      # over-fetch because we filter after
+    usable = results.filter(r -> r.calories_per_100g is not None)   # 0 kcal is valid; check None, not truthiness
+    if usable is empty:
+        if results is empty:
+            return { text: "no results found for <query>", results: [], hidden_count: 0,
+                     reason: "none_found" }
+        else:
+            return { text: "found results for <query> but none had calorie data",
+                     results: [], hidden_count: results.len, reason: "all_missing_calories" }
+    else:
+        return { text: "found the following entries",
+                 results: usable[0:5],       # each: external_id, source, name, brand, calories/protein/carbs/fat per 100g
+                 hidden_count: results.len - usable.len, reason: null }
+```
+
+Notes:
+- `external_id` must be in each returned result: it's how the model refers to its pick when asking for a preview.
+- Only offer the user what the tools can do (no "add it manually" until that tool exists).
+- To handle later: provider-down errors; truncating `name`/`brand` length (they come from outside providers and flow into model context, the injection path).
+
+## 3. Tool: log_food_preview (draft, still being refined)
+
+Each preview covers a single item and has its own `preview_id`. States and storage (Postgres): see D3.
+
+```
+log_food_preview(external_id, serving_type, serving_count, meal_type, date, replaces_preview_id=None):
+    1. resolve external_id to a stored food item (get_or_fetch); error to model if not found
+    2. convert serving_type/serving_count to grams (grams always work; portion labels use the food's portion gram_weight)
+    3. compute nutrition in code from per-100g values; error to model if it can't be computed
+    4. in ONE transaction:
+         if replaces_preview_id given:
+             validate: preview exists, same user, same conversation, status == pending
+             (the database row is the source of truth, not text in the message history)
+             set it to superseded
+         insert the new preview with status = pending
+    5. return to the model: short text summary that INCLUDES the preview_id, or an error message
+    6. add a structured block { type: "food_preview", data: {...} } to the blocks list for the app
+```
+
+Notes:
+- Only the preview being replaced is superseded; other pending previews (e.g. the burrito when the skyr is edited) are untouched. The model must send `replaces_preview_id` because only it can tell which card the user means.
+- If validation fails, return an error result to the model (same message for "not found" and "not yours", so ids can't be probed), so it can tell the user or create a fresh preview without `replaces_preview_id`.
+- Card: portion dropdown and amount field. On change, the app calls an endpoint that recomputes nutrition in code and updates the stored pending preview, so Approve writes exactly what the user saw. The app never computes nutrition.
+- Approve endpoint: claim the preview atomically (pending to completed), write the log entry in the same transaction. On failure the card shows an error with a Retry button.
+- Portion label that doesn't match: implemented as an error to the model that lists the food's available portions (so it can pick again or ask the user), not a silent fall back to grams, because "2 tbsp" treated as 2 grams would be wrong. Open: confirm this is what you want.
+- Open: if the user gives no amount, the prompt currently tells the model to ask before creating a preview (never guess). The card's amount field could instead let it create a default preview and let the user adjust. Your call.
+
+## Status (2026-11-17)
+Code written from sections 1 to 3: `app/agent/` (loop, tools, prompt), `app/services/preview_service.py` (create/supersede/approve/reject), `FoodPreview` model + migration. Not built yet: the card-edit endpoint (D6), the conversation history table (D5), HTTP endpoints (chat, approve, reject), iOS card.
