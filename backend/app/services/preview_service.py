@@ -152,14 +152,17 @@ class PreviewService:
             # Savepoint: if the write fails we roll back only the write and
             # still persist `approved`, so the card's Retry button works.
             async with self.db.begin_nested():
-                day = await DailyLogService(self.db).add_ingredients(
+                logs = DailyLogService(self.db)
+                rows = await logs.add_ingredient_rows(
                     preview.log_date, preview.meal_type, [item], commit=False
                 )
+                day = await logs.get_day(preview.log_date)
         except Exception:
             await self.db.commit()
             raise
 
         preview.status = "completed"
+        preview.logged_ingredient_id = rows[0].id
         await self.db.commit()
         return ApprovalOutcome(preview, day=day)
 

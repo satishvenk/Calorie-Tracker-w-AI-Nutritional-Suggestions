@@ -139,6 +139,42 @@ async def test_approve_writes_one_log_entry_with_recomputed_snapshot(db, skyr):
     assert rows[0].portion_label == "1 cup"
 
 
+async def test_completed_preview_points_at_the_log_row_it_created(db, skyr):
+    service = PreviewService(db)
+    preview, _ = await _create(service)
+    await service.approve(preview.id)
+
+    link = (
+        await db.execute(select(FoodPreview.logged_ingredient_id).where(FoodPreview.id == preview.id))
+    ).scalar_one()
+    logged_id = (await db.execute(select(DailyLogIngredient.id))).scalar_one()
+    assert link == logged_id
+
+
+async def test_deleting_the_logged_entry_clears_the_link_instead_of_failing(db, skyr):
+    service = PreviewService(db)
+    preview, _ = await _create(service)
+    await service.approve(preview.id)
+    logged_id = (await db.execute(select(DailyLogIngredient.id))).scalar_one()
+
+    await DailyLogService(db).delete_ingredient(logged_id)  # user deletes it in the diary
+
+    link = (
+        await db.execute(select(FoodPreview.logged_ingredient_id).where(FoodPreview.id == preview.id))
+    ).scalar_one()
+    assert link is None
+    assert await _status(db, preview.id) == "completed"
+
+
+async def test_previews_that_are_not_completed_have_no_link(db, skyr):
+    service = PreviewService(db)
+    preview, _ = await _create(service)
+    link = (
+        await db.execute(select(FoodPreview.logged_ingredient_id).where(FoodPreview.id == preview.id))
+    ).scalar_one()
+    assert link is None
+
+
 async def test_second_approve_is_a_no_op(db, skyr):
     service = PreviewService(db)
     preview, _ = await _create(service)
@@ -192,7 +228,7 @@ async def test_failed_write_leaves_preview_approved_and_retry_succeeds(db, skyr,
     service = PreviewService(db)
     preview, _ = await _create(service)
 
-    real = DailyLogService.add_ingredients
+    real = DailyLogService.add_ingredient_rows
     calls = {"n": 0}
 
     async def flaky(self, *args, **kwargs):
@@ -201,7 +237,7 @@ async def test_failed_write_leaves_preview_approved_and_retry_succeeds(db, skyr,
             raise RuntimeError("database hiccup")
         return await real(self, *args, **kwargs)
 
-    monkeypatch.setattr(DailyLogService, "add_ingredients", flaky)
+    monkeypatch.setattr(DailyLogService, "add_ingredient_rows", flaky)
 
     with pytest.raises(RuntimeError):
         await service.approve(preview.id)

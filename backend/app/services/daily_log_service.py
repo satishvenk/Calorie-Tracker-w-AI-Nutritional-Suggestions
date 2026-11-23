@@ -114,6 +114,22 @@ class DailyLogService:
         if not items:
             return await self.get_day(target_date)
 
+        await self.add_ingredient_rows(target_date, meal_type, items, commit=commit)
+        return await self.get_day(target_date)
+
+    async def add_ingredient_rows(
+        self,
+        target_date: date_type,
+        meal_type: MealType,
+        items: list[DailyLogIngredientCreate],
+        commit: bool = True,
+    ) -> list[DailyLogIngredient]:
+        """Same write as add_ingredients, but returns the created rows
+        (with ids) instead of the day view. Used by the agent's approve flow
+        so a completed preview can point at the entry it created."""
+        if not items:
+            return []
+
         entry = await self._get_or_create_entry(target_date, meal_type)
         ingredients = await self._build_ingredients(items, entry.id)
         self.db.add_all(ingredients)
@@ -121,7 +137,7 @@ class DailyLogService:
             await self.db.commit()
         else:
             await self.db.flush()
-        return await self.get_day(target_date)
+        return ingredients
 
     async def add_from_saved_meal(
         self,

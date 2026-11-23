@@ -76,6 +76,13 @@ class FoodPreview(Base):
     portion_label: Mapped[str | None] = mapped_column(String(255))
     portion_quantity: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
 
+    # Set when the preview completes: the log row this approval created, so a
+    # future edit tool can go from a card to its entry. SET NULL because the
+    # user can delete the logged entry from the diary afterwards.
+    logged_ingredient_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("daily_log_ingredients.id", ondelete="SET NULL")
+    )
+
     # What the card showed (computed in code, display only). The logged
     # snapshot is recomputed from the food at approval time.
     nutrition: Mapped[dict] = mapped_column(JSONB, nullable=False)
