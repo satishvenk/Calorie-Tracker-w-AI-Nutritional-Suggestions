@@ -89,5 +89,26 @@ Notes:
 - Portion label that doesn't match: implemented as an error to the model that lists the food's available portions (so it can pick again or ask the user), not a silent fall back to grams, because "2 tbsp" treated as 2 grams would be wrong. Open: confirm this is what you want.
 - Open: if the user gives no amount, the prompt currently tells the model to ask before creating a preview (never guess). The card's amount field could instead let it create a default preview and let the user adjust. Your call.
 
+## 4. Tool: get_preview (draft)
+
+Read-only. Lets the model check a card's current values after the user has edited it in the app (see D6). The system prompt should tell the model to call it before changing or discussing an existing card.
+
+```
+get_preview(preview_id):
+    1. look up the preview row: id matches, same user, same conversation
+       (database row is the source of truth; no cache, so no staleness from this tool)
+    2. if no row: return error "That preview doesn't exist."
+       (same message whether it's missing or belongs to someone else, so ids can't be probed)
+    3. report the status, treating a pending preview older than the TTL as expired
+    4. return to the model, as text: preview_id, status, food name, amount, portion, meal type, date, nutrition
+    5. unexpected errors: handled by the loop's generic tool-error path (logged, generic message to the model)
+    NOTE: no UI block. The card is already on screen; a block would show a duplicate.
+```
+
+Notes:
+- Shape checks (step "incomplete object") are not needed: the table's NOT NULL columns already prevent incomplete rows.
+- Decided: when status is `completed`, `rejected`, `superseded` or `expired`, the model does not try to edit it (only a `pending` card can be replaced). Editing already-logged entries is out of scope for this tool and would be its own tool; the app already supports editing logged entries. The model should say the entry is already logged and can be changed in the diary.
+- Decided and built: a completed preview stores `logged_ingredient_id`, the log row its approval created, so a future edit tool can go from a card to its entry. The link is cleared (not blocked) if the user deletes the logged entry in the diary.
+
 ## Status (2026-11-17)
 Code written from sections 1 to 3: `app/agent/` (loop, tools, prompt), `app/services/preview_service.py` (create/supersede/approve/reject), `FoodPreview` model + migration. Not built yet: the card-edit endpoint (D6), the conversation history table (D5), HTTP endpoints (chat, approve, reject), iOS card.
