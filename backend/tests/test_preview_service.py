@@ -79,10 +79,53 @@ async def test_food_without_calories_or_not_found_cannot_be_previewed(db, fake_p
         await _create(PreviewService(db), external_id="does-not-exist")
 
 
-@pytest.mark.parametrize("count", [0, -5, 5001])
-async def test_amount_limits(db, skyr, count):
+@pytest.mark.parametrize("count", [0, -5, float("nan"), float("inf"), 0.001])
+async def test_unusable_counts_are_refused(db, skyr, count):
     with pytest.raises(PreviewError):
         await _create(PreviewService(db), serving_count=count)
+
+
+async def test_there_is_no_policy_cap_on_how_much_can_be_logged(db, skyr):
+    # 20 kg of skyr is silly but not for us to forbid: the card shows it and
+    # the user must confirm.
+    preview, _ = await _create(PreviewService(db), serving_count=20000)
+    assert float(preview.amount_g) == 20000
+
+
+@pytest.mark.parametrize("count", [1_000_000, 1e30])
+async def test_amounts_beyond_the_storage_ceiling_get_a_clean_error(db, skyr, count):
+    with pytest.raises(PreviewError) as err:
+        await _create(PreviewService(db), serving_count=count)
+    assert "too large" in err.value.message
+    assert (await db.execute(select(func.count()).select_from(FoodPreview))).scalar_one() == 0
+
+
+async def test_portion_quantity_beyond_the_ceiling_gets_a_clean_error(db, skyr):
+    with pytest.raises(PreviewError):
+        await _create(PreviewService(db), serving_type="cup", serving_count=1_000_000)
+
+
+async def test_nutrition_that_would_not_fit_the_log_row_is_refused_at_preview_time(db, fake_provider):
+    # Salt: ~38,758 mg sodium per 100 g. 3 kg is under the amount ceiling but
+    # its sodium overflows the log row, which would fail after the user
+    # approved and leave the card stuck on Retry.
+    await add_food(db, external_id="salt1", name="Salt", calories=0)
+    await db.execute(text("UPDATE food_items SET sodium_mg = 38758 WHERE external_id = 'salt1'"))
+    await db.commit()
+    with pytest.raises(PreviewError) as err:
+        await _create(PreviewService(db), external_id="salt1", serving_count=3000)
+    assert "sodium_mg" in err.value.message
+    ok, _ = await _create(PreviewService(db), external_id="salt1", serving_count=100)
+    assert ok.status == "pending"
+
+
+def test_the_storage_ceiling_matches_the_columns_it_protects():
+    from app.models import DailyLogIngredient
+
+    for column in ("amount_g", "portion_quantity", "calories", "sodium_mg"):
+        t = getattr(DailyLogIngredient, column).type
+        assert (t.precision, t.scale) == (8, 2)
+    assert preview_service.COLUMN_MAX == Decimal(10) ** 6 - Decimal("0.01")
 
 
 async def test_nothing_is_written_to_the_log_when_a_preview_is_created(db, skyr):

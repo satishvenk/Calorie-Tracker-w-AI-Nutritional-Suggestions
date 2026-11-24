@@ -29,8 +29,13 @@ from app.services.nutrition_snapshot import compute_snapshot
 
 # A pending preview older than this is treated as expired when touched.
 PREVIEW_TTL = timedelta(minutes=30)
-# Sanity cap on a single item. Guards against typos and injected quantities.
-MAX_AMOUNT_G = Decimal("5000")
+# There is deliberately no policy limit on how much of a food can be logged
+# (the user sees the card and must tap Confirm). The only limit is physical:
+# the largest value a Numeric(8, 2) column holds. It applies to the amount,
+# the portion quantity and every nutrition snapshot field. A bigger value
+# would fail at insert, and for the log row that happens after the user has
+# approved, leaving the card stuck on Retry. So we check here, up front.
+COLUMN_MAX = Decimal("999999.99")
 
 # A card can be replaced while pending, or approved (the write failed and the
 # card is showing Retry). Anything else is final. See DECISIONS.md D6.
@@ -106,6 +111,7 @@ class PreviewService:
             food, serving_type, serving_count
         )
         snapshot = compute_snapshot(food, amount_g)
+        _ensure_snapshot_fits(snapshot)
         nutrition = {k: (float(v) if v is not None else None) for k, v in snapshot.items()}
 
         # Supersede the replaced preview and insert the new one together.
@@ -329,6 +335,8 @@ def _resolve_amount(
         count = Decimal(str(serving_count))
     except Exception:
         raise PreviewError("serving_count must be a number.")
+    if not count.is_finite():
+        raise PreviewError("serving_count must be a number.")
     if count <= 0:
         raise PreviewError("serving_count must be greater than zero.")
 
@@ -347,9 +355,24 @@ def _resolve_amount(
         amount_g = Decimal(portion.gram_weight) * count
         label, quantity = portion.label, count
 
-    if amount_g > MAX_AMOUNT_G:
-        raise PreviewError(f"That amount is above the {MAX_AMOUNT_G}g limit per item.")
-    return amount_g.quantize(Decimal("0.01")), label, quantity
+    # Check before quantize(): quantizing an absurdly large Decimal raises.
+    if amount_g > COLUMN_MAX or (quantity is not None and quantity > COLUMN_MAX):
+        raise PreviewError("That amount is too large to log.")
+    amount_g = amount_g.quantize(Decimal("0.01"))
+    if amount_g <= 0:
+        raise PreviewError("That amount is too small to log.")
+    return amount_g, label, quantity
+
+
+def _ensure_snapshot_fits(snapshot: dict[str, Decimal | None]) -> None:
+    """Refuse an amount whose scaled nutrition would not fit the log row's
+    columns (a high-sodium food in large quantity, say). Same limit as the
+    amount: the storage ceiling, not a policy."""
+    for field, value in snapshot.items():
+        if value is not None and abs(value) > COLUMN_MAX:
+            raise PreviewError(
+                f"That amount is too large to log ({field} would exceed the storage limit)."
+            )
 
 
 def _match_portion(food: FoodItem, wanted: str):
