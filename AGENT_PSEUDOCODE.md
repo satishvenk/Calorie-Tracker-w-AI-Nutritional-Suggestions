@@ -73,10 +73,11 @@ log_food_preview(external_id, serving_type, serving_count, meal_type, date, repl
     3. compute nutrition in code from per-100g values; error to model if it can't be computed
     4. in ONE transaction:
          if replaces_preview_id given:
-             validate: preview exists, same user, same conversation, status == pending
+             lock the row, then validate: preview exists, same user, same conversation,
+             status is pending or approved (approved = write failed, Retry showing; D6 amendment)
              (the database row is the source of truth, not text in the message history)
              set it to superseded
-         insert the new preview with status = pending
+         insert the new preview with status = pending and replaces_preview_id = the replaced card
     5. return to the model: short text summary that INCLUDES the preview_id, or an error message
     6. add a structured block { type: "food_preview", data: {...} } to the blocks list for the app
 ```
@@ -87,28 +88,33 @@ Notes:
 - Card: portion dropdown and amount field. On change, the app calls an endpoint that recomputes nutrition in code and updates the stored pending preview, so Approve writes exactly what the user saw. The app never computes nutrition.
 - Approve endpoint: claim the preview atomically (pending to completed), write the log entry in the same transaction. On failure the card shows an error with a Retry button.
 - Portion label that doesn't match: implemented as an error to the model that lists the food's available portions (so it can pick again or ask the user), not a silent fall back to grams, because "2 tbsp" treated as 2 grams would be wrong. Open: confirm this is what you want.
-- Open: if the user gives no amount, the prompt currently tells the model to ask before creating a preview (never guess). The card's amount field could instead let it create a default preview and let the user adjust. Your call.
+- Decided: if the user gives no amount, the model asks before creating a preview (never guesses a default). Reason: a default preview invites the user to accept it without checking, especially users with limited tracking experience, while asking signals that an amount is needed for an accurate entry.
 
 ## 4. Tool: get_preview (draft)
 
 Read-only. Lets the model check a card's current values after the user has edited it in the app (see D6). The system prompt should tell the model to call it before changing or discussing an existing card.
 
 ```
-get_preview(preview_id):
+get_preview(preview_id):          # the model passes ONLY preview_id; user and conversation come from the backend
     1. look up the preview row: id matches, same user, same conversation
        (database row is the source of truth; no cache, so no staleness from this tool)
     2. if no row: return error "That preview doesn't exist."
        (same message whether it's missing or belongs to someone else, so ids can't be probed)
-    3. report the status, treating a pending preview older than the TTL as expired
-    4. return to the model, as text: preview_id, status, food name, amount, portion, meal type, date, nutrition
-    5. unexpected errors: handled by the loop's generic tool-error path (logged, generic message to the model)
+    3. if the card is superseded: follow replaced-by links (the row whose replaces_preview_id
+       is this card, then that card's successor, ...) until a card that is not superseded,
+       at most 10 hops
+    4. report each card's status, treating a pending preview older than the TTL as expired
+    5. return to the model, as text: the card's OWN values (preview_id, status, food, amount,
+       portion, meal type, date, nutrition) and, if step 3 found one, the same fields for the newest card
+    6. unexpected errors: handled by the loop's generic tool-error path (logged, generic message to the model)
     NOTE: no UI block. The card is already on screen; a block would show a duplicate.
 ```
 
 Notes:
 - Shape checks (step "incomplete object") are not needed: the table's NOT NULL columns already prevent incomplete rows.
-- Decided: when status is `completed`, `rejected`, `superseded` or `expired`, the model does not try to edit it (only a `pending` card can be replaced). Editing already-logged entries is out of scope for this tool and would be its own tool; the app already supports editing logged entries. The model should say the entry is already logged and can be changed in the diary.
+- Decided (D6 amendment): only a `pending` or `approved` card can be replaced. For `rejected` and `expired` cards the model makes a fresh preview from that card's values with no `replaces_preview_id`. For `superseded` cards the model uses that card's own values if the user means it ("the first one"), otherwise the newest card's; it replaces the newest card if that is pending or approved. When the card (or the newest card) is `completed`, the model does not edit it: editing already-logged entries is out of scope for this tool and would be its own tool; the app already supports editing logged entries. The model should say the entry is already logged and can be changed in the diary. Read-only questions about a completed card can still be answered from its stored values.
+- Decided: a card has at most one successor (unique `replaces_preview_id`), so the chain is a straight line.
 - Decided and built: a completed preview stores `logged_ingredient_id`, the log row its approval created, so a future edit tool can go from a card to its entry. The link is cleared (not blocked) if the user deletes the logged entry in the diary.
 
-## Status (2026-11-17)
-Code written from sections 1 to 3: `app/agent/` (loop, tools, prompt), `app/services/preview_service.py` (create/supersede/approve/reject), `FoodPreview` model + migration. Not built yet: the card-edit endpoint (D6), the conversation history table (D5), HTTP endpoints (chat, approve, reject), iOS card.
+## Status (2026-11-23)
+Section 4 (`get_preview`, with the chain walk) and the `replaces_preview_id` column are built and tested. Earlier, code was written from sections 1 to 3: `app/agent/` (loop, tools, prompt), `app/services/preview_service.py` (create/supersede/approve/reject), `FoodPreview` model + migration. Not built yet: the card-edit endpoint (D6), the conversation history table (D5), HTTP endpoints (chat, approve, reject), iOS card.

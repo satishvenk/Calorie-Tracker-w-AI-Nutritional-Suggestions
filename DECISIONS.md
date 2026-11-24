@@ -70,6 +70,12 @@ Running log of design decisions for the agent layer (Track 1). Write each entry 
 2. The app sending portion and amount at approve time, with recomputation then. Rejected in favor of updating the stored preview on each card edit, so Approve writes exactly what the user saw.
 3. Telling the model about card edits by appending a code-written note to the conversation history. Rejected: it keeps the same fact in two places (the preview and the messages), so as edits pile up the messages are the only thing preventing drift, and lost or deleted history would make it worse.
 **Why:** Only the model can tell which card the user means, but code must verify the id because the model can be wrong or influenced by injected text. A single source of truth is better than tracking one fact in two places, and an occasional read-only call is cheap. Without the read, the model's picture goes stale: after the user changes skyr from 200g to 300g on the card, "make the skyr double" would produce 400g instead of 600g.
+**Amendment (2026-11-23):**
+1. In addition to pending, approved previews can now be superseded. This covers the case where the user approves a preview, the write fails, a Retry button shows, and they then ask for a change instead. Making them reject the old card first would add friction when their new request already says what they want. The supersede step already takes the row lock, so it re-checks the status after waiting and can't supersede a card whose write just completed.
+2. New nullable column `replaces_preview_id` on the new preview, pointing at the card it replaced. A card can only be replaced while pending or approved, so each card has at most one successor and the chain is a straight line.
+3. `get_preview` walks that chain. For A->B->C, calling it on A returns A's own (frozen) values and C's id, status and values. The model decides which card the user means: with no other reference, "it" means the newest card; "the first one" means A's values. A new preview D sets `replaces_preview_id` to C, the newest card, when it is still pending or approved.
+   - Why both cards: returning only C made "double the first one" produce 400g instead of 200g, because the model lost A's own values.
+
 **What broke / what surprised me:**
 **What I'd change:**
 **Numbers:**
