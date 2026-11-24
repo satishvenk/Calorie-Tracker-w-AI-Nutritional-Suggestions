@@ -4,6 +4,7 @@ from decimal import Decimal
 
 import pytest
 from sqlalchemy import func, select, text
+from sqlalchemy.exc import IntegrityError
 
 from app.models import DailyLogIngredient, FoodPreview, MealType
 from app.services import preview_service
@@ -261,3 +262,195 @@ async def test_reject_is_idempotent_and_only_from_pending(db, skyr):
     await service.approve(other.id)
     with pytest.raises(PreviewError):
         await service.reject(other.id)
+
+
+# ------------------ replacing approved cards (D6 amendment) -----------------
+async def _make_approved_after_failed_write(db, service, monkeypatch, preview_id):
+    """Leave a preview `approved` the way a failed write does."""
+    async def always_fail(self, *args, **kwargs):
+        raise RuntimeError("database hiccup")
+
+    with monkeypatch.context() as m:
+        m.setattr(DailyLogService, "add_ingredient_rows", always_fail)
+        with pytest.raises(RuntimeError):
+            await service.approve(preview_id)
+    assert await _status(db, preview_id) == "approved"
+
+
+async def test_replacement_records_which_card_it_replaced(db, skyr):
+    service = PreviewService(db)
+    old, _ = await _create(service, serving_count=100)
+    new, _ = await _create(service, serving_count=200, replaces=old.id)
+    assert new.replaces_preview_id == old.id
+    fresh = (await db.execute(select(FoodPreview.replaces_preview_id).where(FoodPreview.id == new.id))).scalar_one()
+    assert fresh == old.id
+    assert old.replaces_preview_id is None
+
+
+async def test_approved_card_with_failed_write_can_be_replaced(db, skyr, monkeypatch):
+    service = PreviewService(db)
+    old, _ = await _create(service, serving_count=100)
+    await _make_approved_after_failed_write(db, service, monkeypatch, old.id)
+
+    new, _ = await _create(service, serving_count=200, replaces=old.id)
+
+    assert await _status(db, old.id) == "superseded"
+    assert await _status(db, new.id) == "pending"
+    assert await _logged_count(db) == 0
+    # The old card's Retry button is dead: it can't write anymore.
+    with pytest.raises(PreviewError):
+        await service.approve(old.id)
+    assert await _logged_count(db) == 0
+
+
+async def test_completed_card_cannot_be_replaced(db, skyr):
+    service = PreviewService(db)
+    done, _ = await _create(service)
+    await service.approve(done.id)
+    with pytest.raises(PreviewError) as err:
+        await _create(service, serving_count=200, replaces=done.id)
+    assert err.value.message == "That preview can't be replaced."
+    assert await _status(db, done.id) == "completed"
+    assert await _logged_count(db) == 1
+
+
+@pytest.mark.parametrize("final_state", ["superseded", "rejected", "expired"])
+async def test_other_final_states_cannot_be_replaced(db, skyr, final_state):
+    service = PreviewService(db)
+    card, _ = await _create(service)
+    await db.execute(text("UPDATE food_previews SET status = :s WHERE id = :id"), {"s": final_state, "id": card.id})
+    await db.commit()
+    with pytest.raises(PreviewError):
+        await _create(service, replaces=card.id)
+    assert await _status(db, card.id) == final_state
+
+
+async def test_a_card_can_only_be_replaced_once(db, skyr):
+    service = PreviewService(db)
+    a, _ = await _create(service)
+    await _create(service, replaces=a.id)
+    with pytest.raises(PreviewError):
+        await _create(service, replaces=a.id)
+
+
+async def test_database_refuses_two_successors_for_one_card(db, skyr):
+    # Backstop for the straight-line chain: even code that skips the checks
+    # can't give a card two successors.
+    service = PreviewService(db)
+    a, _ = await _create(service)
+    await _create(service, replaces=a.id)
+    other, _ = await _create(service)
+    other.replaces_preview_id = a.id
+    with pytest.raises(IntegrityError):
+        await db.commit()
+    await db.rollback()
+
+
+async def test_supersede_waits_for_an_in_flight_approve_and_then_refuses(db, session_factory, skyr):
+    # Session A is mid-approve: it holds the row lock and has set `completed`
+    # but not committed. A replace request must wait, then see `completed`.
+    service = PreviewService(db)
+    card, _ = await _create(service)
+
+    async with session_factory() as session_a:
+        locked = await PreviewService(session_a)._lock_preview(card.id)
+        locked.status = "completed"
+
+        async def replace():
+            async with session_factory() as session_b:
+                return await _create(PreviewService(session_b), serving_count=200, replaces=card.id)
+
+        task = asyncio.create_task(replace())
+        await asyncio.sleep(0.3)
+        assert not task.done()  # blocked on the row lock
+        await session_a.commit()
+
+        with pytest.raises(PreviewError):
+            await task
+
+    assert await _status(db, card.id) == "completed"
+
+
+# ----------------------------- get_preview ---------------------------------
+async def _chain(service, amounts):
+    """Create A->B->C...: each card replaces the previous one."""
+    cards = []
+    previous = None
+    for grams in amounts:
+        card, _ = await _create(service, serving_count=grams, replaces=previous.id if previous else None)
+        cards.append(card)
+        previous = card
+    return cards
+
+
+async def test_get_preview_returns_the_card_itself_when_it_is_live(db, skyr):
+    service = PreviewService(db)
+    card, _ = await _create(service, serving_count=150)
+    lookup = await service.get_preview(card.id, "c1")
+    assert lookup.own.status == "pending"
+    assert float(lookup.own.preview.amount_g) == 150
+    assert lookup.newest is None
+
+
+async def test_get_preview_on_a_superseded_card_returns_its_own_values_and_the_newest_card(db, skyr):
+    service = PreviewService(db)
+    a, b, c = await _chain(service, [100, 150, 200])
+    lookup = await service.get_preview(a.id, "c1")
+    # A's own frozen values, not C's: "double the first one" must give 200g.
+    assert lookup.own.preview.id == a.id
+    assert lookup.own.status == "superseded"
+    assert float(lookup.own.preview.amount_g) == 100
+    assert lookup.newest.preview.id == c.id
+    assert float(lookup.newest.preview.amount_g) == 200
+    assert lookup.newest.status == "pending"
+
+
+async def test_get_preview_reports_when_the_newest_card_is_already_logged(db, skyr):
+    service = PreviewService(db)
+    a, b = await _chain(service, [100, 200])
+    await service.approve(b.id)
+    lookup = await service.get_preview(a.id, "c1")
+    assert lookup.newest.status == "completed"
+
+
+async def test_get_preview_reads_a_stale_pending_card_as_expired_without_writing(db, skyr):
+    service = PreviewService(db)
+    card, _ = await _create(service)
+    old = (preview_service.PREVIEW_TTL + timedelta(minutes=1)).total_seconds()
+    await db.execute(
+        text("UPDATE food_previews SET created_at = now() - make_interval(secs => :s) WHERE id = :id"),
+        {"s": old, "id": card.id},
+    )
+    await db.commit()
+    lookup = await service.get_preview(card.id, "c1")
+    assert lookup.own.status == "expired"
+    assert await _status(db, card.id) == "pending"  # reading changes nothing
+
+
+@pytest.mark.parametrize("scenario", ["missing", "other_conversation"])
+async def test_get_preview_gives_one_generic_error(db, skyr, scenario):
+    service = PreviewService(db)
+    card, _ = await _create(service, conversation_id="c2")
+    preview_id = "no-such-id" if scenario == "missing" else card.id
+    with pytest.raises(PreviewError) as err:
+        await service.get_preview(preview_id, "c1")
+    assert err.value.message == "That preview doesn't exist."
+
+
+async def test_get_preview_stops_walking_after_the_hop_cap(db, skyr, monkeypatch):
+    service = PreviewService(db)
+    cards = await _chain(service, [100, 110, 120, 130, 140])
+    monkeypatch.setattr(preview_service, "MAX_CHAIN_HOPS", 2)
+    lookup = await service.get_preview(cards[0].id, "c1")
+    assert lookup.own.preview.id == cards[0].id
+    assert lookup.newest is None
+
+
+async def test_get_preview_survives_a_broken_chain(db, skyr):
+    service = PreviewService(db)
+    a, b = await _chain(service, [100, 200])
+    await db.execute(text("UPDATE food_previews SET replaces_preview_id = NULL WHERE id = :id"), {"id": b.id})
+    await db.commit()
+    lookup = await service.get_preview(a.id, "c1")
+    assert lookup.own.status == "superseded"
+    assert lookup.newest is None

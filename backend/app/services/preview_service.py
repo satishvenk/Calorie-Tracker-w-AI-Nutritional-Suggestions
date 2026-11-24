@@ -32,6 +32,12 @@ PREVIEW_TTL = timedelta(minutes=30)
 # Sanity cap on a single item. Guards against typos and injected quantities.
 MAX_AMOUNT_G = Decimal("5000")
 
+# A card can be replaced while pending, or approved (the write failed and the
+# card is showing Retry). Anything else is final. See DECISIONS.md D6.
+REPLACEABLE_STATUSES = ("pending", "approved")
+# get_preview follows replaced-by links at most this many hops.
+MAX_CHAIN_HOPS = 10
+
 _GRAM_WORDS = {"g", "gram", "grams"}
 _MAX_LISTED_PORTIONS = 8
 
@@ -50,6 +56,21 @@ class ApprovalOutcome:
     preview: FoodPreview
     day: DailyLogResponse | None
     already_completed: bool = False
+
+
+@dataclass
+class PreviewView:
+    preview: FoodPreview
+    food: FoodItem
+    # The status to show: a stale pending card reads as expired.
+    status: str
+
+
+@dataclass
+class PreviewLookup:
+    own: PreviewView
+    # Only set when `own` is superseded and the chain leads to a live card.
+    newest: PreviewView | None = None
 
 
 class PreviewService:
@@ -90,9 +111,14 @@ class PreviewService:
         # Supersede the replaced preview and insert the new one together.
         if replaces_preview_id is not None:
             replaced = await self._lock_preview(replaces_preview_id, conversation_id)
-            if replaced is None or replaced.status != "pending":
+            # The row lock above makes this status check final: if an approve
+            # request was writing this card, we waited for it and now see
+            # `completed`, so it can't be replaced (D6 amendment).
+            if replaced is None or replaced.status not in REPLACEABLE_STATUSES:
                 # One generic message for "missing", "not yours" and "not
-                # pending" so ids can't be probed.
+                # replaceable" so ids can't be probed.
+                # Nothing changed: commit just releases the row lock.
+                await self.db.commit()
                 raise PreviewError("That preview can't be replaced.")
             replaced.status = "superseded"
 
@@ -101,6 +127,7 @@ class PreviewService:
             user_id=self.user_id,
             conversation_id=conversation_id,
             status="pending",
+            replaces_preview_id=replaces_preview_id,
             food_item_id=food.id,
             meal_type=meal_type,
             log_date=log_date,
@@ -112,6 +139,62 @@ class PreviewService:
         self.db.add(preview)
         await self.db.commit()
         return preview, food
+
+    # ------------------------------------------------------------------
+    # Read (called by the model's get_preview tool)
+    # ------------------------------------------------------------------
+    async def get_preview(self, preview_id: str, conversation_id: str) -> "PreviewLookup":
+        """Read a card's current state, scoped to this user and conversation.
+
+        If the card was superseded, also follow the replaced-by links to the
+        newest card in its chain, so the model has both: the card's own
+        (frozen) values and the card now on screen. No locks: read only.
+        """
+        own = await self._get_scoped(preview_id, conversation_id)
+        if own is None:
+            # Same message for "missing" and "not yours" so ids can't be probed.
+            raise PreviewError("That preview doesn't exist.")
+
+        newest: PreviewView | None = None
+        if own.status == "superseded":
+            current = own
+            for _ in range(MAX_CHAIN_HOPS):
+                successor = await self._get_successor(current.id, conversation_id)
+                if successor is None:
+                    break
+                current = successor
+                if current.status != "superseded":
+                    break
+            if current is not own and current.status != "superseded":
+                newest = await self._view(current)
+        return PreviewLookup(own=await self._view(own), newest=newest)
+
+    async def _get_scoped(self, preview_id: str, conversation_id: str) -> FoodPreview | None:
+        stmt = select(FoodPreview).where(
+            FoodPreview.id == preview_id,
+            FoodPreview.user_id == self.user_id,
+            FoodPreview.conversation_id == conversation_id,
+        )
+        # populate_existing: always the row's current state, never a copy
+        # this session loaded earlier (the tool promises no stale reads).
+        stmt = stmt.execution_options(populate_existing=True)
+        return (await self.db.execute(stmt)).scalar_one_or_none()
+
+    async def _get_successor(self, preview_id: str, conversation_id: str) -> FoodPreview | None:
+        stmt = select(FoodPreview).where(
+            FoodPreview.replaces_preview_id == preview_id,
+            FoodPreview.user_id == self.user_id,
+            FoodPreview.conversation_id == conversation_id,
+        )
+        stmt = stmt.execution_options(populate_existing=True)
+        return (await self.db.execute(stmt)).scalar_one_or_none()
+
+    async def _view(self, preview: FoodPreview) -> "PreviewView":
+        food = await self.db.get(FoodItem, preview.food_item_id)
+        # A pending card older than the TTL is expired, whether or not
+        # anything has touched it yet.
+        status = "expired" if preview.status == "pending" and _is_stale(preview) else preview.status
+        return PreviewView(preview=preview, food=food, status=status)
 
     # ------------------------------------------------------------------
     # Approve / reject (called by app endpoints, never by the model)

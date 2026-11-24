@@ -1,6 +1,14 @@
 import json
 
-from app.agent.tools import MAX_SEARCH_RESULTS, TOOLS, ToolContext, log_food_preview, search_food_provider
+from app.agent.tools import (
+    GET_PREVIEW_SCHEMA,
+    MAX_SEARCH_RESULTS,
+    TOOLS,
+    ToolContext,
+    get_preview,
+    log_food_preview,
+    search_food_provider,
+)
 
 from tests.conftest import FakeFoodProvider, add_food, search_result
 
@@ -104,4 +112,60 @@ async def test_preview_tool_bad_arguments_return_errors_not_exceptions(db, fake_
 def test_the_model_has_no_write_tool():
     # Invariant 1 and 3: every tool is read-only or propose-only. If a new
     # tool is added, this test forces a deliberate decision.
-    assert set(TOOLS) == {"search_food_provider", "log_food_preview"}
+    assert set(TOOLS) == {"search_food_provider", "log_food_preview", "get_preview"}
+
+
+# ----------------------------- get_preview ---------------------------------
+def _preview_args(grams, replaces=None):
+    args = {
+        "external_id": "skyr1",
+        "serving_type": "grams",
+        "serving_count": grams,
+        "meal_type": "snacks",
+        "date": "2026-11-17",
+    }
+    if replaces:
+        args["replaces_preview_id"] = replaces
+    return args
+
+
+def test_get_preview_takes_only_a_preview_id():
+    # The model must never choose the user: scope comes from ToolContext.
+    assert set(GET_PREVIEW_SCHEMA["input_schema"]["properties"]) == {"preview_id"}
+
+
+async def test_get_preview_tool_gives_own_values_and_newest_card_and_no_ui_block(db, fake_provider):
+    await add_food(db, external_id="skyr1", name="Skyr", calories=60)
+    ctx = ToolContext(db, "c1")
+    a = _payload(await log_food_preview(ctx, _preview_args(100)))["preview_id"]
+    b = _payload(await log_food_preview(ctx, _preview_args(300, replaces=a)))["preview_id"]
+
+    result = await get_preview(ctx, {"preview_id": a})
+    payload = _payload(result)
+
+    assert not result.is_error
+    assert result.blocks == []  # the card is already on screen
+    assert payload["preview"]["preview_id"] == a
+    assert payload["preview"]["status"] == "superseded"
+    assert payload["preview"]["amount_g"] == 100
+    assert payload["preview"]["calories"] == 60.0
+    assert payload["newest_preview"]["preview_id"] == b
+    assert payload["newest_preview"]["amount_g"] == 300
+    assert payload["newest_preview"]["calories"] == 180.0
+
+
+async def test_get_preview_tool_on_a_live_card_has_no_newest_preview(db, fake_provider):
+    await add_food(db, external_id="skyr1", name="Skyr", calories=60)
+    ctx = ToolContext(db, "c1")
+    a = _payload(await log_food_preview(ctx, _preview_args(100)))["preview_id"]
+    payload = _payload(await get_preview(ctx, {"preview_id": a}))
+    assert payload["preview"]["status"] == "pending"
+    assert "newest_preview" not in payload
+
+
+async def test_get_preview_tool_errors_are_generic_and_not_exceptions(db, fake_provider):
+    ctx = ToolContext(db, "c1")
+    missing = await get_preview(ctx, {"preview_id": "no-such-id"})
+    assert missing.is_error
+    assert _payload(missing)["error"] == "That preview doesn't exist."
+    assert (await get_preview(ctx, {})).is_error

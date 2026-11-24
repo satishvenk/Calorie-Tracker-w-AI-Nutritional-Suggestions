@@ -25,6 +25,7 @@ from app.services.nutrition_snapshot import compute_snapshot  # noqa: F401  (re-
 from app.services.preview_service import (
     PreviewError,
     PreviewService,
+    PreviewView,
     build_preview_block,
 )
 
@@ -177,7 +178,8 @@ LOG_FOOD_PREVIEW_SCHEMA = {
         "serving_count is how many of that unit. If the portion name doesn't "
         "match, the error lists the portions this food has. To change a card "
         "that already exists (different food or amount), call this again "
-        "with replaces_preview_id set to that card's preview_id."
+        "with replaces_preview_id set to that card's preview_id. Only a "
+        "card whose status is pending or approved can be replaced."
     ),
     "input_schema": {
         "type": "object",
@@ -264,6 +266,79 @@ async def log_food_preview(ctx: ToolContext, args: dict[str, Any]) -> ToolResult
 
 
 # ----------------------------------------------------------------------
+# get_preview
+# ----------------------------------------------------------------------
+GET_PREVIEW_SCHEMA = {
+    "name": "get_preview",
+    "description": (
+        "Read the current state of a food card by its preview_id. Read-only: "
+        "it changes nothing and shows the user nothing. Call it before you "
+        "change or answer questions about an existing card, because the user "
+        "may have edited it in the app since you made it. Returns the "
+        "card's status (pending, approved, completed, rejected, superseded "
+        "or expired), food, amount, meal, date and nutrition. If the card "
+        "was superseded, 'newest_preview' is the card that replaced it "
+        "(following any later replacements), and 'preview' still holds the "
+        "old card's own values."
+    ),
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "preview_id": {
+                "type": "string",
+                "description": "The preview_id of a card you created earlier.",
+            }
+        },
+        "required": ["preview_id"],
+    },
+}
+
+
+def _view_payload(view: PreviewView) -> dict[str, Any]:
+    p = view.preview
+    nutrition = p.nutrition or {}
+    return {
+        "preview_id": p.id,
+        "status": view.status,
+        "food": _clip(view.food.name, _MAX_NAME_CHARS),
+        "brand": _clip(view.food.brand, _MAX_BRAND_CHARS),
+        "amount_g": float(p.amount_g),
+        "portion_label": p.portion_label,
+        "portion_quantity": (
+            float(p.portion_quantity) if p.portion_quantity is not None else None
+        ),
+        "meal_type": p.meal_type.value,
+        "date": p.log_date.isoformat(),
+        "calories": nutrition.get("calories"),
+        "protein_g": nutrition.get("protein_g"),
+        "carbs_g": nutrition.get("carbs_g"),
+        "fat_g": nutrition.get("fat_g"),
+    }
+
+
+async def get_preview(ctx: ToolContext, args: dict[str, Any]) -> ToolResult:
+    preview_id = str(args.get("preview_id", "")).strip()
+    if not preview_id:
+        return _error("preview_id is required.")
+
+    service = PreviewService(ctx.db, ctx.food_service)
+    try:
+        lookup = await service.get_preview(preview_id, ctx.conversation_id)
+    except PreviewError as e:
+        return _error(e.message)
+
+    payload: dict[str, Any] = {"preview": _view_payload(lookup.own)}
+    if lookup.newest is not None:
+        payload["newest_preview"] = _view_payload(lookup.newest)
+    elif lookup.own.status == "superseded":
+        payload["message"] = (
+            "This card was replaced but the newer card could not be found."
+        )
+    # No UI block: the card is already on screen, a block would duplicate it.
+    return ToolResult(content=_json(payload))
+
+
+# ----------------------------------------------------------------------
 # Registry
 # ----------------------------------------------------------------------
 @dataclass(frozen=True)
@@ -275,6 +350,7 @@ class ToolSpec:
 TOOLS: dict[str, ToolSpec] = {
     "search_food_provider": ToolSpec(SEARCH_FOOD_PROVIDER_SCHEMA, search_food_provider),
     "log_food_preview": ToolSpec(LOG_FOOD_PREVIEW_SCHEMA, log_food_preview),
+    "get_preview": ToolSpec(GET_PREVIEW_SCHEMA, get_preview),
 }
 
 # The tool menu sent to the model on every call.

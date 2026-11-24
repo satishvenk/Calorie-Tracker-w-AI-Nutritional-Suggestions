@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 
 from app.agent.loop import MAX_STEPS, MAX_STEPS_MESSAGE, run_agent_turn
 from app.agent.prompt import build_system_prompt
-from app.agent.tools import ToolContext
+from app.agent.tools import TOOL_CATALOG, ToolContext
 from app.models import DailyLogIngredient, FoodPreview
 
 from tests.conftest import FakeClient, add_food, reply, search_result, text, tool_use
@@ -77,7 +77,7 @@ async def test_burrito_and_skyr_takes_three_calls_and_returns_two_cards(db, fake
     assert [r["tool_use_id"] for r in results] == ["t1", "t2"]
     assert all(r["type"] == "tool_result" for r in results)
     # Every call carries the tool menu.
-    assert all(len(c["tools"]) == 2 for c in client.calls)
+    assert all(len(c["tools"]) == len(TOOL_CATALOG) for c in client.calls)
 
     # Nothing is logged by the loop: only pending previews exist.
     assert (await db.execute(select(func.count()).select_from(DailyLogIngredient))).scalar_one() == 0

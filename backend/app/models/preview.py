@@ -50,6 +50,9 @@ class FoodPreview(Base):
             name="ck_food_previews_status",
         ),
         Index("ix_food_previews_conversation_status", "conversation_id", "status"),
+        # Unique: a card has at most one successor, so chains are straight
+        # lines (DECISIONS.md D6 amendment). NULLs don't collide.
+        Index("uq_food_previews_replaces_preview_id", "replaces_preview_id", unique=True),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
@@ -81,6 +84,14 @@ class FoodPreview(Base):
     # user can delete the logged entry from the diary afterwards.
     logged_ingredient_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("daily_log_ingredients.id", ondelete="SET NULL")
+    )
+
+    # The card this one replaced (set on the NEW card). Lets get_preview walk
+    # from a superseded card to the newest one. SET NULL so a deleted old
+    # card can't block anything.
+    replaces_preview_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("food_previews.id", name="fk_food_previews_replaces_preview_id", ondelete="SET NULL"),
     )
 
     # What the card showed (computed in code, display only). The logged
