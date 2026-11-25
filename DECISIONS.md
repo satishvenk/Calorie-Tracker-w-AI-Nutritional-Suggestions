@@ -80,3 +80,14 @@ Running log of design decisions for the agent layer (Track 1). Write each entry 
 **What broke / what surprised me:**
 **What I'd change:**
 **Numbers:**
+
+## D7: Scope cuts parked for v2  (2026-11-24)
+**Decision:** The agent ships with three tools: `search_food_provider`, `log_food_preview` and `get_preview` (a test pins the tool set). Saved meals, `search_custom_meal`, `create_custom_meal`, `convert_historic_meal_to_custom` and editing already-logged entries from the agent are parked for v2. They are nice to have, but the priority is getting the loop working with simple find and log first. The goal is to learn the agentic loop and walk through design decisions across the whole process, and supporting too many tools and features would bog me down in execution.
+**Alternatives considered:** Building them in the first version.
+1. Saved meals and `search_custom_meal`: useful, but they add another layer to search and require the model to decide which tool to use. Worth getting the loop working first.
+2. `create_custom_meal` (and `convert_historic_meal_to_custom`, which produces the same kind of meal): needs several arguments for ingredients and more. It is a more complicated flow that needs UI thought before it is added, since the card would have to support multiple ingredients and dropdowns.
+3. Editing logged entries: the app already supports it, so the model says the entry is logged and points the user to the diary. `logged_ingredient_id` on completed previews (D3) keeps the door open for a later tool.
+**Why:** Scope that fits the learning goal and keeps the loop, the confirm flow and the evals small enough to understand end to end.
+**What broke / what surprised me:**
+**What I'd change:**
+**Numbers:**
