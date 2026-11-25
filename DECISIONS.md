@@ -88,6 +88,7 @@ Running log of design decisions for the agent layer (Track 1). Write each entry 
 2. `create_custom_meal` (and `convert_historic_meal_to_custom`, which produces the same kind of meal): needs several arguments for ingredients and more. It is a more complicated flow that needs UI thought before it is added, since the card would have to support multiple ingredients and dropdowns.
 3. Editing logged entries: the app already supports it, so the model says the entry is logged and points the user to the diary. `logged_ingredient_id` on completed previews (D3) keeps the door open for a later tool.
 **Why:** Scope that fits the learning goal and keeps the loop, the confirm flow and the evals small enough to understand end to end.
+**Trigger to un-park:** the loop has to pass all its evals and work consistently first. Then I survey users (myself) to see which tool would be the most useful, and start from there.
 **What broke / what surprised me:**
 **What I'd change:**
 **Numbers:**
