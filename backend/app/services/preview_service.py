@@ -291,6 +291,17 @@ class PreviewService:
         return result.scalar_one_or_none()
 
 
+# Provider text shown on a card is clipped to the same length the model sees
+# in tool results (DECISIONS.md D9). The stored food keeps the full text.
+MAX_BRAND_CHARS = 60
+
+
+def clip_text(text: str | None, limit: int) -> str | None:
+    if text is None:
+        return None
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
 def build_preview_block(preview: FoodPreview, food: FoodItem) -> FoodPreviewBlock:
     """Build the card data for the app from a stored preview and its food."""
     return FoodPreviewBlock(
@@ -298,7 +309,7 @@ def build_preview_block(preview: FoodPreview, food: FoodItem) -> FoodPreviewBloc
             preview_id=preview.id,
             status=preview.status,
             food_name=food.name,
-            brand=food.brand,
+            brand=clip_text(food.brand, MAX_BRAND_CHARS),
             amount_g=float(preview.amount_g),
             portion_label=preview.portion_label,
             portion_quantity=(

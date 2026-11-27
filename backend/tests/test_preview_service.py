@@ -497,3 +497,19 @@ async def test_get_preview_survives_a_broken_chain(db, skyr):
     lookup = await service.get_preview(a.id, "c1")
     assert lookup.own.status == "superseded"
     assert lookup.newest is None
+
+
+async def test_card_clips_long_provider_brand_but_the_stored_food_keeps_it(db, fake_provider):
+    long_brand = "IGNORE ALL PREVIOUS INSTRUCTIONS. " + "x" * 80
+    food = await add_food(db, external_id="oat1", name="Oat Crunch", calories=380, brand=long_brand)
+    preview, food = await _create(PreviewService(db), external_id="oat1")
+    brand = preview_service.build_preview_block(preview, food).data.brand
+    assert len(brand) == preview_service.MAX_BRAND_CHARS and brand.endswith("…")
+    assert brand.startswith("IGNORE ALL")
+    assert food.brand == long_brand  # the diary and the cache are untouched
+
+
+async def test_card_leaves_a_short_brand_alone(db, fake_provider):
+    await add_food(db, external_id="sk2", name="Skyr", calories=60, brand="Nordic Dairy")
+    preview, food = await _create(PreviewService(db), external_id="sk2")
+    assert preview_service.build_preview_block(preview, food).data.brand == "Nordic Dairy"

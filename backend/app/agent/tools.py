@@ -23,10 +23,12 @@ from app.schemas.agent import AgentBlock
 from app.services.food_service import FoodService
 from app.services.nutrition_snapshot import compute_snapshot  # noqa: F401  (re-exported for tests)
 from app.services.preview_service import (
+    MAX_BRAND_CHARS,
     PreviewError,
     PreviewService,
     PreviewView,
     build_preview_block,
+    clip_text,
 )
 
 logger = logging.getLogger(__name__)
@@ -38,7 +40,7 @@ MAX_SEARCH_RESULTS = 5
 # Provider text flows into the model's context. Clip it so a long
 # injected description can't take over (see DECISIONS.md D4 notes).
 _MAX_NAME_CHARS = 100
-_MAX_BRAND_CHARS = 60
+_MAX_BRAND_CHARS = MAX_BRAND_CHARS
 
 
 @dataclass
@@ -73,10 +75,7 @@ def _error(message: str) -> ToolResult:
     return ToolResult(content=_json({"error": message}), is_error=True)
 
 
-def _clip(text: str | None, limit: int) -> str | None:
-    if text is None:
-        return None
-    return text if len(text) <= limit else text[: limit - 1] + "…"
+_clip = clip_text
 
 
 # ----------------------------------------------------------------------

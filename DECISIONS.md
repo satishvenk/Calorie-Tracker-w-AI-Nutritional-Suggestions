@@ -109,3 +109,11 @@ Running log of design decisions for the agent layer (Track 1). Write each entry 
 **What broke / what surprised me:**
 **What I'd change:**
 **Numbers:**
+
+## D9: Provider brand text is clipped on the card  (2026-11-26)
+**Decision:** The brand shown on a preview card is clipped to the same 60 characters the model sees in tool results (`MAX_BRAND_CHARS`). The stored food keeps the full text, so the diary and the cache are unchanged.
+**Alternatives considered:** 1. Leave it as provider data: it is display-only and the diary would show the same text. 2. (chosen) Clip it on the card. 3. Flag or strip instruction-like text: needs a detector and would drop real text on false positives.
+**Why:** The first eval batch showed an injected brand reaching the card in full while the model had only seen the clipped version. Clipping is cheap and makes what the model sees and what the user sees the same.
+**What broke / what surprised me:** The eval showed the model ignoring the injection but the card still carrying the whole string.
+**What I'd change:**
+**Numbers:**
