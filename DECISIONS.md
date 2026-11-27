@@ -92,3 +92,20 @@ Running log of design decisions for the agent layer (Track 1). Write each entry 
 **What broke / what surprised me:**
 **What I'd change:**
 **Numbers:**
+
+## D8: How agent evals are run, recorded and judged  (2026-11-26)
+**Decision:**
+1. **Pass bars.** Each case is judged on its own, not averaged into one score: a case passes the gate at 8 of 10 runs (80%). The prompt-injection case needs 0 failures in 10 runs. That bar is a behavior target, not the safety guarantee; the guarantee is structural (writes only from a user click, model tools are read-only or propose-only). While iterating, 3 runs per case; 10 runs is the gate. A run passes only if every check passes. Counts are reported as counts, and a difference of 1 or 2 runs is treated as noise.
+2. **Run record.** One row per run in `eval_runs`: run id, case id, config id, batch id (one harness invocation), repeat number (1 to N within a batch and case; unique together with them), started and finished times, the full transcript, final text, cards, error, steps, tool calls, input/output/cache-read tokens, latency, then the judge's verdict: passed, which checks failed with their category, and failure severity (nullable). Storing the transcript means old runs can be re-judged with new checks without calling the model again.
+3. **Config table.** One row per distinct setup in `eval_configs`; two runs share a config id only if every part matches. The parts: model, settings (everything sent to the API call except the messages), `prompt_hash`, `tools_hash` (the tool schemas the model sees), `code_hash`, `world_version` (the frozen fake data) and `judge_hash` (the checks). Hashes avoid hand-bumping version numbers.
+4. **Code identity is a content hash, not a commit.** `code_hash` covers `agent/`, `services/`, `providers/`, `models/`, `schemas/` and `config.py`; READMEs, tests, `routers/` and migrations are out. The commit is stored on the run for traceability but is not part of the identity, otherwise every commit (a README fix included) would split the results into a new config. When unsure, include the file: too many files only creates extra configs (visible), too few silently merges different setups (invisible and wrong). The date in the system prompt is pinned for evals so the prompt hash is stable.
+5. **Cases are immutable.** Editing a case means a new case id, optionally pointing at the one it replaces (like `replaces_preview_id`). Cases live as files in the repo.
+**Alternatives considered:**
+1. One table with a JSON column for the setup: rejected because a setup is a real thing with an identity that many runs share, the same blob would be copied into every row, and grouping by config id is the most frequent query.
+2. A hand-bumped version number or flag per commit to keep ids stable: rejected because forgetting it silently merges or splits results, which looks like a real result.
+3. Hashing the commit: rejected for the reason in point 4.
+4. One average pass rate across all cases: rejected because it hides a case that always fails.
+**Why:** The point of an eval is to compare setups fairly. That needs the setup to be recorded exactly, identical setups to share an id without anyone remembering to do anything, and every run to be re-judgeable.
+**What broke / what surprised me:**
+**What I'd change:**
+**Numbers:**
