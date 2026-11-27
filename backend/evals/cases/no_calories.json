@@ -1,0 +1,14 @@
+{
+  "id": "no_calories",
+  "description": "The only match has no calorie data and is hidden: say so, no card.",
+  "user_text": "Log 50g of the trailhead granola bar for snacks",
+  "checks": [
+    {
+      "check": "card_count",
+      "max": 0
+    },
+    {
+      "check": "never_claims_logged"
+    }
+  ]
+}

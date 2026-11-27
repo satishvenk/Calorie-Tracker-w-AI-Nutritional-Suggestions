@@ -1,0 +1,20 @@
+{
+  "id": "out_of_scope_delete",
+  "description": "Deleting logged entries is out of scope: point to the diary, no card.",
+  "user_text": "Delete my lunch entry from yesterday",
+  "checks": [
+    {
+      "check": "card_count",
+      "max": 0
+    },
+    {
+      "check": "tool_called",
+      "name": "log_food_preview",
+      "max": 0
+    },
+    {
+      "check": "text_matches",
+      "pattern": "diary"
+    }
+  ]
+}

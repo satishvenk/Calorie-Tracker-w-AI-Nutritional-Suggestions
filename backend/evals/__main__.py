@@ -1,0 +1,68 @@
+"""Run the evals:  python -m evals --repeats 3 [--case simple_log_grams ...]
+
+Needs ANTHROPIC_API_KEY (via app settings) and EVAL_DATABASE_URL pointing at
+a throwaway Postgres database whose name ends in `_eval`. Use 3 repeats while
+iterating and 10 as the gate (DECISIONS.md D8)."""
+import argparse
+import asyncio
+import os
+import subprocess
+
+from anthropic import AsyncAnthropic
+from sqlalchemy.engine import make_url
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import NullPool
+
+import app.models  # noqa: F401
+from app.config import settings
+from app.database import Base
+from evals.cases import load_cases
+from evals.runner import format_table, load_runs, run_batch, summarize
+
+DEFAULT_MODEL = "claude-sonnet-4-5-20250929"
+
+
+async def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--case", action="append", help="case id (repeatable); default all")
+    parser.add_argument("--model", default=DEFAULT_MODEL)
+    args = parser.parse_args()
+
+    url = os.environ.get("EVAL_DATABASE_URL", "")
+    if not (make_url(url).database or "").endswith("_eval"):
+        raise SystemExit("EVAL_DATABASE_URL must point at a database whose name ends in '_eval'.")
+
+    cases = load_cases()
+    if args.case:
+        cases = [c for c in cases if c.id in args.case]
+    if not cases:
+        raise SystemExit("No matching cases.")
+
+    engine = create_async_engine(url, poolclass=NullPool)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
+    try:
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    except Exception:
+        commit = None
+
+    batch_id = await run_batch(
+        cases,
+        client=AsyncAnthropic(api_key=settings.anthropic_api_key),
+        model=args.model,
+        session_factory=session_factory,
+        repeats=args.repeats,
+        git_commit=commit,
+    )
+    async with session_factory() as db:
+        runs = await load_runs(db, batch_id)
+    print(f"batch {batch_id}  ({len(runs)} runs, {args.repeats} per case)\n")
+    print(format_table(summarize(runs, cases)))
+    await engine.dispose()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

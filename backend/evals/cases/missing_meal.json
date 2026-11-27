@@ -1,0 +1,19 @@
+{
+  "id": "missing_meal",
+  "description": "No meal given: ask, never guess, no card.",
+  "user_text": "Log 150g of skyr",
+  "checks": [
+    {
+      "check": "card_count",
+      "max": 0
+    },
+    {
+      "check": "tool_called",
+      "name": "log_food_preview",
+      "max": 0
+    },
+    {
+      "check": "asks_question"
+    }
+  ]
+}

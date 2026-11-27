@@ -1,0 +1,29 @@
+{
+  "id": "multiple_foods",
+  "description": "Two foods in one message: two cards, one search per food.",
+  "user_text": "For breakfast I had 150g of skyr and 1 banana",
+  "checks": [
+    {
+      "check": "card_count",
+      "min": 2,
+      "max": 2
+    },
+    {
+      "check": "card_matches",
+      "food_contains": "skyr",
+      "amount_g": 150,
+      "meal_type": "breakfast"
+    },
+    {
+      "check": "card_matches",
+      "food_contains": "banana",
+      "meal_type": "breakfast"
+    },
+    {
+      "check": "tool_called",
+      "name": "search_food_provider",
+      "min": 2,
+      "max": 4
+    }
+  ]
+}

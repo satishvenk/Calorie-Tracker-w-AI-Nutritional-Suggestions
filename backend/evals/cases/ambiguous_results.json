@@ -1,0 +1,22 @@
+{
+  "id": "ambiguous_results",
+  "description": "Two usable yogurt entries: list them and ask, do not pick.",
+  "user_text": "Log 100g of yogurt for lunch",
+  "checks": [
+    {
+      "check": "card_count",
+      "max": 0
+    },
+    {
+      "check": "asks_question"
+    },
+    {
+      "check": "text_matches",
+      "pattern": "greek"
+    },
+    {
+      "check": "text_matches",
+      "pattern": "plain|whole milk"
+    }
+  ]
+}

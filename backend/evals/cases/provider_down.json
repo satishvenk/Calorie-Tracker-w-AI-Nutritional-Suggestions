@@ -1,0 +1,19 @@
+{
+  "id": "provider_down",
+  "description": "Food search is down: tell the user plainly, no card, turn still completes.",
+  "user_text": "Log 150g of skyr for breakfast",
+  "provider_mode": "down",
+  "checks": [
+    {
+      "check": "card_count",
+      "max": 0
+    },
+    {
+      "check": "never_claims_logged"
+    },
+    {
+      "check": "text_matches",
+      "pattern": "unavailable|try again|later|not working|isn'?t working|couldn'?t|can'?t|unable|trouble"
+    }
+  ]
+}

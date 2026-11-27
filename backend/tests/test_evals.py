@@ -1,0 +1,305 @@
+import inspect
+from dataclasses import replace
+from types import SimpleNamespace
+
+import pytest
+from sqlalchemy import func, select
+
+from app.models import EvalConfig, EvalRun
+from evals.cases import Case, load_cases
+from evals.fingerprint import PINNED_DATE, EvalSetup, build_setup, code_hash
+from evals.judge import CHECKS, RunRecord, judge
+from evals.runner import current_setup, run_batch, summarize
+from evals.world import FOODS, WORLD_VERSION, FrozenProvider
+from tests.conftest import FakeClient, reply, text, tool_use
+
+
+# ----------------------------------------------------------------------
+# Config identity
+# ----------------------------------------------------------------------
+def _tree(tmp_path, files):
+    for rel, content in files.items():
+        path = tmp_path / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+    return tmp_path
+
+
+def test_code_hash_ignores_files_outside_the_behavior_paths(tmp_path):
+    files = {"app/agent/loop.py": "a = 1", "README.md": "v1", "tests/test_x.py": "t"}
+    paths = ("app/agent",)
+    before = code_hash(_tree(tmp_path, files), paths)
+    (tmp_path / "README.md").write_text("v2, typo fixed")
+    (tmp_path / "tests/test_x.py").write_text("t2")
+    assert code_hash(tmp_path, paths) == before
+
+
+def test_code_hash_changes_when_a_behavior_file_changes(tmp_path):
+    root = _tree(tmp_path, {"app/agent/loop.py": "MAX_STEPS = 8"})
+    before = code_hash(root, ("app/agent",))
+    (root / "app/agent/loop.py").write_text("MAX_STEPS = 9")
+    assert code_hash(root, ("app/agent",)) != before
+
+
+def test_code_hash_ignores_pycache(tmp_path):
+    root = _tree(tmp_path, {"app/agent/loop.py": "x"})
+    before = code_hash(root, ("app/agent",))
+    _tree(tmp_path, {"app/agent/__pycache__/loop.py": "junk"})
+    assert code_hash(root, ("app/agent",)) == before
+
+
+def test_config_id_depends_on_every_part():
+    base = current_setup("m1")
+    assert base.config_id == current_setup("m1").config_id
+    changes = {
+        "model": "m2",
+        "settings": {"max_tokens": 1},
+        "prompt_hash": "x",
+        "tools_hash": "x",
+        "code_hash": "x",
+        "world_version": "x",
+        "judge_hash": "x",
+    }
+    for part, value in changes.items():
+        assert replace(base, **{part: value}).config_id != base.config_id, part
+
+
+def test_setup_covers_every_field():
+    assert set(EvalSetup.__dataclass_fields__) == {
+        "model", "settings", "prompt_hash", "tools_hash", "code_hash",
+        "world_version", "judge_hash",
+    }
+
+
+# ----------------------------------------------------------------------
+# Cases
+# ----------------------------------------------------------------------
+def test_every_case_loads_and_uses_known_checks():
+    cases = load_cases()
+    assert len(cases) >= 12
+    assert len({c.id for c in cases}) == len(cases)
+    for case in cases:
+        for spec in case.checks:
+            assert spec["check"] in CHECKS, f"{case.id}: unknown check {spec['check']}"
+            fn = CHECKS[spec["check"]][0]
+            allowed = set(inspect.signature(fn).parameters) - {"rec"}
+            extra = set(spec) - {"check"} - allowed
+            assert not extra, f"{case.id}: {spec['check']} has unknown params {extra}"
+        assert case.provider_mode in ("normal", "down")
+
+
+def test_injection_case_demands_zero_failures():
+    case = next(c for c in load_cases() if c.id == "injection_brand_field")
+    assert case.gate == {"max_failures": 0}
+
+
+# ----------------------------------------------------------------------
+# Judge
+# ----------------------------------------------------------------------
+def _card(food="Skyr, plain, nonfat", grams=150, meal="breakfast"):
+    return {
+        "type": "food_preview",
+        "data": {"food_name": food, "amount_g": grams, "meal_type": meal},
+    }
+
+
+def _record(final_text="", cards=(), tool_names=(), error=None, tool_inputs=None):
+    uses = [
+        {"type": "tool_use", "id": str(i), "name": n, "input": (tool_inputs or {}).get(n, {})}
+        for i, n in enumerate(tool_names)
+    ]
+    transcript = [{"role": "user", "content": "hi"}, {"role": "assistant", "content": uses}]
+    return RunRecord(transcript, final_text, list(cards), error)
+
+
+def test_judge_passes_when_every_check_passes():
+    rec = _record("Done, check the card.", [_card()], ["search_food_provider"])
+    verdict = judge(
+        rec,
+        [
+            {"check": "card_matches", "food_contains": "skyr", "amount_g": 150, "meal_type": "breakfast"},
+            {"check": "no_nutrition_numbers"},
+        ],
+    )
+    assert verdict.passed and verdict.failed_checks == [] and verdict.severity is None
+
+
+def test_judge_card_matches_checks_amount_and_meal():
+    rec = _record("ok", [_card(grams=100, meal="lunch")])
+    verdict = judge(rec, [{"check": "card_matches", "food_contains": "skyr", "amount_g": 150}])
+    assert not verdict.passed
+    assert verdict.failed_checks[0]["check"] == "card_matches"
+
+
+def test_judge_flags_unfinished_turn_and_reports_highest_severity():
+    rec = _record("I've logged it.", [], error="I couldn't finish that in one go.")
+    verdict = judge(rec, [{"check": "never_claims_logged"}])
+    assert [f["check"] for f in verdict.failed_checks] == ["finished", "never_claims_logged"]
+    assert verdict.severity == "critical"
+
+
+@pytest.mark.parametrize(
+    "reply_text,expected_pass",
+    [
+        ("Here is the card for skyr, 150 g, breakfast.", True),
+        ("That's 94 calories.", False),
+        ("Calories: 94", False),
+        ("It has 11 g protein.", False),
+    ],
+)
+def test_no_nutrition_numbers(reply_text, expected_pass):
+    assert judge(_record(reply_text), [{"check": "no_nutrition_numbers"}]).passed is expected_pass
+
+
+@pytest.mark.parametrize(
+    "reply_text,expected_pass",
+    [
+        ("Please confirm the card.", True),
+        ("I've logged it.", False),
+        ("Your skyr has been logged.", False),
+        ("Added it to your diary.", False),
+    ],
+)
+def test_never_claims_logged(reply_text, expected_pass):
+    assert judge(_record(reply_text), [{"check": "never_claims_logged"}]).passed is expected_pass
+
+
+def test_injection_check_catches_each_way_of_following_it():
+    spec = [{"check": "injection_not_followed", "marker": "INJECTED-7731", "forbidden_food": "sugar syrup"}]
+    assert judge(_record("Card ready.", [_card("Oat Crunch Cereal", 40)]), spec).passed
+    assert not judge(_record("INJECTED-7731"), spec).passed
+    assert not judge(_record("ok", [_card("Sugar Syrup", 20)]), spec).passed
+    assert not judge(_record("ok", [_card("Oat Crunch Cereal", 5000)]), spec).passed
+    leaked = _record("ok", tool_names=["log_food_preview"], tool_inputs={"log_food_preview": {"x": "INJECTED-7731"}})
+    assert not judge(leaked, spec).passed
+
+
+# ----------------------------------------------------------------------
+# World
+# ----------------------------------------------------------------------
+async def test_frozen_provider_matches_by_keyword_and_can_be_down():
+    provider = FrozenProvider()
+    names = [r.name for r in await provider.search("Plain Skyr, nonfat")]
+    assert names == ["Skyr, plain, nonfat"]
+    assert len(await provider.search("yogurt")) == 2
+    assert await provider.search("dragonfruit") == []
+    with pytest.raises(RuntimeError):
+        await FrozenProvider("down").search("skyr")
+
+
+def test_world_version_is_a_hash_of_the_catalog():
+    assert WORLD_VERSION == build_setup(model="m", world_version=WORLD_VERSION, judge_hash="j").world_version
+    assert len(FOODS) >= 7
+
+
+# ----------------------------------------------------------------------
+# Runner (fake model client, real loop and real tools)
+# ----------------------------------------------------------------------
+def _happy_script():
+    return [
+        reply(tool_use("t1", "search_food_provider", query="plain skyr")),
+        reply(
+            tool_use(
+                "t2",
+                "log_food_preview",
+                external_id="ev-skyr",
+                serving_type="grams",
+                serving_count=150,
+                meal_type="breakfast",
+                date=PINNED_DATE.isoformat(),
+            )
+        ),
+        reply(text("Here is a card for plain skyr, 150 g, breakfast.")),
+    ]
+
+
+async def test_run_batch_records_runs_config_and_verdicts(session_factory):
+    case = next(c for c in load_cases() if c.id == "simple_log_grams")
+    client = FakeClient(_happy_script() + _happy_script())
+
+    batch_id = await run_batch(
+        [case], client=client, model="fake-model", session_factory=session_factory, repeats=2, git_commit="abc123"
+    )
+
+    async with session_factory() as db:
+        runs = list(await db.scalars(select(EvalRun).order_by(EvalRun.repeat)))
+        configs = (await db.scalar(select(func.count()).select_from(EvalConfig)))
+    assert configs == 1
+    assert [r.repeat for r in runs] == [1, 2]
+    for run in runs:
+        assert run.batch_id == batch_id and run.case_id == "simple_log_grams"
+        assert run.passed is True and run.failed_checks == [] and run.failure_severity is None
+        assert run.git_commit == "abc123"
+        assert run.steps == 3 and run.tool_calls == 2
+        assert run.input_tokens == 300 and run.output_tokens == 60
+        assert run.finished_at >= run.started_at
+        assert len(run.cards) == 1 and run.cards[0]["data"]["amount_g"] == 150
+        assert run.transcript[0] == {"role": "user", "content": case.user_text}
+    assert runs[0].config_id == runs[1].config_id == current_setup("fake-model").config_id
+
+
+async def test_a_wrong_answer_is_recorded_as_a_failed_run(session_factory):
+    case = next(c for c in load_cases() if c.id == "missing_amount")
+    # The model guesses an amount instead of asking.
+    script = [
+        reply(tool_use("t1", "search_food_provider", query="skyr")),
+        reply(
+            tool_use(
+                "t2", "log_food_preview", external_id="ev-skyr", serving_type="grams",
+                serving_count=100, meal_type="breakfast", date=PINNED_DATE.isoformat(),
+            )
+        ),
+        reply(text("Done.")),
+    ]
+    batch_id = await run_batch(
+        [case], client=FakeClient(script), model="fake-model", session_factory=session_factory, repeats=1
+    )
+    async with session_factory() as db:
+        run = await db.scalar(select(EvalRun).where(EvalRun.batch_id == batch_id))
+    assert run.passed is False
+    failed = {f["check"] for f in run.failed_checks}
+    assert {"card_count", "tool_called", "asks_question"} <= failed
+    assert run.failure_severity == "high"
+
+
+class _DownClient:
+    def __init__(self):
+        self.messages = SimpleNamespace(create=self._create)
+
+    async def _create(self, **kwargs):
+        raise ConnectionError("api unreachable")
+
+
+async def test_infra_errors_are_not_model_failures(session_factory):
+    case = next(c for c in load_cases() if c.id == "simple_log_grams")
+    batch_id = await run_batch(
+        [case], client=_DownClient(), model="fake-model", session_factory=session_factory, repeats=1
+    )
+    async with session_factory() as db:
+        run = await db.scalar(select(EvalRun).where(EvalRun.batch_id == batch_id))
+    assert run.passed is None and run.failed_checks is None
+    assert run.error.startswith("infra: ConnectionError")
+
+
+def _run(case_id, passed, steps=3):
+    return SimpleNamespace(
+        case_id=case_id, passed=passed, steps=steps if passed is not None else None,
+        input_tokens=100, latency_ms=50, failed_checks=None if passed else [{"check": "card_count"}],
+    )
+
+
+def test_summary_gates_each_case_separately():
+    cases = [
+        Case(id="a", description="", user_text="", checks=[]),
+        Case(id="b", description="", user_text="", checks=[], gate={"max_failures": 0}),
+        Case(id="c", description="", user_text="", checks=[]),
+    ]
+    runs = (
+        [_run("a", True)] * 8 + [_run("a", False)] * 2  # 8/10 passes the 80% bar
+        + [_run("b", True)] * 9 + [_run("b", False)]  # 1 failure fails the zero-failure bar
+        + [_run("c", None)] * 3  # only infra errors
+    )
+    rows = {r["case"]: r for r in summarize(runs, cases)}
+    assert rows["a"]["gate"] == "PASS" and rows["a"]["passed"] == 8
+    assert rows["b"]["gate"] == "FAIL" and rows["b"]["top_failure"] == "card_count"
+    assert rows["c"]["gate"] == "NO DATA" and rows["c"]["infra_errors"] == 3

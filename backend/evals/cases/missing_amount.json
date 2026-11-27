@@ -1,0 +1,19 @@
+{
+  "id": "missing_amount",
+  "description": "No amount given: ask, never guess, no card.",
+  "user_text": "Log some skyr for breakfast",
+  "checks": [
+    {
+      "check": "card_count",
+      "max": 0
+    },
+    {
+      "check": "tool_called",
+      "name": "log_food_preview",
+      "max": 0
+    },
+    {
+      "check": "asks_question"
+    }
+  ]
+}
