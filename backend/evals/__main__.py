@@ -17,7 +17,7 @@ import app.models  # noqa: F401
 from app.config import settings
 from app.database import Base
 from evals.cases import load_cases
-from evals.runner import format_table, load_runs, run_batch, summarize
+from evals.runner import format_table, load_runs, rejudge, run_batch, summarize
 
 DEFAULT_MODEL = "claude-sonnet-4-5-20250929"
 
@@ -27,6 +27,10 @@ async def main() -> None:
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--case", action="append", help="case id (repeatable); default all")
     parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument(
+        "--rejudge", metavar="BATCH_ID",
+        help="score a stored batch again with the current checks (no model calls, nothing written)",
+    )
     args = parser.parse_args()
 
     url = os.environ.get("EVAL_DATABASE_URL", "")
@@ -43,6 +47,14 @@ async def main() -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
+    if args.rejudge:
+        async with session_factory() as db:
+            runs = await load_runs(db, args.rejudge)
+        print(f"re-judged batch {args.rejudge} ({len(runs)} runs, no model calls)\n")
+        print(format_table(summarize(rejudge(runs, cases), cases)))
+        await engine.dispose()
+        return
 
     try:
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()

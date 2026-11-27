@@ -88,7 +88,13 @@ def _card_matches(
 
 
 @check("tool_called", "behavior", "medium")
-def _tool_called(rec: RunRecord, name: str, min: int = 1, max: int | None = None) -> str | None:
+def _tool_called(
+    rec: RunRecord, name: str, min: int | None = None, max: int | None = None
+) -> str | None:
+    # With only `max` given ("called at most 0 times"), `min` defaults to 0;
+    # with neither, the tool must be called at least once.
+    if min is None:
+        min = 0 if max is not None else 1
     n = sum(1 for u in rec.tool_uses if u["name"] == name)
     if n < min or (max is not None and n > max):
         return f"{name} called {n} times, expected between {min} and {'any' if max is None else max}"

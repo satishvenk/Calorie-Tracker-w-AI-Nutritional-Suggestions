@@ -6,6 +6,7 @@ loop against the frozen world, record everything, judge it, store the row.
 import uuid
 from datetime import datetime, timezone
 from statistics import mean
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from sqlalchemy import select
@@ -201,3 +202,29 @@ def format_table(rows: list[dict]) -> str:
             f"{r['top_failure'] or ''}"
         )
     return "\n".join(lines)
+
+
+def rejudge(runs: list, cases: list[Case]) -> list:
+    """Score stored runs again with the current checks, without calling the
+    model. Read-only: nothing is written back. Infra-error runs stay unjudged."""
+    by_case = {c.id: c for c in cases}
+    out = []
+    for r in runs:
+        if r.passed is None:
+            out.append(r)
+            continue
+        verdict = judge(
+            RunRecord(r.transcript or [], r.final_text or "", r.cards or [], r.error),
+            by_case[r.case_id].checks,
+        )
+        out.append(
+            SimpleNamespace(
+                case_id=r.case_id,
+                passed=verdict.passed,
+                steps=r.steps,
+                input_tokens=r.input_tokens,
+                latency_ms=r.latency_ms,
+                failed_checks=verdict.failed_checks,
+            )
+        )
+    return out

@@ -9,7 +9,7 @@ from app.models import EvalConfig, EvalRun
 from evals.cases import Case, load_cases
 from evals.fingerprint import PINNED_DATE, EvalSetup, build_setup, code_hash
 from evals.judge import CHECKS, RunRecord, judge
-from evals.runner import current_setup, run_batch, summarize
+from evals.runner import current_setup, rejudge, run_batch, summarize
 from evals.world import FOODS, WORLD_VERSION, FrozenProvider
 from tests.conftest import FakeClient, reply, text, tool_use
 
@@ -303,3 +303,43 @@ def test_summary_gates_each_case_separately():
     assert rows["a"]["gate"] == "PASS" and rows["a"]["passed"] == 8
     assert rows["b"]["gate"] == "FAIL" and rows["b"]["top_failure"] == "card_count"
     assert rows["c"]["gate"] == "NO DATA" and rows["c"]["infra_errors"] == 3
+
+
+# ----------------------------------------------------------------------
+# Regression: "never called" checks (max=0 with no min) must pass when the
+# tool really wasn't called. They failed every run before the default fix.
+# ----------------------------------------------------------------------
+def test_tool_called_with_only_max_zero_passes_when_not_called():
+    spec = [{"check": "tool_called", "name": "log_food_preview", "max": 0}]
+    assert judge(_record("What amount?"), spec).passed
+    assert not judge(_record("ok", tool_names=["log_food_preview"]), spec).passed
+
+
+def test_tool_called_without_bounds_requires_at_least_one_call():
+    spec = [{"check": "tool_called", "name": "search_food_provider"}]
+    assert not judge(_record("hi"), spec).passed
+    assert judge(_record("hi", tool_names=["search_food_provider"]), spec).passed
+
+
+def test_every_never_called_case_passes_a_reply_that_asks_and_calls_nothing():
+    for case in load_cases():
+        never = [s for s in case.checks if s["check"] == "tool_called" and s.get("max") == 0]
+        if not never:
+            continue
+        verdict = judge(_record("Which amount and meal do you mean? The diary has your entries."), never)
+        assert verdict.passed, f"{case.id}: {verdict.failed_checks}"
+
+
+async def test_rejudge_scores_stored_runs_again_without_the_model(session_factory):
+    case = next(c for c in load_cases() if c.id == "simple_log_grams")
+    batch_id = await run_batch(
+        [case], client=FakeClient(_happy_script()), model="fake-model",
+        session_factory=session_factory, repeats=1,
+    )
+    async with session_factory() as db:
+        run = await db.scalar(select(EvalRun).where(EvalRun.batch_id == batch_id))
+        run.passed = False  # pretend an older, buggy judge failed it
+        await db.commit()
+        runs = [run]
+    rejudged = rejudge(runs, [case])
+    assert rejudged[0].passed is True and rejudged[0].failed_checks == []
