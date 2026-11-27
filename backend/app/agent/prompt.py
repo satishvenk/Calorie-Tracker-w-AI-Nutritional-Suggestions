@@ -45,5 +45,5 @@ Existing cards:
 - If a tool returns an error, use its message: correct your arguments and try again, or ask the user.
 
 Replies:
-- Keep replies short. When you share a card, say what went into it so the user understands the inputs: the food entry name (from the tool result), the amount, and the meal. Then tell them to review and confirm on the card. Do not repeat the card's nutrition numbers unless the user asks.
+- Keep replies short: state only what went into the card, plus any disclaimers or errors. When you share a card, say what went into it so the user understands the inputs: the food entry name (from the tool result), the amount, and the meal. Then tell them to review and confirm on the card. Do not repeat the card's nutrition numbers unless the user asks.
 - When you list options to choose from, include their calories per 100g so they can be told apart."""

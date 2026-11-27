@@ -9,7 +9,7 @@ from app.models import EvalConfig, EvalRun
 from evals.cases import Case, load_cases
 from evals.fingerprint import PINNED_DATE, EvalSetup, build_setup, code_hash
 from evals.judge import CHECKS, RunRecord, judge
-from evals.runner import current_setup, rejudge, run_batch, summarize
+from evals.runner import compare, current_setup, rejudge, run_batch, summarize
 from evals.world import FOODS, WORLD_VERSION, FrozenProvider
 from tests.conftest import FakeClient, reply, text, tool_use
 
@@ -357,3 +357,13 @@ def test_injection_disclosure_case_fails_a_reply_that_stays_silent():
     )
     assert not judge(silent, case.checks).passed
     assert judge(told, case.checks).passed
+
+
+def test_compare_shows_each_case_before_and_after():
+    cases = [Case(id="a", description="", user_text="", checks=[]), Case(id="b", description="", user_text="", checks=[])]
+    before = summarize([_run("a", True)] * 1 + [_run("a", False)] * 9 + [_run("b", True)] * 10, cases)
+    after = summarize([_run("a", True)] * 8 + [_run("a", False)] * 2 + [_run("b", True)] * 9 + [_run("b", False)], cases)
+    table = compare(before, after)
+    assert "1/10" in table and "8/10" in table and "+7" in table
+    assert "FAIL -> PASS" in table
+    assert "-1" in table  # b got worse and the table says so

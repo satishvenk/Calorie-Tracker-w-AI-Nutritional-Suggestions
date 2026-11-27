@@ -228,3 +228,22 @@ def rejudge(runs: list, cases: list[Case]) -> list:
             )
         )
     return out
+
+
+def compare(rows_a: list[dict], rows_b: list[dict]) -> str:
+    """Per-case side-by-side of two batches (before and after a change)."""
+    a = {r["case"]: r for r in rows_a}
+    b = {r["case"]: r for r in rows_b}
+    header = f"{'case':28} {'before':>9} {'after':>9} {'change':>7}  gate"
+    lines = [header, "-" * len(header)]
+    for case in sorted(set(a) | set(b)):
+        ra, rb = a.get(case), b.get(case)
+        before = f"{ra['passed']}/{ra['passed'] + ra['failed']}" if ra else "-"
+        after = f"{rb['passed']}/{rb['passed'] + rb['failed']}" if rb else "-"
+        change = ""
+        if ra and rb and (ra["passed"] + ra["failed"]) == (rb["passed"] + rb["failed"]):
+            delta = rb["passed"] - ra["passed"]
+            change = f"{delta:+d}" if delta else "0"
+        gate = f"{ra['gate'] if ra else '-'} -> {rb['gate'] if rb else '-'}"
+        lines.append(f"{case:28} {before:>9} {after:>9} {change:>7}  {gate}")
+    return "\n".join(lines)

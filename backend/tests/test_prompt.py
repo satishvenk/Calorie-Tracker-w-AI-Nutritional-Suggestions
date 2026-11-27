@@ -29,3 +29,9 @@ def test_prompt_asks_for_inputs_but_not_nutrition_numbers_when_sharing_a_card():
     prompt = build_system_prompt(date(2026, 11, 24))
     assert "the food entry name" in prompt and "the amount, and the meal" in prompt
     assert "Do not repeat the card's nutrition numbers" in prompt
+
+
+def test_reply_rule_leaves_room_for_disclaimers_and_errors():
+    # The first eval baseline showed the disclosure rule losing to the short-reply
+    # rule (1/10 disclosed); the reply rule must allow disclaimers and errors.
+    assert "plus any disclaimers or errors" in build_system_prompt(date(2026, 1, 15))
