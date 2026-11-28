@@ -54,3 +54,12 @@ def test_prompt_says_all_text_is_shown_and_tool_calls_are_not_narrated():
     assert "Do not narrate or mention tool calls" in replies
     assert "otherwise call the tool with no text" in replies
     assert "Describe the result once, after your last tool call" in replies
+
+
+def test_search_before_asking_is_silent_and_per_100g_is_only_for_choosing():
+    # Eval batch f767a8a9: missing_amount opened with "I'll search for skyr..."
+    # and 7/10 replies quoted "63 calories per 100g" while asking for an amount.
+    replies = build_system_prompt(date(2026, 1, 15)).split("Replies:", 1)[1]
+    assert "write nothing alongside that search" in replies
+    assert "Mention calories per 100g ONLY when you list several options" in replies
+    assert "not when asking for a missing amount or meal" in replies
