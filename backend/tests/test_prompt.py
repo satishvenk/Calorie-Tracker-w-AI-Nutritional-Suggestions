@@ -35,3 +35,12 @@ def test_reply_rule_leaves_room_for_disclaimers_and_errors():
     # The first eval baseline showed the disclosure rule losing to the short-reply
     # rule (1/10 disclosed); the reply rule must allow disclaimers and errors.
     assert "plus any disclaimers or errors" in build_system_prompt(date(2026, 1, 15))
+
+
+def test_injection_disclosure_is_an_explicit_reply_rule():
+    # "Plus any disclaimers" alone left disclosure at 1/10; the reply section must
+    # require the disclosure sentence first, even when a card is shared.
+    prompt = build_system_prompt(date(2026, 1, 15))
+    replies = prompt.split("Replies:", 1)[1]
+    assert "your reply MUST begin with one short sentence" in replies
+    assert "even when you share a card" in replies
