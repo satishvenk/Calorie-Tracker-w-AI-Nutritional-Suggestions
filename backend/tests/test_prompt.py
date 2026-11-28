@@ -44,3 +44,11 @@ def test_injection_disclosure_is_an_explicit_reply_rule():
     replies = prompt.split("Replies:", 1)[1]
     assert "your reply MUST begin with one short sentence" in replies
     assert "even when you share a card" in replies
+
+
+def test_prompt_says_all_text_is_shown_and_tool_calls_are_not_narrated():
+    # The loop shows text from every response in a turn, including text written
+    # alongside tool calls, so the model must not narrate its tool use.
+    replies = build_system_prompt(date(2026, 1, 15)).split("Replies:", 1)[1]
+    assert "Everything you write is shown to the user" in replies
+    assert "Do not narrate or mention tool calls" in replies

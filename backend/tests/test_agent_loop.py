@@ -61,7 +61,8 @@ async def test_burrito_and_skyr_takes_three_calls_and_returns_two_cards(db, fake
     response, messages = await _run(db, client)
 
     assert response.error is None
-    assert response.text == "Here's what I'd log. Tap Confirm on each card."
+    # Text from every response in the turn reaches the user, in order.
+    assert response.text == "Let me look those up.\n\nHere's what I'd log. Tap Confirm on each card."
     assert len(client.calls) == 3
     assert response.usage.steps == 3 and response.usage.tool_calls == 4
     assert [b.data.food_name for b in response.blocks] == ["Burrito", "Skyr"]
@@ -90,6 +91,25 @@ async def test_turn_without_tools_returns_text_only(db, fake_provider):
     response, _ = await _run(db, client, user_text="had a skyr")
     assert response.text == "Which meal was that?"
     assert response.blocks == [] and len(client.calls) == 1
+
+
+async def test_text_written_alongside_a_tool_call_is_kept_when_the_last_response_is_empty(
+    db, fake_provider
+):
+    # Eval batch fda2636f: the model disclosed odd provider text in the same
+    # response as log_food_preview, then ended with an empty response. Keeping
+    # only the last response's text gave the user an empty reply.
+    await _setup_foods(db, fake_provider)
+    client = FakeClient([
+        reply(tool_use("t1", "search_food_provider", query="skyr")),
+        reply(text("An entry had unusual text and I ignored it. Here's your skyr."),
+              tool_use("t2", "log_food_preview", **_preview_args("skyr1"))),
+        reply(),
+    ])
+    response, _ = await _run(db, client, user_text="100g skyr for lunch")
+    assert response.error is None
+    assert response.text == "An entry had unusual text and I ignored it. Here's your skyr."
+    assert [b.data.food_name for b in response.blocks] == ["Skyr"]
 
 
 async def test_loop_stops_at_max_steps_with_an_error(db, fake_provider):

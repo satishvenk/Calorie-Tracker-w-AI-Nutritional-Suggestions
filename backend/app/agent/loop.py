@@ -5,6 +5,12 @@ our code runs them and sends the results back, and the model decides
 whether it needs more tools or is ready to answer. The loop ends when a
 response contains no tool requests.
 
+The reply shown to the user is the text from EVERY response in the turn,
+not only the last one. The model often writes what the user needs (e.g. a
+disclosure about odd provider text) in the same response as a tool call,
+and may then end with an empty final response; keeping only the last
+response's text dropped that and could leave the user with no reply.
+
 `messages` is the conversation history in Anthropic's format. The caller
 owns it (and, once D5 is built, persists it on the backend); this function
 appends to it in place.
@@ -41,12 +47,14 @@ async def run_agent_turn(
     """Run one user message to completion.
 
     `client` is an AsyncAnthropic-compatible object (tests pass a fake).
-    Returns the model's final text plus the UI blocks collected from tool
-    results. The message history is not returned; callers keep it.
+    Returns the model's text from every response in this turn, joined, plus
+    the UI blocks collected from tool results. The message history is not
+    returned; callers keep it.
     """
     started = time.perf_counter()
     usage = AgentTurnUsage()
     blocks: list[AgentBlock] = []
+    reply_parts: list[str] = []
 
     messages.append({"role": "user", "content": user_text})
 
@@ -75,11 +83,15 @@ async def run_agent_turn(
         if response.stop_reason == "max_tokens":
             return _finish(usage, started, ctx, "", blocks, error=TRUNCATED_MESSAGE)
 
+        # Text written alongside tool requests is part of the reply too.
+        step_text = "".join(b["text"] for b in content if b["type"] == "text").strip()
+        if step_text:
+            reply_parts.append(step_text)
+
         tool_requests = [b for b in content if b["type"] == "tool_use"]
         if not tool_requests:
-            # No tool requests: this is the final text.
-            text = "".join(b["text"] for b in content if b["type"] == "text").strip()
-            return _finish(usage, started, ctx, text, blocks)
+            # No tool requests: the model is done.
+            return _finish(usage, started, ctx, "\n\n".join(reply_parts), blocks)
 
         # Run every tool the model asked for this round (sequentially: the
         # tools share one database session), then send all the results back
