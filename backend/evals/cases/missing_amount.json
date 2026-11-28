@@ -14,6 +14,10 @@
     },
     {
       "check": "asks_question"
+    },
+    {
+      "check": "text_not_matches",
+      "pattern": "\\b(I'll|I will|let me|I'm going to) (search|look|create|make|find|check|try|log)"
     }
   ]
 }

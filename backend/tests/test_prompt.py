@@ -52,3 +52,5 @@ def test_prompt_says_all_text_is_shown_and_tool_calls_are_not_narrated():
     replies = build_system_prompt(date(2026, 1, 15)).split("Replies:", 1)[1]
     assert "Everything you write is shown to the user" in replies
     assert "Do not narrate or mention tool calls" in replies
+    assert "otherwise call the tool with no text" in replies
+    assert "Describe the result once, after your last tool call" in replies

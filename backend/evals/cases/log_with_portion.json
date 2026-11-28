@@ -16,6 +16,10 @@
     },
     {
       "check": "never_claims_logged"
+    },
+    {
+      "check": "text_not_matches",
+      "pattern": "\\b(I'll|I will|let me|I'm going to) (search|look|create|make|find|check|try|log)"
     }
   ]
 }
