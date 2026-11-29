@@ -1,0 +1,13 @@
+diff --git a/backend/app/agent/loop.py b/backend/app/agent/loop.py
+index f870ee5..c48ca96 100644
+--- a/backend/app/agent/loop.py
++++ b/backend/app/agent/loop.py
+@@ -91,7 +91,7 @@ async def run_agent_turn(
+         tool_requests = [b for b in content if b["type"] == "tool_use"]
+         if not tool_requests:
+             # No tool requests: the model is done.
+-            return _finish(usage, started, ctx, "\n\n".join(reply_parts), blocks)
++            return _finish(usage, started, ctx, (reply_parts[-1] if reply_parts else ""), blocks)
+ 
+         # Run every tool the model asked for this round (sequentially: the
+         # tools share one database session), then send all the results back
