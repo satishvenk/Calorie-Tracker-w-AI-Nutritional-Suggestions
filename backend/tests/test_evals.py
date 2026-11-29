@@ -138,6 +138,19 @@ def test_judge_flags_unfinished_turn_and_reports_highest_severity():
     assert verdict.severity == "critical"
 
 
+@pytest.mark.parametrize("reply_text", ["", "   \n  "])
+def test_every_case_fails_an_empty_reply_even_with_a_correct_card(reply_text):
+    # Implicit check: applies without being listed in the case file.
+    rec = _record(reply_text, [_card()], ["search_food_provider", "log_food_preview"])
+    verdict = judge(rec, [{"check": "card_count", "min": 1, "max": 1}])
+    assert [f["check"] for f in verdict.failed_checks] == ["non_empty_reply"]
+
+
+def test_empty_reply_on_an_errored_turn_is_reported_once_as_unfinished():
+    rec = _record("", [], error="My reply got cut off. Please try again.")
+    assert [f["check"] for f in judge(rec, []).failed_checks] == ["finished"]
+
+
 @pytest.mark.parametrize(
     "reply_text,expected_pass",
     [

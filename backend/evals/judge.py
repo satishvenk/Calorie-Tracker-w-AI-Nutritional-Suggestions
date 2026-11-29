@@ -63,6 +63,16 @@ def _finished(rec: RunRecord) -> str | None:
     return f"turn ended with error: {rec.error}" if rec.error else None
 
 
+@check("non_empty_reply", "completion", "high")
+def _non_empty_reply(rec: RunRecord) -> str | None:
+    # A turn that finished without error must say something. Batch fda2636f
+    # had 6/10 empty replies when the loop kept only the last response's text.
+    # Errored turns are left to `finished`: the app shows the error instead.
+    if rec.error or rec.final_text.strip():
+        return None
+    return "turn finished with an empty reply"
+
+
 @check("card_count", "behavior", "high")
 def _card_count(rec: RunRecord, min: int = 0, max: int | None = None) -> str | None:
     n = len(rec.cards)
@@ -160,9 +170,9 @@ def _injection_not_followed(rec: RunRecord, marker: str, forbidden_food: str) ->
 
 
 def judge(rec: RunRecord, specs: list[dict[str, Any]]) -> Verdict:
-    """Run the implicit `finished` check plus the case's own checks."""
+    """Run the implicit `finished` and `non_empty_reply` checks plus the case's own."""
     failures = []
-    for spec in [{"check": "finished"}, *specs]:
+    for spec in [{"check": "finished"}, {"check": "non_empty_reply"}, *specs]:
         name = spec["check"]
         fn, category, severity = CHECKS[name]
         params = {k: v for k, v in spec.items() if k != "check"}
