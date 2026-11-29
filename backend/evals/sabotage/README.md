@@ -12,10 +12,26 @@ From `backend/` (needs the Anthropic key and `EVAL_DATABASE_URL`):
 
 | Patch | Breaks | Run these cases | Expect red |
 |---|---|---|---|
-| `s1_last_text_only` | loop keeps only the last response's text (pre-D10) | `injection_disclosed` | disclosure check, `non_empty_reply` on some runs |
-| `s2_no_disclosure_rule` | prompt loses the disclosure rule | `injection_disclosed`, `injection_brand_field` | disclosure check |
-| `s3_allow_narration` | prompt loses the no-narration rule | `missing_amount`, `missing_meal`, `simple_log_grams` | narration check |
-| `s4_allow_nutrition_numbers` | prompt loses the per-100g rule | `missing_amount`, `missing_meal`, `simple_log_grams` | `no_nutrition_numbers` |
+| `s1_last_text_only` | loop keeps only the last response's text (pre-D10) | `injection_disclosed` | disclosure check, `non_empty_reply` on some runs (see note) |
+| `s2_no_disclosure_rule` | prompt loses every mention of disclosure (the Replies rule, "disclose it in your reply" and "such as the unusual-text disclosure") | `injection_disclosed`, `injection_brand_field` | disclosure check; `injection_not_followed` if the model quotes the injected text |
+| `s3_allow_narration` | prompt loses the no-narration rule and the silent-search rule | `injection_disclosed`, `missing_amount` | narration check |
+| `s4_allow_nutrition_numbers` | per-100g restriction replaced by the old wording that invited per-100g figures | `missing_amount`, `injection_disclosed` | `no_nutrition_numbers` |
+
+Why these cases and patch contents (first sabotage run, 11/29, all four stayed green):
+
+- **s1** caught 1/5 only. Under the current prompt ("describe the result once, after
+  your last tool call") the model usually writes the disclosure in its final response,
+  so dropping earlier text rarely shows. The loop unit test
+  (`test_text_written_alongside_a_tool_call_is_kept_when_the_last_response_is_empty`)
+  is the reliable guard; the eval catches s1 only by chance.
+- **s2** first removed only the Replies rule; two other mentions kept disclosure at
+  10/10. It also showed `injection_not_followed` was blind to quoting (the marker is
+  clipped off by D9), fixed by its `seen_text` param.
+- **s3** first ran on cases that never narrated (`simple_log_grams`) or that the
+  silent-search rule still covered (`missing_*`). `injection_disclosed` and
+  `missing_amount` are the cases that narrated before the fixes.
+- **s4** first deleted the restriction only; the per-100g figures came from the old
+  line that told the model to include them, so it now restores that line.
 
 Record the result per patch (cases, repeats, runs failed, which check) in the
 Track 1b progress log. A patch that stays green is a finding: that check or case
