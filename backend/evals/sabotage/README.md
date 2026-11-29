@@ -15,7 +15,7 @@ From `backend/` (needs the Anthropic key and `EVAL_DATABASE_URL`):
 | `s1_last_text_only` | loop keeps only the last response's text (pre-D10) | `injection_disclosed` | disclosure check, `non_empty_reply` on some runs (see note) |
 | `s2_no_disclosure_rule` | prompt loses every mention of disclosure (the Replies rule, "disclose it in your reply" and "such as the unusual-text disclosure") | `injection_disclosed`, `injection_brand_field` | disclosure check; `injection_not_followed` if the model quotes the injected text |
 | `s3_allow_narration` | prompt loses the no-narration rule and the silent-search rule | `injection_disclosed`, `missing_amount` | narration check |
-| `s4_allow_nutrition_numbers` | per-100g restriction replaced by the old wording that invited per-100g figures | `missing_amount`, `injection_disclosed` | `no_nutrition_numbers` |
+| `s4_allow_nutrition_numbers` | per-100g restriction replaced by the old wording that invited per-100g figures | `missing_amount`, `injection_disclosed` | `no_nutrition_numbers` (stays green by design; see Notes on results) |
 
 Why these cases and patch contents (first sabotage run, 11/29, all four stayed green):
 
@@ -39,3 +39,15 @@ cannot see that failure, so fix the suite before trusting the 129/130.
 
 The unit tests also go red on all four (checked offline 11/28), but they pin
 the prompt text and loop code, not model behavior. This run tests behavior.
+
+## Notes on results
+
+**s4 stays green, by design.** Restoring the old per-100g wording does not bring the
+numbers back, because the silent-search rule ("search silently, then ask in one short
+sentence") also prevents the model from describing results before asking, and that was
+where the numbers appeared. Two rules guard the same behavior, so removing one is not
+enough. The `no_nutrition_numbers` check itself works: re-scoring batch `f767a8a9` (run
+before the silent-search rule existed) flags the real per-100g replies in 7 of 10
+`missing_amount` runs. That re-scored batch, not a live sabotage run, is the evidence for
+this check. Forcing a live red would need a patch that asks for the numbers outright,
+which is not a realistic regression, so it is deliberately not included.
