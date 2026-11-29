@@ -71,8 +71,13 @@ async def main() -> None:
 
     try:
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        dirty = bool(
+            subprocess.check_output(["git", "status", "--porcelain"], text=True).strip()
+        )
     except Exception:
-        commit = None
+        commit, dirty = None, None
+    if dirty:
+        print("warning: uncommitted changes; runs will be flagged git_dirty (hashes are still exact)")
 
     batch_id = await run_batch(
         cases,
@@ -81,6 +86,7 @@ async def main() -> None:
         session_factory=session_factory,
         repeats=args.repeats,
         git_commit=commit,
+        git_dirty=dirty,
     )
     async with session_factory() as db:
         runs = await load_runs(db, batch_id)

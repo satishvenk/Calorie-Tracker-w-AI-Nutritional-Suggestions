@@ -64,6 +64,9 @@ class EvalRun(Base):
     repeat: Mapped[int] = mapped_column(Integer, nullable=False)
     # Informational only; not part of the config identity.
     git_commit: Mapped[str | None] = mapped_column(String(40))
+    # True when the working tree had uncommitted changes at run start, so
+    # git_commit does not describe the code that ran. None = unknown.
+    git_dirty: Mapped[bool | None] = mapped_column(Boolean)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

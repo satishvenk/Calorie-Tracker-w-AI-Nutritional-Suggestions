@@ -54,6 +54,7 @@ async def run_one(
     batch_id: str,
     repeat: int,
     git_commit: str | None = None,
+    git_dirty: bool | None = None,
 ) -> EvalRun:
     provider = FrozenProvider(case.provider_mode)
     messages: list[dict] = []
@@ -65,6 +66,7 @@ async def run_one(
         config_id=setup.config_id,
         repeat=repeat,
         git_commit=git_commit,
+        git_dirty=git_dirty,
         started_at=started,
     )
     async with session_factory() as db:
@@ -118,6 +120,7 @@ async def run_batch(
     session_factory: async_sessionmaker,
     repeats: int,
     git_commit: str | None = None,
+    git_dirty: bool | None = None,
 ) -> str:
     batch_id = str(uuid.uuid4())
     setup = current_setup(model)
@@ -134,6 +137,7 @@ async def run_batch(
                 batch_id=batch_id,
                 repeat=repeat,
                 git_commit=git_commit,
+                git_dirty=git_dirty,
             )
     return batch_id
 
