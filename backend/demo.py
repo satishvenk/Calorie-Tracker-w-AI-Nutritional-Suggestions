@@ -12,6 +12,7 @@ import asyncio
 import logging
 import os
 import re
+import tempfile
 import uuid
 from datetime import date
 
@@ -38,6 +39,7 @@ from app.services.preview_service import PreviewError, PreviewService
 DEMO_DATABASE_URL = os.environ.get(
     "DEMO_DATABASE_URL", "postgresql+asyncpg://localhost/calorie_tracker_demo"
 )
+LOG_FILE = os.path.join(tempfile.gettempdir(), "nutritrack_demo.log")
 HELP = "Tell me what you ate. Commands: approve 1 2 3 | reject 4 | diary | quit"
 
 # A command is approve/reject followed by card numbers and nothing else.
@@ -67,7 +69,7 @@ def check_setup() -> None:
     for name in ("anthropic_api_key", "usda_api_key"):
         if not getattr(settings, name):
             raise SystemExit(f"{name.upper()} is not set.")
-    handler = logging.StreamHandler()
+    handler = logging.FileHandler(LOG_FILE)  # keeps tracebacks off the screen
     handler.setFormatter(RedactingFormatter("%(levelname)s %(message)s"))
     logging.basicConfig(level=logging.WARNING, handlers=[handler])
 
@@ -199,6 +201,8 @@ async def run(client, sessions, today: date) -> list[dict]:
         except Exception as e:
             # Name only: the message could contain a URL or a key.
             print(f"\nagent> That turn failed ({type(e).__name__}). Please try again.")
+            print(f"       Details are in {LOG_FILE}")
+            logging.error("turn failed", exc_info=True)
             continue
         finally:
             repair_history(messages)
