@@ -25,7 +25,7 @@ Calorie-Tracker-w-AI-Nutritional-Suggestions/
 | Database | PostgreSQL |
 | ORM | SQLAlchemy (async) |
 | Migrations | Alembic |
-| AI Provider | Anthropic Claude API (claude-sonnet-4-5-20250929) |
+| AI Provider | Anthropic Claude API (claude-sonnet-4-6) |
 | Ingredient Database | USDA FoodData Central API |
 | Barcode Database | Open Food Facts API (swappable via adapter pattern) |
 | Vector Database | Chroma (local dev), Pinecone (production) |

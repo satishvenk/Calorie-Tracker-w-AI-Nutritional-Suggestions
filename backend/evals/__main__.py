@@ -19,7 +19,7 @@ from app.database import Base
 from evals.cases import load_cases
 from evals.runner import compare, format_table, load_runs, rejudge, run_batch, summarize
 
-DEFAULT_MODEL = "claude-sonnet-4-5-20250929"
+DEFAULT_MODEL = "claude-sonnet-4-6"
 
 
 async def main() -> None:
