@@ -7,6 +7,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 
 from app.models import DailyLogIngredient, FoodPreview, MealType
+from app.schemas.food import FoodItemCreate, FoodPortionBase
 from app.services import preview_service
 from app.services.daily_log_service import DailyLogService
 from app.services.food_service import FoodService
@@ -513,3 +514,21 @@ async def test_card_leaves_a_short_brand_alone(db, fake_provider):
     await add_food(db, external_id="sk2", name="Skyr", calories=60, brand="Nordic Dairy")
     preview, food = await _create(PreviewService(db), external_id="sk2")
     assert preview_service.build_preview_block(preview, food).data.brand == "Nordic Dairy"
+
+
+async def test_card_for_a_food_fetched_for_the_first_time(db, fake_provider, monkeypatch):
+    # Every other test seeds the food first. Here the provider returns it, with
+    # float values, and the card is made in the same session.
+    async def details(external_id):
+        return FoodItemCreate(
+            external_id=external_id, source="fake", name="Bananas, raw",
+            calories_per_100g=89.0,
+            portions=[FoodPortionBase(label="1.0 medium", gram_weight=118.0, sort_order=0)],
+        )
+
+    monkeypatch.setattr(fake_provider, "get_food_details", details)
+    preview, _ = await _create(
+        PreviewService(db), external_id="new1", serving_type="medium", serving_count=1
+    )
+    assert preview.amount_g == Decimal("118.00")
+    assert preview.nutrition["calories"] == 105.02

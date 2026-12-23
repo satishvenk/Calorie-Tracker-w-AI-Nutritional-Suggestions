@@ -193,6 +193,9 @@ class FoodService:
         food_item = _build_food_item(food_data)
         self.db.add(food_item)
         await self.db.flush()
+        # Reload the columns: the provider's values are floats until read back
+        # from the database as Decimals, which the nutrition maths needs.
+        await self.db.refresh(food_item)
         await self.db.refresh(food_item, attribute_names=["portions"])
         return food_item
 
