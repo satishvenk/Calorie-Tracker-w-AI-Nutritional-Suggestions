@@ -33,15 +33,16 @@ enum APIError: Error, LocalizedError {
 class APIClient {
     static let shared = APIClient()
 
+    /// The Local scheme sets BASE_URL. Otherwise the server comes from API_HOST
+    /// in the git-ignored Secrets.xcconfig, or localhost when that is empty.
     private let baseURL: String = {
         if let url = ProcessInfo.processInfo.environment["BASE_URL"] {
             return url
         }
-        #if DEBUG
+        if let host = Bundle.main.object(forInfoDictionaryKey: "API_HOST") as? String, !host.isEmpty {
+            return "https://\(host)/api/v1"
+        }
         return "http://localhost:8000/api/v1"
-        #else
-        return "https://calorie-tracker-w-ai-nutritional-suggestions-production.up.railway.app/api/v1"
-        #endif
     }()
 
     /// Comes from the git-ignored Secrets.xcconfig, through Info.plist.

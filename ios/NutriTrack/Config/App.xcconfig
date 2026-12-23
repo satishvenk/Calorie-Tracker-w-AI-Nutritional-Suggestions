@@ -1,5 +1,6 @@
 // Base configuration for the NutriTrack target (Debug and Release).
-// The real key lives in Secrets.xcconfig, which is git-ignored. Without that
-// file the app still builds, but the backend answers 401.
+// The real values live in Secrets.xcconfig, which is git-ignored. Without that
+// file the app still builds, but it talks to localhost and sends no key.
+API_HOST =
 APP_API_KEY =
 #include? "Secrets.xcconfig"

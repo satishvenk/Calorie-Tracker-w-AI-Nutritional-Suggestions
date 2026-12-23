@@ -482,7 +482,7 @@ Papers, each chosen for a distinct angle not covered by the NIH/USDA foundation:
 
 Use MVVM. Each screen has a ViewModel that owns the network calls and state. Views are pure SwiftUI with no business logic.
 
-`APIClient.swift` should point to `localhost:8000` in debug and a real server URL in release, controlled by a build configuration flag.
+`APIClient.swift` uses `BASE_URL` when the scheme sets it (NutriTrack-Local points at `localhost:8000`), then `API_HOST` from the git-ignored `Secrets.xcconfig`, then `localhost:8000`.
 
 ---
 

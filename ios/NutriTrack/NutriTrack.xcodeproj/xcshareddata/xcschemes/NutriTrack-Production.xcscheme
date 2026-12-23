@@ -50,13 +50,6 @@
             ReferencedContainer = "container:NutriTrack.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
-      <EnvironmentVariables>
-         <EnvironmentVariable
-            key = "BASE_URL"
-            value = "https://calorie-tracker-w-ai-nutritional-suggestions-production.up.railway.app/api/v1"
-            isEnabled = "YES">
-         </EnvironmentVariable>
-      </EnvironmentVariables>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"
