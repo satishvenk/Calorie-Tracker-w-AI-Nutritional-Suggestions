@@ -33,7 +33,7 @@ return { text: final message text, previews: previews collected from tool result
 Notes:
 - The check sits right after each API response, because only a fresh response says whether the model wants more work.
 - Tool results go back to the model, never straight to the user. The preview data reaches the app separately, built by our code from tool results (not parsed from model text).
-- On approve, the app calls an endpoint directly; the confirmation is appended to history by our code so the model knows the item was logged.
+- On approve, the app calls an endpoint directly. Nothing is appended to history: the model learns that the item was logged by calling `get_preview`, which returns `completed` (D2 amendment).
 - Open: the `MAX_STEPS` value, and whether the model may retry a search itself within one user message (needs a retry cap).
 
 ## 2. Tool: search_food_provider(query)
