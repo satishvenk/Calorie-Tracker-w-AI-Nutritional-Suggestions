@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     # Database
     database_url: str = "postgresql+asyncpg://user:password@localhost/calorie_tracker"
 
+    # Shared key every client must send in X-API-Key. Empty means every
+    # /api/v1 request is refused (fail closed), never that the check is off.
+    app_api_key: str = ""
+
     # External API keys
     usda_api_key: str = ""
     anthropic_api_key: str = ""

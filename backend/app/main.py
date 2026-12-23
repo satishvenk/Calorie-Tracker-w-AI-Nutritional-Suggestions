@@ -1,6 +1,7 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from sqlalchemy import select
 
+from app.auth import require_api_key
 from app.database import async_session_factory
 from app.models.user import User
 from app.models.user_profile import UserProfile
@@ -52,12 +53,18 @@ async def seed_default_user():
             if updated:
                 await session.commit()
 
-# Include routers with /api/v1 prefix
-app.include_router(food_search.router, prefix="/api/v1")
-app.include_router(daily_log.router, prefix="/api/v1")
-app.include_router(saved_meals.router, prefix="/api/v1")
-app.include_router(nutrition.router, prefix="/api/v1")
-app.include_router(ai.router, prefix="/api/v1")
+# Every /api/v1 route requires the shared API key. /health stays open so the
+# host can probe it.
+for router in (
+    food_search.router,
+    daily_log.router,
+    saved_meals.router,
+    nutrition.router,
+    ai.router,
+):
+    app.include_router(
+        router, prefix="/api/v1", dependencies=[Depends(require_api_key)]
+    )
 
 
 @app.get("/health")

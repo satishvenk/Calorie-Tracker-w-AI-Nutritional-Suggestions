@@ -9,6 +9,7 @@ struct AnyCodingKey: CodingKey {
 
 enum APIError: Error, LocalizedError {
     case notFound
+    case unauthorized
     case serverError(Int)
     case decodingError(Error)
     case networkError(Error)
@@ -17,6 +18,8 @@ enum APIError: Error, LocalizedError {
         switch self {
         case .notFound:
             return "Product not found"
+        case .unauthorized:
+            return "The server rejected the app's API key. Check APP_API_KEY in Secrets.xcconfig."
         case .serverError(let code):
             return "Server error (\(code))"
         case .decodingError(let error):
@@ -40,6 +43,9 @@ class APIClient {
         return "https://calorie-tracker-w-ai-nutritional-suggestions-production.up.railway.app/api/v1"
         #endif
     }()
+
+    /// Comes from the git-ignored Secrets.xcconfig, through Info.plist.
+    private let apiKey = Bundle.main.object(forInfoDictionaryKey: "APP_API_KEY") as? String ?? ""
 
     private let decoder: JSONDecoder = {
         let d = JSONDecoder()
@@ -151,23 +157,26 @@ class APIClient {
 
     // MARK: - Private helpers
 
-    private func get<T: Decodable>(_ path: String) async throws -> T {
-        guard let url = URL(string: baseURL + path) else {
-            throw APIError.networkError(URLError(.badURL))
-        }
-
-        let (data, response) = try await URLSession.shared.data(from: url)
-        try validate(response: response)
-        return try decode(data)
-    }
-
-    private func post<Body: Encodable, T: Decodable>(_ path: String, body: Body) async throws -> T {
+    private func makeRequest(_ path: String, method: String) throws -> URLRequest {
         guard let url = URL(string: baseURL + path) else {
             throw APIError.networkError(URLError(.badURL))
         }
 
         var request = URLRequest(url: url)
-        request.httpMethod = "POST"
+        request.httpMethod = method
+        request.setValue(apiKey, forHTTPHeaderField: "X-API-Key")
+        return request
+    }
+
+    private func get<T: Decodable>(_ path: String) async throws -> T {
+        let request = try makeRequest(path, method: "GET")
+        let (data, response) = try await URLSession.shared.data(for: request)
+        try validate(response: response)
+        return try decode(data)
+    }
+
+    private func post<Body: Encodable, T: Decodable>(_ path: String, body: Body) async throws -> T {
+        var request = try makeRequest(path, method: "POST")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try encoder.encode(body)
 
@@ -177,12 +186,7 @@ class APIClient {
     }
 
     private func postEmpty<T: Decodable>(_ path: String) async throws -> T {
-        guard let url = URL(string: baseURL + path) else {
-            throw APIError.networkError(URLError(.badURL))
-        }
-
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
+        var request = try makeRequest(path, method: "POST")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
         let (data, response) = try await URLSession.shared.data(for: request)
@@ -191,12 +195,7 @@ class APIClient {
     }
 
     private func put<Body: Encodable, T: Decodable>(_ path: String, body: Body) async throws -> T {
-        guard let url = URL(string: baseURL + path) else {
-            throw APIError.networkError(URLError(.badURL))
-        }
-
-        var request = URLRequest(url: url)
-        request.httpMethod = "PUT"
+        var request = try makeRequest(path, method: "PUT")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try encoder.encode(body)
 
@@ -206,12 +205,7 @@ class APIClient {
     }
 
     private func delete(_ path: String) async throws {
-        guard let url = URL(string: baseURL + path) else {
-            throw APIError.networkError(URLError(.badURL))
-        }
-
-        var request = URLRequest(url: url)
-        request.httpMethod = "DELETE"
+        let request = try makeRequest(path, method: "DELETE")
 
         let (_, response) = try await URLSession.shared.data(for: request)
         try validate(response: response)
@@ -221,6 +215,7 @@ class APIClient {
         guard let http = response as? HTTPURLResponse else { return }
         switch http.statusCode {
         case 200...299: break
+        case 401: throw APIError.unauthorized
         case 404: throw APIError.notFound
         default: throw APIError.serverError(http.statusCode)
         }

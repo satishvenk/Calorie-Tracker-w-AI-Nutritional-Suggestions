@@ -490,6 +490,7 @@ Use MVVM. Each screen has a ViewModel that owns the network calls and state. Vie
 
 ```bash
 # backend/.env
+APP_API_KEY=...            # shared key the iOS app sends in X-API-Key
 DATABASE_URL=postgresql+asyncpg://user:password@localhost/calorie_tracker
 ANTHROPIC_API_KEY=sk-ant-...
 USDA_API_KEY=...
@@ -509,6 +510,7 @@ NUTRITIONIX_API_KEY=...
 | Claude excluded from food logging | Deterministic lookup is more accurate and cheaper than LLM estimation |
 | Adapter pattern for barcode + LLM providers | Provider swap is a config change, not a code change |
 | user_id on all tables despite single-user | Auth can be added later with no schema migration |
+| Shared `X-API-Key` on every `/api/v1` route; `/health` open | Keeps strangers from running up provider bills or editing the log now that the URL is public. The backend refuses every request if `APP_API_KEY` is unset, so a missing variable never exposes the API. It proves the caller is our app, not who the user is: a key shipped in an app can be extracted, so real auth is still Phase 5. |
 | USDA + Nutritionix for food search (multi-source); Nutritionix preferred for barcodes (OFF retained as fallback) | USDA-only search was too literal — whole-word matching meant "Skyr" returned nothing unless spelled "Icelandic Provisions Skyr." Nutritionix's `/v2/search/instant` handles partial matches and common-food recognition USDA cannot. Multi-source fans both out in parallel so users get the best of each, with graceful degradation when one provider is down or rate-limited. OFF stays in the codebase as a `BARCODE_PROVIDER` option in case Nutritionix terms change. The original "different data strengths — not interchangeable" framing held in theory but the UX cost of USDA's strict matching outweighed the data-purity argument. |
 | Suggestions are inspirational, not prescriptive | Claude doesn't calculate exact nutrition; user logs actual amounts via USDA |
 | saved_meals ingredients copied on log, not referenced | Editing a saved meal never corrupts historical log entries. Simpler than a Cronometer-style update propagation system. |

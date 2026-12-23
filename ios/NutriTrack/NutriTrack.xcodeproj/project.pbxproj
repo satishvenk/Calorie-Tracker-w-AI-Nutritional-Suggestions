@@ -8,6 +8,7 @@
 
 /* Begin PBXFileReference section */
 		D91212F12F75C5B80001E877 /* NutriTrack.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NutriTrack.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D91213302F80A00100A1E877 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -47,6 +48,7 @@
 			children = (
 				D91212F22F75C5B80001E877 /* Products */,
 				D91212F32F75C5B80001E877 /* NutriTrack */,
+				D91213312F80A00100A1E877 /* Config */,
 			);
 			sourceTree = "<group>";
 		};
@@ -56,6 +58,14 @@
 				D91212F12F75C5B80001E877 /* NutriTrack.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		D91213312F80A00100A1E877 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				D91213302F80A00100A1E877 /* App.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -259,6 +269,7 @@
 		};
 		D91212FD2F75C5B90001E877 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D91213302F80A00100A1E877 /* App.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -293,6 +304,7 @@
 		};
 		D91212FE2F75C5B90001E877 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D91213302F80A00100A1E877 /* App.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;

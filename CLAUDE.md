@@ -45,7 +45,7 @@ These are non-negotiable. Do not deviate from them without discussion.
 
 4. **Thin iOS client.** Business logic, AI calls, and data transformation live on the backend. The iOS app handles UI, camera, and data presentation only.
 
-5. **API keys never touch the iOS client.** All external API calls are proxied through the backend.
+5. **Provider API keys never touch the iOS client.** All external API calls are proxied through the backend. The one key the app holds is `APP_API_KEY`, the shared key for our own backend, sent as `X-API-Key`. It lives in the git-ignored `ios/NutriTrack/Config/Secrets.xcconfig`.
 
 6. **Nutrition values are stored at log time.** When an ingredient is added to a log entry, calculate and store the nutrition values immediately. Do not calculate nutrition dynamically on read. Historical logs must be immutable.
 
@@ -89,6 +89,7 @@ backend/
 All required variables are documented in `backend/.env.example`. The active provider is controlled via:
 
 ```
+APP_API_KEY=                       # required: /api/v1 returns 503 until it is set
 BARCODE_PROVIDER=open_food_facts   # or: nutritionix
 LLM_PROVIDER=claude                # future-proofed for swapping
 VECTOR_DB_PROVIDER=chroma          # or: pinecone (production)

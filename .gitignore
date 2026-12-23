@@ -7,6 +7,9 @@
 # Xcode user-specific files
 ios/**/xcuserdata/
 
+# iOS API key (copy Secrets.example.xcconfig)
+ios/**/Secrets.xcconfig
+
 # Personal notes — kept local only
 docs/
 
