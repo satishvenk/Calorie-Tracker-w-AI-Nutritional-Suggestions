@@ -1,4 +1,4 @@
-"""Sequential eval runner (Track 1b, Step A).
+"""Sequential eval runner.
 
 For each case, N repeats: build a fresh conversation, run the real agent
 loop against the frozen world, record everything, judge it, store the row.

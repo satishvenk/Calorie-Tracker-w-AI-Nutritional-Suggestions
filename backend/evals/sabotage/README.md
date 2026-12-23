@@ -33,8 +33,8 @@ Why these cases and patch contents (first sabotage run, 11/29, all four stayed g
 - **s4** first deleted the restriction only; the per-100g figures came from the old
   line that told the model to include them, so it now restores that line.
 
-Record the result per patch (cases, repeats, runs failed, which check) in the
-Track 1b progress log. A patch that stays green is a finding: that check or case
+Record the result per patch (cases, repeats, runs failed, which check) in
+`DECISIONS.md` (D8). A patch that stays green is a finding: that check or case
 cannot see that failure, so fix the suite before trusting the 129/130.
 
 The unit tests also go red on all four (checked offline 11/28), but they pin

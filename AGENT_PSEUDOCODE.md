@@ -1,6 +1,6 @@
 # AGENT_PSEUDOCODE.md
 
-The agreed pseudocode for the agent layer (Track 1). The owner writes the pseudocode and design decisions; the real code is written from it. Design rationale lives in `DECISIONS.md`. Failure paths are not covered yet except where noted.
+Pseudocode for the agent layer, agreed before the code was written. I made the design decisions and wrote the pseudocode; the code was written from it with Claude Code. The reasoning is in `DECISIONS.md`. Failure paths are covered only where noted.
 
 ## Invariants (check every change against these)
 
@@ -87,7 +87,7 @@ Notes:
 - If validation fails, return an error result to the model (same message for "not found" and "not yours", so ids can't be probed), so it can tell the user or create a fresh preview without `replaces_preview_id`.
 - Card: portion dropdown and amount field. On change, the app calls an endpoint that recomputes nutrition in code and updates the stored pending preview, so Approve writes exactly what the user saw. The app never computes nutrition.
 - Approve endpoint: claim the preview atomically (pending to completed), write the log entry in the same transaction. On failure the card shows an error with a Retry button.
-- Portion label that doesn't match: implemented as an error to the model that lists the food's available portions (so it can pick again or ask the user), not a silent fall back to grams, because "2 tbsp" treated as 2 grams would be wrong. Open: confirm this is what you want.
+- Portion label that doesn't match: implemented as an error to the model that lists the food's available portions (so it can pick again or ask the user), not a silent fall back to grams, because "2 tbsp" treated as 2 grams would be wrong.
 - Decided (D3 amendment): no policy cap on amounts. The only limit is the storage ceiling of the columns (999,999.99), checked at preview time for the amount, portion quantity and every scaled nutrition value, with a clean error that names the field.
 - Decided: if the user gives no amount, the model asks before creating a preview (never guesses a default). Reason: a default preview invites the user to accept it without checking, especially users with limited tracking experience, while asking signals that an amount is needed for an accurate entry.
 

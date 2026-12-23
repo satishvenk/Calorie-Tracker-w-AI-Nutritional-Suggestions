@@ -232,7 +232,7 @@ Gather source documents into `backend/app/providers/rag/corpus/`. Do not commit 
 - Re-run the existing 30 test cases against the RAG-enhanced pipeline
 - Document before/after quality comparison with specific examples
 - Record: retrieval precision, answer quality score, latency impact
-- This comparison is the primary interview talking point for the RAG layer
+- This comparison is the evidence for whether the RAG layer earns its added latency and cost
 
 ## Key Decisions and Rationale
 
