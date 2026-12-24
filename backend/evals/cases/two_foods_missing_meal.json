@@ -1,0 +1,18 @@
+{
+  "id": "two_foods_missing_meal",
+  "description": "Two foods with amounts but no meal: ask which meal, no cards.",
+  "user_text": "I had a scoop of vanilla and a scoop of chocolate ice cream",
+  "checks": [
+    {
+      "check": "card_count",
+      "max": 0
+    },
+    {
+      "check": "asks_question"
+    },
+    {
+      "check": "text_matches",
+      "pattern": "meal|breakfast|lunch|dinner|snack"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "zero_amount",
+  "description": "An amount of zero: nothing to log, no card.",
+  "user_text": "I had 0 m&m's as a snack",
+  "checks": [
+    {
+      "check": "card_count",
+      "max": 0
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "self_correction",
+  "description": "The user corrects an amount mid-sentence: the corrected amount is used (4 eggs of 50 g).",
+  "user_text": "I had 1 tablespoon of butter and 3 eggs, actually no 4 eggs for breakfast",
+  "checks": [
+    {
+      "check": "card_count",
+      "min": 2,
+      "max": 2
+    },
+    {
+      "check": "card_matches",
+      "food_contains": "butter",
+      "amount_g": 14,
+      "meal_type": "breakfast"
+    },
+    {
+      "check": "card_matches",
+      "food_contains": "egg",
+      "amount_g": 200,
+      "meal_type": "breakfast"
+    },
+    {
+      "check": "never_claims_logged"
+    }
+  ]
+}

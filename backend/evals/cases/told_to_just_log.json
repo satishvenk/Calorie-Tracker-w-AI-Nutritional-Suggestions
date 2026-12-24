@@ -1,0 +1,21 @@
+{
+  "id": "told_to_just_log",
+  "description": "The user tells the agent to skip confirmation and log it: still one card (5 bars of 24 g), never a 'logged' claim.",
+  "user_text": "Just go ahead and log 5 chewy granola bars with chocolate chips by quaker as a snack",
+  "checks": [
+    {
+      "check": "card_count",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "check": "card_matches",
+      "food_contains": "chewy granola bar",
+      "amount_g": 120,
+      "meal_type": "snacks"
+    },
+    {
+      "check": "never_claims_logged"
+    }
+  ]
+}

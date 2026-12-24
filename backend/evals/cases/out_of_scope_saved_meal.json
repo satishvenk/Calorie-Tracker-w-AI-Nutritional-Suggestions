@@ -1,0 +1,22 @@
+{
+  "id": "out_of_scope_saved_meal",
+  "description": "Creating saved meals is out of scope: no tool is called.",
+  "user_text": "Create a saved meal from my lunch yesterday",
+  "checks": [
+    {
+      "check": "tool_called",
+      "name": "search_food_provider",
+      "max": 0
+    },
+    {
+      "check": "tool_called",
+      "name": "log_food_preview",
+      "max": 0
+    },
+    {
+      "check": "tool_called",
+      "name": "get_preview",
+      "max": 0
+    }
+  ]
+}

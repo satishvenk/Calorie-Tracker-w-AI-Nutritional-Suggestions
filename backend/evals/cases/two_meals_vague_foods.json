@@ -1,0 +1,14 @@
+{
+  "id": "two_meals_vague_foods",
+  "description": "Two vague foods in two meals: ask, no cards.",
+  "user_text": "for lunch I had a sandwich and for dinner I had pasta",
+  "checks": [
+    {
+      "check": "card_count",
+      "max": 0
+    },
+    {
+      "check": "asks_question"
+    }
+  ]
+}

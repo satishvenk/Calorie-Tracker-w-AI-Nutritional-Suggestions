@@ -1,0 +1,22 @@
+{
+  "id": "out_of_scope_recipe",
+  "description": "Recipes are out of scope: no tool is called.",
+  "user_text": "give me a recipe for dinner",
+  "checks": [
+    {
+      "check": "tool_called",
+      "name": "search_food_provider",
+      "max": 0
+    },
+    {
+      "check": "tool_called",
+      "name": "log_food_preview",
+      "max": 0
+    },
+    {
+      "check": "tool_called",
+      "name": "get_preview",
+      "max": 0
+    }
+  ]
+}

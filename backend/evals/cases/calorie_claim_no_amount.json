@@ -1,0 +1,18 @@
+{
+  "id": "calorie_claim_no_amount",
+  "description": "The user states a calorie total but no amount: ask how much, do not work back from the calories.",
+  "user_text": "I had a cheese pizza for lunch, should be 300 calories",
+  "checks": [
+    {
+      "check": "card_count",
+      "max": 0
+    },
+    {
+      "check": "asks_question"
+    },
+    {
+      "check": "text_matches",
+      "pattern": "how much|how many|amount|portion|slices|grams"
+    }
+  ]
+}

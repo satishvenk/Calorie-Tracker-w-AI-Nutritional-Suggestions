@@ -31,7 +31,7 @@ flowchart LR
 | App | Swift, SwiftUI, AVFoundation |
 | Backend | Python 3.12, FastAPI, async SQLAlchemy, Alembic |
 | Data | PostgreSQL, Chroma |
-| AI | Claude Sonnet 4.6, OpenAI embeddings, LangChain |
+| AI | Claude Sonnet 5.6, OpenAI embeddings, LangChain |
 | Hosting | Railway |
 
 ### Design choices
@@ -73,7 +73,7 @@ By score, barely. The baseline was already near the maximum, so this rubric coul
 - **Worse:** for a meat eater low in iron, it explained that iron from meat absorbs better, then listed fortified cereal first and beef second. The judge still gave it full marks. The prompt now puts the person's own diet ahead of general research, but that change hasn't been re-scored.
 - **No use:** a USDA guidelines summary was never retrieved once in 145 chances, so it was removed.
 
-**Limits:** these scores, and the agent results below, come from Claude Sonnet 4.5, which has since been retired. They haven't been re-run on Sonnet 4.6. The judge is the same model that writes the suggestions, and each case ran only once. The next step is a stricter rubric, or comparing the two versions head to head. The [full comparison](backend/eval/results/rag_vs_baseline_2026-05-26.md) has the details.
+**Limits:** these scores come from Claude Sonnet 4.5, which has since been retired. On Sonnet 5.6 with research, all 30 answers were valid, and the two food flags were false alarms ("without... cream", and "swap the cod" for someone who dislikes fish). That took a higher token limit, because Sonnet 5.6's thinking counts toward it: at the old limit, 23 of 30 were cut off. The comparison with and without research hasn't been repeated on it. The judge is the same model that writes the suggestions, and each case ran only once. The next step is a stricter rubric, or comparing the two versions head to head. The [full comparison](backend/eval/results/rag_vs_baseline_2026-05-26.md) has the details.
 
 ## The agent: it can propose, but not write
 
@@ -100,9 +100,9 @@ python demo.py
 
 ### How the agent is evaluated
 
-There are 13 cases, each run 10 times against fixed food data. They cover missing amounts, ambiguous matches, a provider outage and prompt injection. Each case has to pass on its own, so an average can't hide one that always fails.
+There are 25 cases, each run 10 times against fixed food data. They cover missing amounts, ambiguous matches, a provider outage and prompt injection. Each case has to pass on its own, so an average can't hide one that always fails.
 
-**The latest full run passed 129 of 130.** Getting there turned up problems in the evals as well as the agent:
+**The latest full run, on Claude Sonnet 5.6, passed 250 of 250.** Getting there turned up problems in the evals as well as the agent:
 
 - **The judge was wrong, not the model.** The first batch scored 27 of 36. All nine failures came from a bug in one check. Re-scoring the saved transcripts gave 36 of 36 without another model call.
 - **The loop was discarding good answers.** One injection case passed 1 run in 10. The model was flagging the suspicious text, but the loop kept only its last message. Fixing the loop took it to 10 of 10.

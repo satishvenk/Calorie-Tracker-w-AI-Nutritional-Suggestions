@@ -28,8 +28,10 @@ from app.schemas.nutrient_gaps import (
 logger = logging.getLogger(__name__)
 
 # Suggest-meals carries ingredient lists + macro estimates and tweaks
-# referencing meal history, so the response needs some headroom.
-_MAX_TOKENS_SUGGEST = 2048
+# referencing meal history, so the response needs some headroom. Sonnet 5.6
+# always thinks first and that counts toward this limit: at 2048, 23 of 30
+# eval cases were cut off mid-JSON. The longest full answer was 2,885 tokens.
+_MAX_TOKENS_SUGGEST = 16000
 
 
 class ClaudeLLMProvider(LLMProvider):

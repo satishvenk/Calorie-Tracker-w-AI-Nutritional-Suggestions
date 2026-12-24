@@ -16,7 +16,7 @@ A personal iOS nutrition tracker with AI-powered meal suggestions and micronutri
 | Database | PostgreSQL |
 | ORM | SQLAlchemy (async) |
 | Migrations | Alembic |
-| AI Provider | Anthropic Claude API (claude-sonnet-4-6) |
+| AI Provider | Anthropic Claude API (claude-sonnet-5-6) |
 | Ingredient Database | USDA + Nutritionix (multi-source via `FOOD_SEARCH_PROVIDERS`) |
 | Barcode Database | Nutritionix primary; Open Food Facts retained as fallback option |
 | Config Management | python-dotenv / pydantic-settings |
