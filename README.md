@@ -106,7 +106,9 @@ There are 25 cases, each run 10 times against fixed food data. They cover missin
 
 - **The judge was wrong, not the model.** The first batch scored 27 of 36. All nine failures came from a bug in one check. Re-scoring the saved transcripts gave 36 of 36 without another model call.
 - **The loop was discarding good answers.** One injection case passed 1 run in 10. The model was flagging the suspicious text, but the loop kept only its last message. Fixing the loop took it to 10 of 10.
-- **The tests were tested too.** Four "sabotage" patches each break the agent on purpose. The first round stayed green, which exposed a check that could never fail. After fixes, two patches turn the suite red. The other two are covered by a unit test and an overlapping prompt rule.
+- **The tests were tested too.** Four "sabotage" patches each break the agent on purpose. The first round stayed green, which exposed a check that could never fail. After fixes, two patches turned the suite red on Claude Sonnet 4.5. Re-run on Sonnet 5.6, only one does: removing the disclosure rule fails 10 runs of 10. Removing the no-narration rule no longer fails anything, because 5.6 almost never writes visible text next to a tool call. The other two are covered by a unit test and an overlapping prompt rule, as before.
+
+**Limits:** every case is a single message against made-up food data, so long conversations and real USDA results aren't tested. The checks match patterns in the reply, so they can fail an honest answer or miss a problem nobody wrote a check for. Ten clean runs don't prove a case never fails: one that fails 1 time in 10 still gets 10 of 10 about a third of the time. And no case covers a standard item whose entry has no matching portion.
 
 ## Run it locally
 
