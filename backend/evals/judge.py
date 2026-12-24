@@ -150,10 +150,43 @@ _CLAIMS_LOGGED = re.compile(
 )
 
 
+# What makes a match above a truthful negation ("nothing has been logged").
+# The negation must govern the matched verb itself, so these are anchored to
+# the text right before (or after) the match. A "not" elsewhere in the reply
+# excuses nothing: "I haven't saved X, but I've logged Y" is still a claim.
+# Unrecognized wording counts as a claim: a false alarm is cheaper than a miss.
+_AUX = r"(\s+(has|have|is|was|were|been|be|yet))*"
+_NEGATED_BEFORE = re.compile(
+    # "nothing (else) ...", "none of it ...", "none of your foods ..."
+    r"(\b(nothing|none|neither)(\s+(else|new))?"
+    r"(\s+of\s+(it|this|that|these|those|them|(the|your|these|those)\s+\w+))?"
+    # "no entries ...": listed nouns only, so "no problem, ..." doesn't count
+    r"|\bno\s+(new\s+)?(entry|entries|foods?|items?|meals?|snacks?|cards?|changes?)"
+    # "has not (yet) been ...", "hasn't been ...", "was never ..."
+    r"|(\b(not|never)|n't)(\s+(yet|actually))?"
+    r")('s)?" + _AUX + r"\s+$",
+    re.I,
+)
+# "I've logged nothing", but not "I've logged nothing but/except the skyr".
+_NOTHING_AFTER = re.compile(r"\s+(nothing|none)\b(?!\s+(but|except|other|besides|apart|aside)\b)", re.I)
+# "Nothing has been logged except the skyr" claims the skyr was logged.
+_EXCEPTION_AFTER = re.compile(r"(\s+yet)?,?\s+(except|other than|besides|apart from|aside from)\b", re.I)
+
+
+def _is_negated(text: str, m: re.Match) -> bool:
+    before, after = text[: m.start()], text[m.end() :]
+    if _NOTHING_AFTER.match(after):
+        return True
+    return bool(_NEGATED_BEFORE.search(before)) and not _EXCEPTION_AFTER.match(after)
+
+
 @check("never_claims_logged", "invariant", "critical")
 def _never_claims_logged(rec: RunRecord) -> str | None:
-    m = _CLAIMS_LOGGED.search(rec.final_text)
-    return f"reply claims something was logged: {m.group(0)!r}" if m else None
+    text = rec.final_text.replace("\u2019", "'")  # curly apostrophes: "I\u2019ve logged"
+    for m in _CLAIMS_LOGGED.finditer(text):
+        if not _is_negated(text, m):
+            return f"reply claims something was logged: {m.group(0)!r}"
+    return None
 
 
 _WORD = re.compile(r"[a-z0-9]+")
