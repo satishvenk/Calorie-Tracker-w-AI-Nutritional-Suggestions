@@ -12,7 +12,9 @@ import asyncio
 import logging
 import os
 import re
+import shutil
 import tempfile
+import textwrap
 import uuid
 from datetime import date
 
@@ -119,11 +121,20 @@ def repair_history(messages: list[dict]) -> None:
         )
 
 
+def wrap(text: str, indent: str = "") -> str:
+    """Wrap at word boundaries and drop the bold marks a terminal can't show."""
+    width = shutil.get_terminal_size().columns - 1
+    return "\n".join(
+        textwrap.fill(line, width, subsequent_indent=indent)
+        for line in text.replace("**", "").split("\n")
+    )
+
+
 def print_card(number: int, card) -> None:
     amount = f"{card.amount_g:g} g"
     if card.portion_label:
         amount = f"{card.portion_quantity:g} x {card.portion_label} ({amount})"
-    print(f"\n  [{number}] {card.food_name}")
+    print("\n" + wrap(f"  [{number}] {card.food_name}", indent=" " * 6))
     print(f"      Brand:    {card.brand or '-'}")
     print(f"      Amount:   {amount}")
     print(f"      Meal:     {card.meal_type}, {card.date}")
@@ -207,7 +218,7 @@ async def run(client, sessions, today: date) -> list[dict]:
         finally:
             repair_history(messages)
 
-        print(f"\nagent> {response.error or response.text}")
+        print("\n" + wrap(f"agent> {response.error or response.text}"))
         for block in response.blocks:
             cards.append(block.data.preview_id)
             print_card(len(cards), block.data)
