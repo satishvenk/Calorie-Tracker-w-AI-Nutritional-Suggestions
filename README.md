@@ -145,7 +145,7 @@ The source PDFs aren't in the repo. They're listed in the [architecture doc](cal
 
 **Tests**
 
-The tests drop and recreate tables, so they only run on a database whose name ends in `_test`.
+GitHub Actions runs these on every push. They never call a real AI model, so they need no API keys. The tests drop and recreate tables, so they only run on a database whose name ends in `_test`.
 
 ```bash
 createdb calorie_tracker_test
