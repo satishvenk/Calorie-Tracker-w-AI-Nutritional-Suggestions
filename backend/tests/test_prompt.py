@@ -63,3 +63,12 @@ def test_search_before_asking_is_silent_and_per_100g_is_only_for_choosing():
     assert "write nothing alongside that search" in replies
     assert "Mention calories per 100g ONLY when you list several options" in replies
     assert "not when asking for a missing amount or meal" in replies
+
+
+def test_a_or_an_counts_as_one_only_for_standard_items_with_a_matching_portion():
+    # D12: "a chocolate bar" is 1 bar; "a sandwich" still needs a question.
+    details = build_system_prompt(date(2026, 1, 15)).split("Getting the details:", 1)[1].split("Searching:", 1)[0]
+    assert '"a" or "an" means a count of 1' in details
+    assert "a banana, a chocolate bar, a popsicle" in details
+    assert "a sandwich, pasta, a salad, a pizza" in details
+    assert "If none of them matches one of the item, ask how much" in details

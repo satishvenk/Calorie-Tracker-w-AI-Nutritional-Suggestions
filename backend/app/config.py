@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     llm_provider: str = "claude"
 
     # Claude model for AI endpoints
-    claude_model: str = "claude-sonnet-4-6"
+    claude_model: str = "claude-sonnet-5-6"
 
     # Hardcoded user_id for single-user mode (auth stubbed)
     default_user_id: int = 1
