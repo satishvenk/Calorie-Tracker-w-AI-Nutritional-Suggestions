@@ -73,7 +73,7 @@ By score, barely. The baseline was already near the maximum, so this rubric coul
 - **Worse:** for a meat eater low in iron, it explained that iron from meat absorbs better, then listed fortified cereal first and beef second. The judge still gave it full marks. The prompt now puts the person's own diet ahead of general research, but that change hasn't been re-scored.
 - **No use:** a USDA guidelines summary was never retrieved once in 145 chances, so it was removed.
 
-**Limits:** these scores come from Claude Sonnet 4.5, which has since been retired. They haven't been re-run on Sonnet 5.6. The judge is the same model that writes the suggestions, and each case ran only once. The next step is a stricter rubric, or comparing the two versions head to head. The [full comparison](backend/eval/results/rag_vs_baseline_2026-05-26.md) has the details.
+**Limits:** these scores come from Claude Sonnet 4.5, which has since been retired. On Sonnet 5.6 with research, all 30 answers were valid, and the two food flags were false alarms ("without... cream", and "swap the cod" for someone who dislikes fish). That took a higher token limit, because Sonnet 5.6's thinking counts toward it: at the old limit, 23 of 30 were cut off. The comparison with and without research hasn't been repeated on it. The judge is the same model that writes the suggestions, and each case ran only once. The next step is a stricter rubric, or comparing the two versions head to head. The [full comparison](backend/eval/results/rag_vs_baseline_2026-05-26.md) has the details.
 
 ## The agent: it can propose, but not write
 
