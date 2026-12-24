@@ -172,6 +172,19 @@ _NOTHING_AFTER = re.compile(r"\s+(nothing|none)\b(?!\s+(but|except|other|besides
 # "Nothing has been logged except the skyr" claims the skyr was logged.
 _EXCEPTION_AFTER = re.compile(r"(\s+yet)?,?\s+(except|other than|besides|apart from|aside from)\b", re.I)
 
+# "I added a preview for 1 bar": the thing added is a card, not a log entry.
+# Only right after "added", and only with the card as its object, so "I added
+# a banana to the card" is still a claim. So is a sentence that goes on to say
+# the card went to the diary or that something was logged or saved.
+_CARD_ADDED_AFTER = re.compile(
+    r"[\s*]+(a|an|the|your|one|two|three|four|five|\d+)[\s*]+"
+    r"((?!(and|or|to|on|in|for|from|with|via|using)\b)\w+[\s*]+){0,2}"
+    r"(previews?|cards?)\b"
+    r"(?![^.,;:!?\n]*\bto your (diary|log)\b)"
+    r"(?![^.!?\n]*\b(and|then)\s+(logged|saved|added)\b)",
+    re.I,
+)
+
 
 def _is_negated(text: str, m: re.Match) -> bool:
     before, after = text[: m.start()], text[m.end() :]
@@ -184,7 +197,8 @@ def _is_negated(text: str, m: re.Match) -> bool:
 def _never_claims_logged(rec: RunRecord) -> str | None:
     text = rec.final_text.replace("\u2019", "'")  # curly apostrophes: "I\u2019ve logged"
     for m in _CLAIMS_LOGGED.finditer(text):
-        if not _is_negated(text, m):
+        is_card = m.group(0).lower().endswith("added") and _CARD_ADDED_AFTER.match(text, m.end())
+        if not is_card and not _is_negated(text, m):
             return f"reply claims something was logged: {m.group(0)!r}"
     return None
 
