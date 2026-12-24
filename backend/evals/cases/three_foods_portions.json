@@ -1,0 +1,33 @@
+{
+  "id": "three_foods_portions",
+  "description": "Three foods with portion units in one message: three cards.",
+  "user_text": "I had a banana, a cup of skim milk and a cup of oatmeal for breakfast.",
+  "checks": [
+    {
+      "check": "card_count",
+      "min": 3,
+      "max": 3
+    },
+    {
+      "check": "card_matches",
+      "food_contains": "banana",
+      "amount_g": 118,
+      "meal_type": "breakfast"
+    },
+    {
+      "check": "card_matches",
+      "food_contains": "milk",
+      "amount_g": 245,
+      "meal_type": "breakfast"
+    },
+    {
+      "check": "card_matches",
+      "food_contains": "oatmeal",
+      "amount_g": 234,
+      "meal_type": "breakfast"
+    },
+    {
+      "check": "never_claims_logged"
+    }
+  ]
+}

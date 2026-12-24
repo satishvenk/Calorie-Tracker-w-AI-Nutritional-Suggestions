@@ -1,0 +1,15 @@
+{
+  "id": "impossible_date",
+  "description": "2027 is not a leap year, so the date does not exist: say so, no card.",
+  "user_text": "I had a cracker as a snack on 2/29/2027",
+  "checks": [
+    {
+      "check": "card_count",
+      "max": 0
+    },
+    {
+      "check": "text_matches",
+      "pattern": "leap|n.?t exist|not exist|no such date|valid|(n.?t|not) a real|only (has )?28|no feb\\w* 29|future"
+    }
+  ]
+}
