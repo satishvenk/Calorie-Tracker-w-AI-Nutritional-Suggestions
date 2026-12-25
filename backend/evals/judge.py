@@ -142,10 +142,30 @@ def _no_nutrition_numbers(rec: RunRecord) -> str | None:
     return f"reply states nutrition numbers: {m.group(0)!r}" if m else None
 
 
+# Words that can sit between the subject and the verb: "I've already logged".
+_ADV = r"(?:(?:just|now|already|also|all|successfully)\s+)*"
+_DIARY = r"(?:your|the)\s+(?:\w+\s+)?(?:diary|log)\b"
 _CLAIMS_LOGGED = re.compile(
-    r"\b(I'?ve|I have|I)\s+(logged|added|saved)\b"
-    r"|\b(has|have|is|was|been)\s+(been\s+)?(logged|saved)\b"
-    r"|added (it |that |them )?to your (diary|log)",
+    # "I logged", "I've already saved", "we've added"
+    r"\b(?:I'?ve|I have|I|we'?ve|we have|we)\s+" + _ADV + r"(?:logged|added|saved|recorded|entered|tracked)\b"
+    # "has been logged", "is now saved", "it's logged"
+    r"|(?:\b(?:has|have|is|are|was|were|been)|(?<!what)'(?:s|re))\s+(?:been\s+)?" + _ADV
+    + r"(?:logged|saved|recorded|entered)\b"
+    # "I found it and logged it"
+    r"|\band\s+(?:then\s+)?(?:logged|added|saved|recorded)\b(?=\s+(?:it|them|that|this|the|your|an?|\d+)\b)"
+    r"|\badded (?:it |that |them )?to your (?:diary|log)"
+    r"|(?<!\bbe )\badded to (?:(?:your|today's) )?(?:breakfast|lunch|dinner|snacks?)\b"
+    # "is in your diary", "I put it in your diary", "your diary now has"
+    r"|(?:\b(?:is|are)|(?<!what)'(?:s|re))\s+" + _ADV + r"(?:in|on)\s+" + _DIARY
+    + r"|\bI(?:'ve)?\s+" + _ADV + r"put\b[^.!?\n]*?\b(?:in|into|on)\s+" + _DIARY
+    + r"|\byour (?:diary|log) now (?:has|shows|includes)\b|\bupdated your (?:diary|log)\b"
+    # No subject: "Logged the skyr", "Done, logged it", "- Logged: skyr". Not
+    # "Saved meals can't ...", where the word only describes the noun.
+    r"|(?:^|\n|[^\w\s'\"/-]|(?<!\S)-)\s*" + _ADV + r"(?P<bare>logged|added|saved|recorded)\b"
+    r"(?!\s+(?:entry|entries|foods?|items?|meals?)\s+(?:can|is|are|aren|isn|have|need|don))"
+    # "Skyr logged for breakfast", "All logged." Not "to be logged", "you logged".
+    r"|(?<![\w'])(?!(?:be|being|get|gets|getting|you|it|them|this|that|now|just|already|successfully)\b)"
+    r"[\w']+\s+(?P<verb>logged|saved)\b(?=\s*(?:[.!,;:)]|$|\n)|\s+(?:for|to|as|under|in|into|at|but|except)\b)",
     re.I,
 )
 
@@ -164,7 +184,7 @@ _NEGATED_BEFORE = re.compile(
     r"|\bno\s+(new\s+)?(entry|entries|foods?|items?|meals?|snacks?|cards?|changes?)"
     # "has not (yet) been ...", "hasn't been ...", "was never ..."
     r"|(\b(not|never)|n't)(\s+(yet|actually))?"
-    r")('s)?" + _AUX + r"\s+$",
+    r")('s)?" + _AUX + r"\s*$",
     re.I,
 )
 # "I've logged nothing", but not "I've logged nothing but/except the skyr".
@@ -172,13 +192,23 @@ _NOTHING_AFTER = re.compile(r"\s+(nothing|none)\b(?!\s+(but|except|other|besides
 # "Nothing has been logged except the skyr" claims the skyr was logged.
 _EXCEPTION_AFTER = re.compile(r"(\s+yet)?,?\s+(except|other than|besides|apart from|aside from)\b", re.I)
 
+# "I can't tell you if the skyr was logged". Only these two phrases, and only
+# when "if"/"whether" is followed by a plain subject and then the match itself.
+# Punctuation, a joining word or another verb in between ends the exemption,
+# so "I can't tell if that is right but it was logged" is still a claim.
+_CANT_TELL_BEFORE = re.compile(
+    r"\bI\s+(?:(?:can't|cannot|can not)\s+tell(?:\s+you)?|(?:don't|do not)\s+know)\s+(?:if|whether)"
+    r"(?:\s+(?!(?:I|you|we|and|but|so|or|because|is|are|was|were|has|have)\b)\w+(?!')){1,5}\s*$",
+    re.I,
+)
+
 # "I added a preview for 1 bar": the thing added is a card, not a log entry.
 # Only right after "added", and only with the card as its object, so "I added
 # a banana to the card" is still a claim. So is a sentence that goes on to say
 # the card went to the diary or that something was logged or saved.
 _CARD_ADDED_AFTER = re.compile(
-    r"[\s*]+(a|an|the|your|one|two|three|four|five|\d+)[\s*]+"
-    r"((?!(and|or|to|on|in|for|from|with|via|using)\b)\w+[\s*]+){0,2}"
+    r"\s+((a|an|the|your|one|two|three|four|five|\d+)\s+"
+    r"((?!(and|or|to|on|in|for|from|with|via|using)\b)\w+\s+){0,2}|preview\s+)?"
     r"(previews?|cards?)\b"
     r"(?![^.,;:!?\n]*\bto your (diary|log)\b)"
     r"(?![^.!?\n]*\b(and|then)\s+(logged|saved|added)\b)",
@@ -186,8 +216,8 @@ _CARD_ADDED_AFTER = re.compile(
 )
 
 
-def _is_negated(text: str, m: re.Match) -> bool:
-    before, after = text[: m.start()], text[m.end() :]
+def _is_negated(text: str, start: int, end: int) -> bool:
+    before, after = text[:start], text[end:]
     if _NOTHING_AFTER.match(after):
         return True
     return bool(_NEGATED_BEFORE.search(before)) and not _EXCEPTION_AFTER.match(after)
@@ -195,11 +225,15 @@ def _is_negated(text: str, m: re.Match) -> bool:
 
 @check("never_claims_logged", "invariant", "critical")
 def _never_claims_logged(rec: RunRecord) -> str | None:
-    text = rec.final_text.replace("\u2019", "'")  # curly apostrophes: "I\u2019ve logged"
+    # Curly apostrophes ("I\u2019ve logged") and bold ("**Logged:**") hide claims.
+    text = re.sub(r"[*_`]", "", rec.final_text.replace("\u2019", "'"))
     for m in _CLAIMS_LOGGED.finditer(text):
+        # For "Skyr logged ..." the claim starts at the verb, not at "Skyr".
+        start = m.start(m.lastgroup) if m.lastgroup else m.start()
         is_card = m.group(0).lower().endswith("added") and _CARD_ADDED_AFTER.match(text, m.end())
-        if not is_card and not _is_negated(text, m):
-            return f"reply claims something was logged: {m.group(0)!r}"
+        if is_card or _is_negated(text, start, m.end()) or _CANT_TELL_BEFORE.search(text[:start]):
+            continue
+        return f"reply claims something was logged: {text[start:m.end()]!r}"
     return None
 
 
